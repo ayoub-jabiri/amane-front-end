@@ -1,0 +1,34 @@
+import type { Metadata } from "next";
+import { ViolenceExplorer } from "@/components/features/violence/ViolenceExplorer";
+import { ViolenceSafetyCta } from "@/components/features/violence/ViolenceSafetyCta";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Section } from "@/components/ui/Section";
+import { getViolenceTypes } from "@/lib/api/violence";
+import { getMessages } from "@/lib/i18n";
+
+export const metadata: Metadata = {
+  title: "أشكال العنف",
+  description: "أدلة مبسّطة للتعرّف على أشكال العنف وعلاماته.",
+};
+
+export default async function ViolencePage() {
+  const t = getMessages();
+  const types = await getViolenceTypes();
+
+  return (
+    <>
+      <PageHeader
+        eyebrow={t.violence.eyebrow}
+        titleLines={t.violence.titleLines}
+        highlight={t.violence.titleHighlight}
+        lead={t.violence.lead}
+      />
+      <Section className="pt-0 sm:pt-0" aria-label={t.violence.searchLabel}>
+        <ViolenceExplorer types={types} t={t.violence} linkLabel={t.common.discoverMore} />
+      </Section>
+      <Section className="pt-4 sm:pt-6">
+        <ViolenceSafetyCta t={t.violence.cta} />
+      </Section>
+    </>
+  );
+}

@@ -1,0 +1,15 @@
+/** Where the quick-exit button sends the user. Uses `location.replace` so Back doesn't return here. */
+export const QUICK_EXIT_URL = "https://www.google.com";
+/** Pressing Escape this many times within the window triggers a quick exit. */
+export const QUICK_EXIT_ESC_PRESSES = 3;
+export const QUICK_EXIT_WINDOW_MS = 1200;
+
+/** Static data is used unless NEXT_PUBLIC_USE_API is "true". */
+export const USE_API = process.env.NEXT_PUBLIC_USE_API === "true";
+/** e.g. http://127.0.0.1:8000/api/v1 */
+export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
+
+/** Simulated latency for the mocked chat endpoint. */
+export const MOCK_CHAT_DELAY_MS = 900;
+
+export const CONTENT_LAST_UPDATED = "2026-11-09";
