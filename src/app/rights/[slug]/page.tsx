@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { MapCallout } from "@/components/features/harassment-map/MapCallout";
 import { RightDetail } from "@/components/features/rights/RightDetail";
 import { RightsDisclaimer } from "@/components/features/rights/RightsDisclaimer";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -50,6 +51,7 @@ export default async function RightTopicPage({ params }: PageProps<"/rights/[slu
         <div className="mt-10">
           <RightDetail topic={topic} t={t.rights} common={t.common} />
         </div>
+        {topic.slug === "harassment" ? <MapCallout t={t.mapCallout} className="mt-10" /> : null}
         <TextLink href="/rights" className="mt-10">
           {t.rights.allRights}
         </TextLink>

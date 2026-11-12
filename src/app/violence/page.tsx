@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { MapCallout } from "@/components/features/harassment-map/MapCallout";
 import { ViolenceExplorer } from "@/components/features/violence/ViolenceExplorer";
 import { ViolenceSafetyCta } from "@/components/features/violence/ViolenceSafetyCta";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -27,6 +28,9 @@ export default async function ViolencePage() {
         <ViolenceExplorer types={types} t={t.violence} linkLabel={t.common.discoverMore} />
       </Section>
       <Section className="pt-4 sm:pt-6">
+        <MapCallout t={t.mapCallout} />
+      </Section>
+      <Section className="pt-0 sm:pt-0">
         <ViolenceSafetyCta t={t.violence.cta} />
       </Section>
     </>

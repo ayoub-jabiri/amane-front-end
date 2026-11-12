@@ -2,6 +2,7 @@ import type { NavItem } from "@/types";
 
 export const mainNav: NavItem[] = [
   { href: "/", label: "الرئيسية" },
+  { href: "/map", label: "خريطة التحرش" },
   { href: "/violence", label: "أشكال العنف" },
   { href: "/rights", label: "حقوقي" },
   { href: "/pathway", label: "مسار الدعم" },

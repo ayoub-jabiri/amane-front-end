@@ -27,6 +27,9 @@ export function ChatSidebar({ t }: { t: Messages["chat"] }) {
         <Button href="/services" variant="secondary" className="mt-5 w-full">
           {t.servicesLink}
         </Button>
+        <Button href="/map" variant="outline" className="mt-3 w-full">
+          {t.mapLink}
+        </Button>
       </div>
     </aside>
   );

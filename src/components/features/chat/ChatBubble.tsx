@@ -64,6 +64,19 @@ export function ChatBubble({ message, author, sourceLabel, newTabHint, children 
           ))}
         </div>
       ) : null}
+      {message.actions?.length ? (
+        <div className="mt-3 flex flex-wrap gap-2">
+          {message.actions.map((action) => (
+            <Link
+              key={action.href}
+              href={action.href}
+              className="inline-flex min-h-10 items-center rounded-full bg-navy px-4 text-sm font-bold text-white hover:bg-navy-deep"
+            >
+              {action.label}
+            </Link>
+          ))}
+        </div>
+      ) : null}
       {children}
     </motion.li>
   );

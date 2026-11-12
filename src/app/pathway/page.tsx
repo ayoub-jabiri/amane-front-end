@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { MapCallout } from "@/components/features/harassment-map/MapCallout";
 import { PathwayClosing, SafetyCallout } from "@/components/features/pathway/PathwayCallouts";
 import { PathwaySidebar } from "@/components/features/pathway/PathwaySidebar";
 import { PathwayStepper } from "@/components/features/pathway/PathwayStepper";
@@ -30,6 +31,9 @@ export default async function PathwayPage() {
           <PathwayStepper steps={steps} label={t.pathway.eyebrow} />
           <PathwaySidebar t={t.pathway} />
         </div>
+      </Section>
+      <Section className="pt-0 sm:pt-0">
+        <MapCallout t={t.mapCallout} />
       </Section>
       <Section className="pt-0 sm:pt-0">
         <PathwayClosing title={t.pathway.closingTitle} body={t.pathway.closingBody} />

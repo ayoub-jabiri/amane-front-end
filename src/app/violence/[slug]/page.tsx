@@ -64,6 +64,7 @@ export default async function GuidePage({ params }: PageProps<"/violence/[slug]"
             lastReviewedAt={guide.lastReviewedAt}
             t={t.guide}
             common={t.common}
+            mapCallout={t.mapCallout}
           />
         </div>
       </Section>

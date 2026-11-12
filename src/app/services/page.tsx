@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { MapCallout } from "@/components/features/harassment-map/MapCallout";
 import { ServicesExplorer } from "@/components/features/services/ServicesExplorer";
 import { VerificationInfo } from "@/components/features/services/VerificationInfo";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -36,6 +37,9 @@ export default async function ServicesPage() {
       </Section>
       <Section className="pt-0 sm:pt-0">
         <VerificationInfo services={services} t={t.services} common={t.common} />
+      </Section>
+      <Section className="pt-0 sm:pt-0">
+        <MapCallout t={t.mapCallout} />
       </Section>
     </>
   );

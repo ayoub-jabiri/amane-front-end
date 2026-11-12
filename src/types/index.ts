@@ -117,6 +117,11 @@ export interface Stat {
   suffix?: string;
 }
 
+export interface ChatAction {
+  href: string;
+  label: string;
+}
+
 export interface ChatMessage {
   id: string;
   role: "user" | "assistant";
@@ -125,6 +130,8 @@ export interface ChatMessage {
   content: string;
   sources?: LegalSource[];
   serviceIds?: string[];
+  /** Internal suggested next steps (e.g. the harassment map). */
+  actions?: ChatAction[];
 }
 
 export interface ChatSession {
@@ -141,4 +148,82 @@ export interface ApiResponse<T> {
   success: boolean;
   message: string;
   data: T;
+}
+
+/* ---------------------------------------------------------------------------
+ * Anonymous harassment map — aggregated, privacy-preserving data only.
+ * No type here may carry coordinates, identities, narratives or timestamps.
+ * ------------------------------------------------------------------------- */
+
+/** Coarse report band. Areas below the minimum band are never returned. */
+export type ReportBand = "5-9" | "10-19" | "20+";
+
+export type HarassmentCategoryId = "verbal" | "following" | "unwanted-contact" | "work-study";
+export type HarassmentPeriodId = "last-3-months" | "last-12-months";
+
+export interface HarassmentCategory {
+  id: HarassmentCategoryId;
+  label: string;
+  description: string;
+}
+
+export interface HarassmentPeriod {
+  id: HarassmentPeriodId;
+  label: string;
+}
+
+export interface HarassmentFilters {
+  category: HarassmentCategoryId | "all";
+  period: HarassmentPeriodId | "all";
+}
+
+/** A broad region (never a street or neighbourhood) placed on the schematic map. */
+export interface HarassmentRegion {
+  id: string;
+  name: string;
+  /** Schematic position in % of the map box — not a geographic coordinate. */
+  x: number;
+  y: number;
+  /** Approximate region centre (the regional capital) — never a report location. */
+  lat: number;
+  lng: number;
+}
+
+/** One region's aggregate for the requested filters. */
+export interface AggregatedHarassmentArea {
+  regionId: string;
+  name: string;
+  x: number;
+  y: number;
+  lat: number;
+  lng: number;
+  band: ReportBand;
+  /** Category bands for the same period; suppressed categories are omitted. */
+  categories: { id: HarassmentCategoryId; band: ReportBand }[];
+}
+
+export interface HarassmentSummary {
+  regionsRepresented: number;
+  bands: ReportBand[];
+  categoriesCovered: number;
+  minimumReports: number;
+}
+
+export interface GuidanceLink {
+  id: string;
+  href: string;
+  title: string;
+  description: string;
+}
+
+/** Everything the anonymous form may collect. Nothing else is accepted. */
+export interface AnonymousHarassmentReportInput {
+  regionId: string;
+  categoryId: HarassmentCategoryId;
+  periodId?: HarassmentPeriodId;
+  consent: boolean;
+}
+
+export interface AnonymousHarassmentReportResult {
+  status: "simulated";
 }

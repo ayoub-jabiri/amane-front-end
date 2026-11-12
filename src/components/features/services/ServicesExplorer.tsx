@@ -8,8 +8,9 @@ import { ServicesMap } from "@/components/features/services/ServicesMap";
 import { easeOutSoft } from "@/components/motion/variants";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Select } from "@/components/ui/Select";
+import { ViewToggle } from "@/components/ui/ViewToggle";
 import type { Messages } from "@/lib/i18n";
-import { cn, pad2 } from "@/lib/utils";
+import { pad2 } from "@/lib/utils";
 import type { MapCity, Region, ServiceType, SupportService } from "@/types";
 
 const ALL = "all";
@@ -89,28 +90,15 @@ export function ServicesExplorer({ services, regions, cities, typeLabels, t, com
         <p className="font-bold text-navy" aria-live="polite">
           {pad2(visible.length)} {t.resultsSuffix}
         </p>
-        <div role="group" aria-label={t.viewLabel} className="flex gap-1 rounded-full bg-surface p-1">
-          {(
-            [
-              ["cards", t.viewCards, LayoutGrid],
-              ["map", t.viewMap, MapIcon],
-            ] as const
-          ).map(([value, label, Icon]) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={view === value}
-              onClick={() => setView(value)}
-              className={cn(
-                "inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-sm font-bold transition-colors",
-                view === value ? "bg-navy text-white" : "text-navy hover:bg-white",
-              )}
-            >
-              <Icon aria-hidden="true" size={16} strokeWidth={2} />
-              {label}
-            </button>
-          ))}
-        </div>
+        <ViewToggle
+          label={t.viewLabel}
+          value={view}
+          onChange={setView}
+          options={[
+            { value: "cards", label: t.viewCards, icon: LayoutGrid },
+            { value: "map", label: t.viewMap, icon: MapIcon },
+          ]}
+        />
       </div>
 
       {view === "map" ? (

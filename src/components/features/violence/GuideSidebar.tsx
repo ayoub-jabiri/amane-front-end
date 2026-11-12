@@ -1,4 +1,5 @@
 import { Heart } from "lucide-react";
+import { MapCallout } from "@/components/features/harassment-map/MapCallout";
 import { Badge } from "@/components/ui/Badge";
 import { ExternalTextLink } from "@/components/ui/ExternalTextLink";
 import type { Messages } from "@/lib/i18n";
@@ -11,11 +12,12 @@ interface GuideSidebarProps {
   lastReviewedAt?: string;
   t: Messages["guide"];
   common: Messages["common"];
+  mapCallout: Messages["mapCallout"];
 }
 
 const tocKeys = ["definition", "signs", "example", "next"] as const;
 
-export function GuideSidebar({ reminder, source, lastReviewedAt, t, common }: GuideSidebarProps) {
+export function GuideSidebar({ reminder, source, lastReviewedAt, t, common, mapCallout }: GuideSidebarProps) {
   return (
     <aside className="space-y-4 lg:sticky lg:top-28">
       <div className="rounded-card bg-peach p-6">
@@ -58,6 +60,8 @@ export function GuideSidebar({ reminder, source, lastReviewedAt, t, common }: Gu
         </Badge>
         {lastReviewedAt ? null : <p className="mt-2 text-xs">{t.reviewNote}</p>}
       </div>
+
+      <MapCallout t={mapCallout} variant="compact" />
     </aside>
   );
 }
