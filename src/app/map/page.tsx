@@ -17,7 +17,8 @@ import { getMessages } from "@/lib/i18n";
 
 export const metadata: Metadata = {
   title: "خريطة التحرش",
-  description: "خريطة مجهولة تعرض مشاركات التحرش مجمّعة حسب الجهة في المغرب، دون أسماء أو مواقع دقيقة.",
+  description:
+    "خريطة مجهولة تعرض مشاركات التحرش مجمّعة حسب الجهة في المغرب، دون أسماء أو مواقع دقيقة.",
 };
 
 export default async function HarassmentMapPage() {
@@ -32,7 +33,12 @@ export default async function HarassmentMapPage() {
 
   return (
     <>
-      <PageHeader eyebrow={m.eyebrow} titleLines={m.titleLines} highlight={m.titleHighlight} lead={m.lead} />
+      <PageHeader
+        eyebrow={m.eyebrow}
+        titleLines={m.titleLines}
+        highlight={m.titleHighlight}
+        lead={m.lead}
+      />
       <Section className="pt-0 sm:pt-0">
         <MapPrivacyNotice t={m} />
       </Section>
@@ -43,6 +49,10 @@ export default async function HarassmentMapPage() {
           periods={periods}
           bands={reportBands}
           t={m}
+          quickExit={{
+            label: t.common.quickExit,
+            hint: t.common.quickExitHint,
+          }}
         />
       </Section>
       <Section className="pt-0 sm:pt-0" aria-labelledby="map-report-cta">
@@ -51,9 +61,15 @@ export default async function HarassmentMapPage() {
             <h2 id="map-report-cta" className="text-xl font-bold sm:text-2xl">
               {m.reportCta.title}
             </h2>
-            <p className="mt-2 text-sm leading-7 text-white/80">{m.reportCta.body}</p>
+            <p className="mt-2 text-sm leading-7 text-white/80">
+              {m.reportCta.body}
+            </p>
           </div>
-          <Button href="/map/report" size="lg" leftIcon={<Send aria-hidden="true" size={18} strokeWidth={2} />}>
+          <Button
+            href="/map/report"
+            size="lg"
+            leftIcon={<Send aria-hidden="true" size={18} strokeWidth={2} />}
+          >
             {m.reportCta.button}
           </Button>
         </div>

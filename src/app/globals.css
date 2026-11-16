@@ -27,8 +27,8 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-arabic), var(--font-latin), ui-sans-serif, system-ui,
-    sans-serif;
+  --font-sans:
+    var(--font-arabic), var(--font-latin), ui-sans-serif, system-ui, sans-serif;
 }
 
 @utility container-page {
@@ -121,6 +121,15 @@
 
 .amane-leaflet-map {
   font-family: inherit;
+}
+
+/* 44px touch targets; the full-screen button is positioned to sit right under this bar. */
+.amane-leaflet-map.leaflet-container .leaflet-bar a {
+  width: 44px;
+  height: 44px;
+  line-height: 44px;
+  font-size: 22px;
+  color: var(--color-navy);
 }
 
 .leaflet-marker-icon.amane-region-marker {

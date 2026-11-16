@@ -58,10 +58,12 @@ interface InteractiveHarassmentMapProps {
   /** Schematic map shown on refusal or when the interactive map fails. */
   fallback: ReactNode;
   t: Messages["harassmentMap"];
+  fullscreen?: boolean;
+  onToggleFullscreen?: () => void;
 }
 
 /**
- * Consent-gated Leaflet map. Nothing is requested from Esri/OpenStreetMap until the visitor agrees.
+ * Consent-gated Leaflet map. Nothing is requested from the tile provider or OpenStreetMap until the visitor agrees.
  */
 export function InteractiveHarassmentMap({
   areas,
@@ -70,6 +72,8 @@ export function InteractiveHarassmentMap({
   describe,
   fallback,
   t,
+  fullscreen = false,
+  onToggleFullscreen,
 }: InteractiveHarassmentMapProps) {
   const [mode, setModeState] = useState<Mode>(rememberedMode);
   const [failed, setFailed] = useState(false);
@@ -122,7 +126,7 @@ export function InteractiveHarassmentMap({
   }
 
   return (
-    <figure>
+    <figure className={fullscreen ? "h-full" : undefined}>
       <MapBoundary onError={() => setFailed(true)}>
         <LeafletHarassmentMap
           areas={areas}
@@ -130,9 +134,12 @@ export function InteractiveHarassmentMap({
           onSelect={onSelect}
           describe={describe}
           t={t.live}
+          fullscreen={fullscreen}
+          onToggleFullscreen={onToggleFullscreen}
         />
       </MapBoundary>
-      <figcaption className="mt-2 text-xs leading-6">
+      {/* In full screen the same note is shown in the overlay header. */}
+      <figcaption className={fullscreen ? "sr-only" : "mt-2 text-xs leading-6"}>
         {t.live.zoomNote}
       </figcaption>
     </figure>

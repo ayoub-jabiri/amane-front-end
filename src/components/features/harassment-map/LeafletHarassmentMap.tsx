@@ -13,8 +13,18 @@ import {
   TileLayer,
   Tooltip,
   useMap,
+  useMapEvents,
 } from "react-leaflet";
 import { bandStyles } from "@/components/features/harassment-map/bands";
+import { MapFullscreenSync } from "@/components/features/harassment-map/MapFullscreenSync";
+import {
+  MAP_MAX_ZOOM,
+  MAP_MIN_ZOOM,
+  REGION_NOTICE_ZOOM,
+  TILE_ATTRIBUTION,
+  TILE_URL,
+} from "@/components/features/harassment-map/mapConfig";
+import { MapFullscreenButton } from "@/components/ui/MapFullscreenButton";
 import type { Messages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import type { AggregatedHarassmentArea } from "@/types";
@@ -23,14 +33,8 @@ type LatLng = [number, number];
 
 const MOROCCO_CENTER: LatLng = [28.5, -9.5];
 const MOROCCO_BOUNDS = L.latLngBounds([19.5, -20.5], [37.5, 1.5]);
-// Circles are whole regions; keep the zoom coarse so they never read as precise places.
-const MAX_ZOOM = 10;
+// Search and "my location" stay at a coarse zoom; users can zoom further by hand.
 const FLY_ZOOM = 9;
-
-const TILE_URL =
-  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}";
-const TILE_ATTRIBUTION =
-  "Tiles &copy; Esri &mdash; Source: Esri, DeLorme, NAVTEQ, USGS, Intermap, iPC, NRCAN, Esri Japan, METI, Esri China (Hong Kong), Esri (Thailand), TomTom";
 
 const moroccoStyle: L.PathOptions = {
   fillColor: "#5f9ea0",
@@ -72,6 +76,18 @@ function FlyToLocation({ target }: { target: FlyTarget | null }) {
   return null;
 }
 
+function RegionZoomWatcher({
+  onChange,
+}: {
+  onChange: (deep: boolean) => void;
+}) {
+  const map = useMapEvents({
+    zoomend: () => onChange(map.getZoom() > REGION_NOTICE_ZOOM),
+  });
+  return null;
+}
+
+// divIcon keeps circles a constant pixel size at every zoom, so deep zoom never implies a precise place.
 function regionIcon(area: AggregatedHarassmentArea, selected: boolean) {
   const dot = cn(
     "block rounded-full border-2 border-white shadow-md",
@@ -135,10 +151,12 @@ export interface LeafletHarassmentMapProps {
   onSelect: (regionId: string) => void;
   describe: (area: AggregatedHarassmentArea) => string;
   t: Messages["harassmentMap"]["live"];
+  fullscreen?: boolean;
+  onToggleFullscreen?: () => void;
 }
 
 /**
- * Keyless Leaflet map of the aggregated regions over Esri tiles and the unified Morocco border.
+ * Keyless Leaflet map of the aggregated regions over street tiles (see mapConfig) and the unified Morocco border.
  * Search and "my location" only move the camera locally — nothing is stored or sent to Amane.
  */
 export default function LeafletHarassmentMap({
@@ -147,6 +165,8 @@ export default function LeafletHarassmentMap({
   onSelect,
   describe,
   t,
+  fullscreen = false,
+  onToggleFullscreen,
 }: LeafletHarassmentMapProps) {
   const [border, setBorder] = useState<GeoJsonObject | null>(null);
   const [borderFailed, setBorderFailed] = useState(false);
@@ -161,6 +181,7 @@ export default function LeafletHarassmentMap({
     null,
   );
   const [flyTarget, setFlyTarget] = useState<FlyTarget | null>(null);
+  const [deepZoom, setDeepZoom] = useState(false);
   const searchId = useRef(0);
 
   useEffect(() => {
@@ -251,9 +272,14 @@ export default function LeafletHarassmentMap({
           : null;
 
   return (
-    <div className="relative h-[26rem] overflow-hidden rounded-card bg-[#e8eaed] sm:h-[32rem]">
-      {/* Inline-end leaves room for Leaflet's zoom control (top-left). */}
-      <div className="absolute inset-x-3 top-3 z-[1000] me-12 max-w-xl space-y-2">
+    <div
+      className={cn(
+        "relative isolate overflow-hidden bg-[#e8eaed]",
+        fullscreen ? "h-full" : "h-[26rem] rounded-card sm:h-[32rem]",
+      )}
+    >
+      {/* Inline-end leaves room for Leaflet's zoom bar and the full-screen button (top-left in RTL). */}
+      <div className="absolute inset-x-3 top-3 z-[1000] me-16 max-w-xl space-y-2">
         <div className="flex flex-wrap gap-2">
           <form
             role="search"
@@ -311,6 +337,14 @@ export default function LeafletHarassmentMap({
           ) : null}
         </div>
 
+        <div role="status">
+          {deepZoom ? (
+            <p className="rounded-2xl bg-white px-4 py-2 text-xs font-bold text-navy shadow-soft">
+              {t.regionZoomNotice}
+            </p>
+          ) : null}
+        </div>
+
         {results.length > 0 ? (
           <ul
             aria-label={t.search.results}
@@ -340,8 +374,8 @@ export default function LeafletHarassmentMap({
       <MapContainer
         center={MOROCCO_CENTER}
         zoom={5}
-        minZoom={4}
-        maxZoom={MAX_ZOOM}
+        minZoom={MAP_MIN_ZOOM}
+        maxZoom={MAP_MAX_ZOOM}
         maxBounds={MOROCCO_BOUNDS.pad(0.25)}
         maxBoundsViscosity={0.8}
         scrollWheelZoom={false}
@@ -351,13 +385,18 @@ export default function LeafletHarassmentMap({
         <TileLayer
           attribution={TILE_ATTRIBUTION}
           url={TILE_URL}
-          maxZoom={MAX_ZOOM}
+          maxZoom={MAP_MAX_ZOOM}
+          maxNativeZoom={MAP_MAX_ZOOM}
+          keepBuffer={4}
+          updateWhenIdle={L.Browser.mobile}
         />
+        <RegionZoomWatcher onChange={setDeepZoom} />
         {/* Non-interactive so it never swallows clicks meant for the map or markers. */}
         {border ? (
           <GeoJSON data={border} style={moroccoStyle} interactive={false} />
         ) : null}
         <FlyToLocation target={flyTarget} />
+        <MapFullscreenSync fullscreen={fullscreen} />
         {areas.map((area) => (
           <RegionMarker
             key={area.regionId}
@@ -380,6 +419,15 @@ export default function LeafletHarassmentMap({
         ) : null}
       </MapContainer>
 
+      {onToggleFullscreen ? (
+        // Sits directly under Leaflet's zoom bar (which is enlarged to 44px in globals.css).
+        <MapFullscreenButton
+          active={fullscreen}
+          onToggle={onToggleFullscreen}
+          labels={t.fullscreen}
+          className="absolute end-2.5 top-28 z-[1000]"
+        />
+      ) : null}
       {borderFailed ? (
         <p className="absolute inset-x-3 bottom-8 z-[1000] rounded-2xl bg-white px-4 py-2 text-xs text-navy shadow-soft">
           {t.borderError}
