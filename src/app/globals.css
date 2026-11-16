@@ -113,3 +113,35 @@
     color: var(--color-navy-deep);
   }
 }
+
+/* Leaflet harassment map: soft teal/slate basemap tint, transparent region marker shells. */
+.amane-leaflet-map .leaflet-tile-pane {
+  filter: saturate(0.85) hue-rotate(-12deg) contrast(0.96);
+}
+
+.amane-leaflet-map {
+  font-family: inherit;
+}
+
+.leaflet-marker-icon.amane-region-marker {
+  display: grid;
+  place-items: center;
+  border-radius: 9999px;
+  background: transparent;
+  border: 0;
+}
+
+.leaflet-marker-icon.amane-region-marker:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.leaflet-tooltip.amane-region-tooltip {
+  direction: rtl;
+  border: 0;
+  border-radius: 9999px;
+  padding: 2px 8px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: var(--color-navy);
+}

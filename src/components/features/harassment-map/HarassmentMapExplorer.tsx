@@ -4,7 +4,7 @@ import { List, Map as MapIcon } from "lucide-react";
 import { useRef, useState } from "react";
 import { AreaDetail } from "@/components/features/harassment-map/AreaDetail";
 import { AreaList } from "@/components/features/harassment-map/AreaList";
-import { GoogleHarassmentMap } from "@/components/features/harassment-map/GoogleHarassmentMap";
+import { InteractiveHarassmentMap } from "@/components/features/harassment-map/InteractiveHarassmentMap";
 import { HarassmentMarkers } from "@/components/features/harassment-map/HarassmentMarkers";
 import { MapLegend } from "@/components/features/harassment-map/MapLegend";
 import { Card } from "@/components/ui/Card";
@@ -133,7 +133,7 @@ export function HarassmentMapExplorer({
           )}
         >
           {view === "map" ? (
-            <GoogleHarassmentMap
+            <InteractiveHarassmentMap
               areas={areas}
               selectedId={selectedId}
               onSelect={toggleSelect}
