@@ -151,15 +151,19 @@ export interface ApiResponse<T> {
 }
 
 /* ---------------------------------------------------------------------------
- * Anonymous harassment map — aggregated, privacy-preserving data only.
- * No type here may carry coordinates, identities, narratives or timestamps.
+ * Anonymous street-level harassment map.
+ * Positions are always snapped to a ~150 m grid cell before they leave the device;
+ * the UI only ever receives aggregated cells (3+ published reports), never reports.
  * ------------------------------------------------------------------------- */
 
-/** Coarse report band. Areas below the minimum band are never returned. */
-export type ReportBand = "5-9" | "10-19" | "20+";
+/** Coarse report band. Cells below the minimum (3 published reports) are never returned. */
+export type ReportBand = "3-5" | "6-10" | "11+";
 
-export type HarassmentCategoryId = "verbal" | "following" | "unwanted-contact" | "work-study";
-export type HarassmentPeriodId = "last-3-months" | "last-12-months";
+export type HarassmentCategoryId =
+  "verbal" | "following" | "unwanted-contact" | "work-study";
+/** Time of day — never a date or an hour. */
+export type HarassmentPeriodId = "morning" | "afternoon" | "evening" | "night";
+export type HarassmentReportStatus = "published" | "pending" | "hidden";
 
 export interface HarassmentCategory {
   id: HarassmentCategoryId;
@@ -177,33 +181,81 @@ export interface HarassmentFilters {
   period: HarassmentPeriodId | "all";
 }
 
-/** A broad region (never a street or neighbourhood) placed on the schematic map. */
-export interface HarassmentRegion {
+/** One anonymous report. Lives in the data layer only — the UI never receives it. */
+export interface HarassmentReport {
+  id: string;
+  cellId: string;
+  /** Snapped cell centre — never the exact point. */
+  lat: number;
+  lng: number;
+  category: HarassmentCategoryId;
+  period: HarassmentPeriodId;
+  /** ISO week, e.g. "2026-W41" — no day or time. */
+  createdWeek: string;
+  status: HarassmentReportStatus;
+}
+
+/** Public aggregate for one grid cell that reached the publication threshold. */
+export interface HarassmentCell {
+  cellId: string;
+  centerLat: number;
+  centerLng: number;
+  band: ReportBand;
+  /** Most reported categories first; never with counts. */
+  topCategories: HarassmentCategoryId[];
+  /** Most reported times of day first. */
+  periods: HarassmentPeriodId[];
+  /** A broad public landmark ("city centre", "train station area") — never an address. */
+  label?: string;
+  cityId: string;
+}
+
+/** A grid cell position. Produced by `snapToCell`; the exact point is discarded. */
+export interface SnappedPosition {
+  cellId: string;
+  lat: number;
+  lng: number;
+}
+
+export interface MapBounds {
+  south: number;
+  west: number;
+  north: number;
+  east: number;
+}
+
+/** A broad public area offered by the no-map picker (e.g. "city centre"). */
+export interface HarassmentArea {
+  id: string;
+  label: string;
+  lat: number;
+  lng: number;
+}
+
+export interface HarassmentCity {
   id: string;
   name: string;
   /** Schematic position in % of the map box — not a geographic coordinate. */
   x: number;
   y: number;
-  /** Approximate region centre (the regional capital) — never a report location. */
   lat: number;
   lng: number;
+  areas: HarassmentArea[];
 }
 
-/** One region's aggregate for the requested filters. */
-export interface AggregatedHarassmentArea {
-  regionId: string;
+/** City-level roll-up used by the schematic map (no tiles). */
+export interface HarassmentCityArea {
+  cityId: string;
   name: string;
   x: number;
   y: number;
-  lat: number;
-  lng: number;
+  /** Highest band among the city's published cells. */
   band: ReportBand;
-  /** Category bands for the same period; suppressed categories are omitted. */
-  categories: { id: HarassmentCategoryId; band: ReportBand }[];
+  cellCount: number;
 }
 
 export interface HarassmentSummary {
-  regionsRepresented: number;
+  citiesRepresented: number;
   bands: ReportBand[];
   categoriesCovered: number;
   minimumReports: number;
@@ -216,14 +268,19 @@ export interface GuidanceLink {
   description: string;
 }
 
-/** Everything the anonymous form may collect. Nothing else is accepted. */
-export interface AnonymousHarassmentReportInput {
-  regionId: string;
-  categoryId: HarassmentCategoryId;
-  periodId?: HarassmentPeriodId;
+/** Everything the anonymous form may collect. No free text, no exact location. */
+export interface HarassmentReportInput {
+  position: SnappedPosition;
+  category: HarassmentCategoryId;
+  period: HarassmentPeriodId;
   consent: boolean;
 }
 
-export interface AnonymousHarassmentReportResult {
-  status: "simulated";
+export interface HarassmentReportResult {
+  /** New reports always wait for verification before they can count towards a cell. */
+  status: "pending";
+}
+
+export interface FlagCellResult {
+  status: "received" | "already-flagged";
 }

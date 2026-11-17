@@ -114,43 +114,33 @@
   }
 }
 
-/* Leaflet harassment map: soft teal/slate basemap tint, transparent region marker shells. */
-.amane-leaflet-map .leaflet-tile-pane {
-  filter: saturate(0.85) hue-rotate(-12deg) contrast(0.96);
-}
-
-.amane-leaflet-map {
+/* MapLibre maps: 44px touch targets; the full-screen button sits right under the zoom/compass bar. */
+.maplibregl-map {
   font-family: inherit;
 }
 
-/* 44px touch targets; the full-screen button is positioned to sit right under this bar. */
-.amane-leaflet-map.leaflet-container .leaflet-bar a {
+.maplibregl-ctrl-group button {
   width: 44px;
   height: 44px;
-  line-height: 44px;
-  font-size: 22px;
-  color: var(--color-navy);
 }
 
-.leaflet-marker-icon.amane-region-marker {
-  display: grid;
-  place-items: center;
-  border-radius: 9999px;
-  background: transparent;
-  border: 0;
+.maplibregl-ctrl-group button .maplibregl-ctrl-icon {
+  background-size: 28px;
 }
 
-.leaflet-marker-icon.amane-region-marker:focus-visible {
-  outline: 3px solid var(--color-primary);
-  outline-offset: 2px;
+.maplibregl-ctrl-attrib {
+  direction: ltr;
 }
 
-.leaflet-tooltip.amane-region-tooltip {
-  direction: rtl;
-  border: 0;
-  border-radius: 9999px;
-  padding: 2px 8px;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  color: var(--color-navy);
+.maplibregl-popup-content {
+  border-radius: 1rem;
+  padding: 10px 28px 10px 12px;
+  font-family: inherit;
+  font-size: 0.8125rem;
+}
+
+.maplibregl-popup-close-button {
+  width: 28px;
+  height: 28px;
+  font-size: 18px;
 }

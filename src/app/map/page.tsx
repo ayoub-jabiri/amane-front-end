@@ -6,30 +6,36 @@ import { MapPrivacyNotice } from "@/components/features/harassment-map/MapPrivac
 import { Button } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Section } from "@/components/ui/Section";
-import { reportBands } from "@/data/harassment";
 import {
-  getAggregatedHarassmentAreas,
+  getCells,
   getHarassmentCategories,
+  getHarassmentCities,
   getHarassmentGuidanceLinks,
   getHarassmentPeriods,
+  getReportBands,
 } from "@/lib/api/harassment";
 import { getMessages } from "@/lib/i18n";
 
 export const metadata: Metadata = {
   title: "خريطة التحرش",
   description:
-    "خريطة مجهولة تعرض مشاركات التحرش مجمّعة حسب الجهة في المغرب، دون أسماء أو مواقع دقيقة.",
+    "خريطة مجهولة تعرض مشاركات التحرش في مناطق تقريبية (حوالي 150 متراً) في المغرب، دون أسماء أو مواقع دقيقة، ولا تظهر أي منطقة قبل 3 تقارير على الأقل.",
 };
 
 export default async function HarassmentMapPage() {
   const t = getMessages();
   const m = t.harassmentMap;
-  const [areas, categories, periods, links] = await Promise.all([
-    getAggregatedHarassmentAreas(),
+  const [cells, categories, periods, bands, cities, links] = await Promise.all([
+    getCells(),
     getHarassmentCategories(),
     getHarassmentPeriods(),
+    getReportBands(),
+    getHarassmentCities(),
     getHarassmentGuidanceLinks(),
   ]);
+  const cityNames = Object.fromEntries(
+    cities.map((city) => [city.id, city.name]),
+  );
 
   return (
     <>
@@ -44,10 +50,11 @@ export default async function HarassmentMapPage() {
       </Section>
       <Section className="pt-0 sm:pt-0" aria-label={m.filters.label}>
         <HarassmentMapExplorer
-          initialAreas={areas}
+          initialCells={cells}
           categories={categories}
           periods={periods}
-          bands={reportBands}
+          bands={bands}
+          cityNames={cityNames}
           t={m}
           quickExit={{
             label: t.common.quickExit,

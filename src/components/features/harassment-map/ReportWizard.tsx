@@ -1,7 +1,15 @@
 "use client";
 
-import { Check, CheckCircle2, ShieldCheck } from "lucide-react";
+import {
+  Check,
+  CheckCircle2,
+  LocateFixed,
+  Map as MapIcon,
+  MapPin,
+  ShieldCheck,
+} from "lucide-react";
 import { motion } from "motion/react";
+import dynamic from "next/dynamic";
 import {
   useEffect,
   useRef,
@@ -10,23 +18,36 @@ import {
   type ReactNode,
 } from "react";
 import { GuidanceLinks } from "@/components/features/harassment-map/GuidanceLinks";
+import {
+  clearReportDraft,
+  peekReportDraft,
+  type ReportDraft,
+} from "@/components/features/harassment-map/reportDraft";
 import { easeOutSoft } from "@/components/motion/variants";
 import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
-import { submitAnonymousHarassmentReport } from "@/lib/api/harassment";
+import { RateLimitedError, submitReport } from "@/lib/api/harassment";
+import { isInsideMorocco } from "@/lib/geo/morocco";
+import { snapToCell } from "@/lib/geo/snapToCell";
 import type { Messages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import type {
   GuidanceLink,
   HarassmentCategory,
   HarassmentCategoryId,
+  HarassmentCity,
   HarassmentPeriod,
   HarassmentPeriodId,
-  HarassmentRegion,
 } from "@/types";
 
+// MapLibre needs WebGL and `window`, and the map is opt-in, so it loads only when opened.
+const ReportPositionMap = dynamic(
+  () => import("@/components/features/harassment-map/ReportPositionMap"),
+  { ssr: false },
+);
+
 interface ReportWizardProps {
-  regions: HarassmentRegion[];
+  cities: HarassmentCity[];
   categories: HarassmentCategory[];
   periods: HarassmentPeriod[];
   guidanceLinks: GuidanceLink[];
@@ -73,18 +94,24 @@ function Choice({
 }
 
 /**
- * Anonymous, three-step report flow. Collects only a broad region, a category and an optional period.
- * State lives in memory and is cleared on cancel and after submission.
+ * Anonymous, three-step report flow. Collects only a ~150 m cell, a category and a time of day —
+ * never free text. State lives in memory and is cleared on cancel and after submission.
  */
 export function ReportWizard({
-  regions,
+  cities,
   categories,
   periods,
   guidanceLinks,
   t,
 }: ReportWizardProps) {
+  // Peek (not take) so StrictMode's double initialiser still sees the draft; it's cleared after mount.
+  const [place, setPlace] = useState<ReportDraft | null>(peekReportDraft);
+  const [choosing, setChoosing] = useState(() => peekReportDraft() === null);
+  const [cityId, setCityId] = useState("");
+  const [areaId, setAreaId] = useState("");
+  const [mapOpen, setMapOpen] = useState(false);
+  const [locating, setLocating] = useState(false);
   const [step, setStep] = useState(0);
-  const [regionId, setRegionId] = useState("");
   const [categoryId, setCategoryId] = useState<HarassmentCategoryId | "">("");
   const [periodId, setPeriodId] = useState<HarassmentPeriodId | "">("");
   const [consent, setConsent] = useState(false);
@@ -94,13 +121,60 @@ export function ReportWizard({
   const headingRef = useRef<HTMLHeadingElement>(null);
   const hasInteracted = useRef(false);
 
+  useEffect(() => clearReportDraft(), []);
+
   // Move focus to the new step heading so screen-reader and keyboard users follow along.
   useEffect(() => {
     if (hasInteracted.current) headingRef.current?.focus();
   }, [step, status]);
 
+  function choosePlace(next: ReportDraft) {
+    setPlace(next);
+    setChoosing(false);
+    setMapOpen(false);
+    setError(null);
+  }
+
+  function chooseArea(nextCityId: string, nextAreaId: string) {
+    setAreaId(nextAreaId);
+    const area = cities
+      .find((city) => city.id === nextCityId)
+      ?.areas.find((item) => item.id === nextAreaId);
+    if (area)
+      choosePlace({
+        position: snapToCell(area.lat, area.lng),
+        label: area.label,
+      });
+  }
+
+  // Location is asked for only on this click; the exact point is snapped and dropped immediately.
+  function locate() {
+    if (!navigator.geolocation) return setError(t.position.locateError);
+    setLocating(true);
+    setError(null);
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        setLocating(false);
+        if (!isInsideMorocco(coords.latitude, coords.longitude))
+          return setError(t.position.outside);
+        choosePlace({
+          position: snapToCell(coords.latitude, coords.longitude),
+        });
+      },
+      () => {
+        setLocating(false);
+        setError(t.position.locateError);
+      },
+      { enableHighAccuracy: false, maximumAge: 0, timeout: 15_000 },
+    );
+  }
+
   function clearAnswers() {
-    setRegionId("");
+    setPlace(null);
+    setChoosing(true);
+    setCityId("");
+    setAreaId("");
+    setMapOpen(false);
     setCategoryId("");
     setPeriodId("");
     setConsent(false);
@@ -124,27 +198,30 @@ export function ReportWizard({
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (step === 0 && !regionId) return setError(t.required);
-    if (step === 1 && !categoryId) return setError(t.required);
+    if (step === 0 && !place) return setError(t.positionRequired);
+    if (step === 1 && (!categoryId || !periodId)) return setError(t.required);
     if (step < LAST_STEP) return goTo(step + 1);
     if (!consent) return setError(t.consentRequired);
-    if (!categoryId) return goTo(1);
+    if (!place) return goTo(0);
+    if (!categoryId || !periodId) return goTo(1);
 
     setStatus("submitting");
     setError(null);
     try {
-      await submitAnonymousHarassmentReport({
-        regionId,
-        categoryId,
-        periodId: periodId || undefined,
+      await submitReport({
+        position: place.position,
+        category: categoryId,
+        period: periodId,
         consent,
       });
       hasInteracted.current = true;
       clearAnswers();
       setStatus("done");
-    } catch {
+    } catch (submitError) {
       setStatus("editing");
-      setError(t.submitError);
+      setError(
+        submitError instanceof RateLimitedError ? t.rateLimited : t.submitError,
+      );
     }
   }
 
@@ -206,7 +283,8 @@ export function ReportWizard({
     );
   }
 
-  const regionName = regions.find((region) => region.id === regionId)?.name;
+  const placeName = place ? (place.label ?? t.position.approximate) : undefined;
+  const city = cities.find((item) => item.id === cityId);
   const categoryName = categories.find(
     (category) => category.id === categoryId,
   )?.label;
@@ -264,29 +342,129 @@ export function ReportWizard({
                   tabIndex={-1}
                   className="text-xl font-bold text-navy focus:outline-none"
                 >
-                  {t.region.legend}
+                  {t.position.legend}
                 </h2>
               </legend>
-              <p className="mt-2 text-sm">{t.region.hint}</p>
-              <Select
-                id="report-region"
-                label={t.region.label}
-                value={regionId}
-                onChange={(event) => {
-                  setRegionId(event.target.value);
-                  setError(null);
-                }}
-                required
-                aria-invalid={Boolean(error) && !regionId}
-                className="mt-5"
-                options={[
-                  { value: "", label: t.region.placeholder },
-                  ...regions.map((region) => ({
-                    value: region.id,
-                    label: region.name,
-                  })),
-                ]}
-              />
+              <p className="mt-2 text-sm">{t.position.hint}</p>
+
+              {place ? (
+                <div
+                  aria-live="polite"
+                  className="mt-5 flex flex-wrap items-center gap-3 rounded-2xl bg-white p-4"
+                >
+                  <MapPin
+                    aria-hidden="true"
+                    size={20}
+                    className="shrink-0 text-navy"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs">{t.position.selected}</p>
+                    <p className="font-bold text-navy">{placeName}</p>
+                    {place.label ? (
+                      <p className="text-xs">{t.position.approximate}</p>
+                    ) : null}
+                  </div>
+                  {choosing ? null : (
+                    <button
+                      type="button"
+                      onClick={() => setChoosing(true)}
+                      className="min-h-11 px-2 text-sm font-bold text-navy underline underline-offset-4"
+                    >
+                      {t.position.change}
+                    </button>
+                  )}
+                </div>
+              ) : null}
+
+              {choosing ? (
+                <div className="mt-5 space-y-6">
+                  <div>
+                    <p className="font-bold text-navy">
+                      {t.position.listTitle}
+                    </p>
+                    <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                      <Select
+                        id="report-city"
+                        label={t.position.city}
+                        value={cityId}
+                        onChange={(event) => {
+                          setCityId(event.target.value);
+                          setAreaId("");
+                          setError(null);
+                        }}
+                        options={[
+                          { value: "", label: t.position.cityPlaceholder },
+                          ...cities.map((item) => ({
+                            value: item.id,
+                            label: item.name,
+                          })),
+                        ]}
+                      />
+                      <Select
+                        id="report-area"
+                        label={t.position.area}
+                        value={areaId}
+                        disabled={!city}
+                        onChange={(event) =>
+                          chooseArea(cityId, event.target.value)
+                        }
+                        options={[
+                          { value: "", label: t.position.areaPlaceholder },
+                          ...(city?.areas ?? []).map((area) => ({
+                            value: area.id,
+                            label: area.label,
+                          })),
+                        ]}
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <Button
+                      variant="outline"
+                      onClick={locate}
+                      disabled={locating}
+                      leftIcon={<LocateFixed aria-hidden="true" size={18} />}
+                    >
+                      {locating ? t.position.locating : t.position.locate}
+                    </Button>
+                    <p className="mt-2 text-xs leading-6">
+                      {t.position.locateHint}
+                    </p>
+                  </div>
+
+                  <div>
+                    <p className="font-bold text-navy">{t.position.mapTitle}</p>
+                    {mapOpen ? (
+                      <div className="mt-3">
+                        <ReportPositionMap
+                          initial={
+                            place
+                              ? [place.position.lat, place.position.lng]
+                              : null
+                          }
+                          onUse={(position) => choosePlace({ position })}
+                          t={t.position}
+                        />
+                      </div>
+                    ) : (
+                      <>
+                        <p className="mt-2 text-xs leading-6">
+                          {t.position.mapConsent}
+                        </p>
+                        <Button
+                          variant="outline"
+                          className="mt-3"
+                          onClick={() => setMapOpen(true)}
+                          leftIcon={<MapIcon aria-hidden="true" size={18} />}
+                        >
+                          {t.position.openMap}
+                        </Button>
+                      </>
+                    )}
+                  </div>
+                </div>
+              ) : null}
             </>
           ) : null}
 
@@ -331,25 +509,20 @@ export function ReportWizard({
               <div
                 role="radiogroup"
                 aria-labelledby="report-period-label"
-                className="mt-3 grid gap-3 sm:grid-cols-3"
+                className="mt-3 grid gap-3 sm:grid-cols-2"
               >
-                {[
-                  ...periods.map((period) => ({
-                    value: period.id as string,
-                    label: period.label,
-                  })),
-                  { value: "", label: t.period.skip },
-                ].map((option) => (
+                {periods.map((period) => (
                   <Choice
-                    key={option.value || "skip"}
+                    key={period.id}
                     name="period"
-                    value={option.value}
-                    checked={periodId === option.value}
-                    onChange={(value) =>
-                      setPeriodId(value as HarassmentPeriodId | "")
-                    }
+                    value={period.id}
+                    checked={periodId === period.id}
+                    onChange={(value) => {
+                      setPeriodId(value as HarassmentPeriodId);
+                      setError(null);
+                    }}
                   >
-                    {option.label}
+                    {period.label}
                   </Choice>
                 ))}
               </div>
@@ -374,7 +547,7 @@ export function ReportWizard({
                 <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-3">
                   {(
                     [
-                      [t.steps[0], regionName],
+                      [t.steps[0], placeName],
                       [t.steps[1], categoryName],
                       [t.period.legend, periodName],
                     ] as const

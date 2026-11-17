@@ -1,16 +1,13 @@
-import { render } from "@testing-library/react";
+﻿import { render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   FULLSCREEN_SETTLE_MS,
   MapFullscreenSync,
 } from "@/components/features/harassment-map/MapFullscreenSync";
 
-const map = vi.hoisted(() => ({
-  invalidateSize: vi.fn(),
-  scrollWheelZoom: { enable: vi.fn(), disable: vi.fn() },
-}));
+const map = vi.hoisted(() => ({ resize: vi.fn() }));
 
-vi.mock("react-leaflet", () => ({ useMap: () => map }));
+vi.mock("react-map-gl/maplibre", () => ({ useMap: () => ({ current: map }) }));
 
 afterEach(() => {
   vi.useRealTimers();
@@ -18,22 +15,19 @@ afterEach(() => {
 });
 
 describe("MapFullscreenSync", () => {
-  it("re-measures the map after the layout settles and scopes wheel zoom to full screen", () => {
+  it("re-measures the map on every toggle, including after the layout settles", () => {
     vi.useFakeTimers();
     const { rerender } = render(<MapFullscreenSync fullscreen={false} />);
     vi.advanceTimersByTime(FULLSCREEN_SETTLE_MS);
-    expect(map.scrollWheelZoom.disable).toHaveBeenCalled();
-    map.invalidateSize.mockClear();
+    map.resize.mockClear();
 
     rerender(<MapFullscreenSync fullscreen />);
-    expect(map.scrollWheelZoom.enable).toHaveBeenCalledTimes(1);
     vi.advanceTimersByTime(FULLSCREEN_SETTLE_MS);
-    expect(map.invalidateSize).toHaveBeenCalledWith({ pan: false });
+    expect(map.resize.mock.calls.length).toBeGreaterThanOrEqual(2);
 
-    map.invalidateSize.mockClear();
+    map.resize.mockClear();
     rerender(<MapFullscreenSync fullscreen={false} />);
     vi.advanceTimersByTime(FULLSCREEN_SETTLE_MS);
-    expect(map.invalidateSize).toHaveBeenCalled();
-    expect(map.scrollWheelZoom.disable).toHaveBeenCalledTimes(2);
+    expect(map.resize).toHaveBeenCalled();
   });
 });

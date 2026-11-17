@@ -13,6 +13,7 @@ const nextConfig: NextConfig = {
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
       },
+      "*.geojson": { type: "json" },
     },
   },
 };

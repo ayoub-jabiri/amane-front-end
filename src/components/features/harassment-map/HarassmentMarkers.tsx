@@ -3,19 +3,19 @@
 import { motion } from "motion/react";
 import { bandStyles } from "@/components/features/harassment-map/bands";
 import { cn } from "@/lib/utils";
-import type { AggregatedHarassmentArea } from "@/types";
+import type { HarassmentCityArea } from "@/types";
 
 interface HarassmentMarkersProps {
-  areas: AggregatedHarassmentArea[];
-  /** Accessible name for each interactive marker, e.g. "الدار البيضاء - سطات: 20 تقريراً أو أكثر". */
-  describe?: (area: AggregatedHarassmentArea) => string;
+  areas: HarassmentCityArea[];
+  /** Accessible name for each interactive marker, e.g. "الدار البيضاء: 11 تقريراً أو أكثر". */
+  describe?: (area: HarassmentCityArea) => string;
   selectedId?: string | null;
   /** When omitted, markers are decorative and hidden from assistive tech (previews). */
-  onSelect?: (regionId: string) => void;
+  onSelect?: (cityId: string) => void;
   label?: string;
 }
 
-/** Aggregated region markers drawn over `MoroccoMap`. Size/opacity encode the report band. */
+/** City roll-up markers drawn over `MoroccoMap`. Size/opacity encode the highest band in the city. */
 export function HarassmentMarkers({
   areas,
   describe,
@@ -30,7 +30,7 @@ export function HarassmentMarkers({
       aria-hidden={onSelect ? undefined : true}
     >
       {areas.map((area, index) => {
-        const selected = area.regionId === selectedId;
+        const selected = area.cityId === selectedId;
         const dot = cn(
           "block rounded-full border-2 border-white shadow-sm transition-[box-shadow] duration-200",
           bandStyles[area.band].size,
@@ -39,7 +39,7 @@ export function HarassmentMarkers({
         );
         return (
           <motion.li
-            key={area.regionId}
+            key={area.cityId}
             className="absolute -translate-x-1/2 -translate-y-1/2"
             style={{ left: `${area.x}%`, top: `${area.y}%` }}
             initial={{ opacity: 0, scale: 0.6 }}
@@ -55,7 +55,7 @@ export function HarassmentMarkers({
                 type="button"
                 aria-pressed={selected}
                 aria-label={describe ? describe(area) : area.name}
-                onClick={() => onSelect(area.regionId)}
+                onClick={() => onSelect(area.cityId)}
                 className="group relative grid size-11 place-items-center rounded-full"
               >
                 <span

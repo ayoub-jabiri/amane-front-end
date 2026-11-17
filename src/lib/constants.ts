@@ -12,4 +12,15 @@ export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
 /** Simulated latency for the mocked chat endpoint. */
 export const MOCK_CHAT_DELAY_MS = 900;
 
+/** A harassment-map cell is only shown once it has this many published reports. */
+export const MIN_PUBLISH_REPORTS = 3;
+/**
+ * New reports wait at least this long before they can count towards a cell, so a fresh
+ * report can't be linked to a recent visit. Enforced by the API (not the static demo).
+ */
+export const MIN_REPORT_AGE_HOURS = 24;
+/** Simulated per-session limit for anonymous reports (the API enforces the real one). */
+export const REPORT_RATE_LIMIT = 3;
+export const REPORT_RATE_WINDOW_MS = 10 * 60 * 1000;
+
 export const CONTENT_LAST_UPDATED = "2026-11-09";

@@ -1,46 +1,121 @@
 "use client";
 
-import { X } from "lucide-react";
+import { Flag, Loader2, MapPinPlus, X } from "lucide-react";
 import { motion } from "motion/react";
+import { useState } from "react";
 import {
   BandDot,
   formatBand,
 } from "@/components/features/harassment-map/bands";
 import { easeOutSoft } from "@/components/motion/variants";
+import { Button } from "@/components/ui/Button";
+import { flagCell } from "@/lib/api/harassment";
 import type { Messages } from "@/lib/i18n";
-import type { AggregatedHarassmentArea, HarassmentCategory } from "@/types";
+import type {
+  HarassmentCategory,
+  HarassmentCell,
+  HarassmentPeriod,
+} from "@/types";
 
 interface AreaDetailProps {
-  area: AggregatedHarassmentArea | null;
+  cell: HarassmentCell | null;
+  cityName?: string;
   categories: HarassmentCategory[];
-  totalCategories: number;
+  periods: HarassmentPeriod[];
   onClose: () => void;
+  onReportHere: (cell: HarassmentCell) => void;
   t: Messages["harassmentMap"];
 }
 
-/** Aggregate-only summary for one region. Never shows counts, dates or individual reports. */
+type FlagStatus = "idle" | "sending" | "received" | "already-flagged" | "error";
+
+function FlagCellButton({
+  cellId,
+  t,
+}: {
+  cellId: string;
+  t: Messages["harassmentMap"]["detail"];
+}) {
+  const [status, setStatus] = useState<FlagStatus>("idle");
+
+  async function flag() {
+    setStatus("sending");
+    try {
+      setStatus((await flagCell(cellId)).status);
+    } catch {
+      setStatus("error");
+    }
+  }
+
+  const message =
+    status === "received"
+      ? t.flagged
+      : status === "already-flagged"
+        ? t.alreadyFlagged
+        : status === "error"
+          ? t.flagError
+          : null;
+
+  return (
+    <div>
+      {status === "received" || status === "already-flagged" ? null : (
+        <button
+          type="button"
+          onClick={() => void flag()}
+          disabled={status === "sending"}
+          className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-navy underline underline-offset-4 disabled:opacity-60"
+        >
+          {status === "sending" ? (
+            <Loader2 aria-hidden="true" size={16} className="animate-spin" />
+          ) : (
+            <Flag aria-hidden="true" size={16} />
+          )}
+          {status === "sending" ? t.flagging : t.flag}
+        </button>
+      )}
+      <p role="status" className="text-xs leading-6 text-navy">
+        {message}
+      </p>
+    </div>
+  );
+}
+
+/** Aggregate-only summary for one approximate area. Never shows counts, dates or individual reports. */
 export function AreaDetail({
-  area,
+  cell,
+  cityName,
   categories,
-  totalCategories,
+  periods,
   onClose,
+  onReportHere,
   t,
 }: AreaDetailProps) {
   const categoryLabel = new Map(
     categories.map((category) => [category.id, category.label]),
   );
+  const periodLabel = new Map(
+    periods.map((period) => [period.id, period.label]),
+  );
 
   return (
     <div aria-live="polite" className="rounded-card bg-peach p-5 sm:p-6">
-      {area ? (
+      {cell ? (
         <motion.div
-          key={area.regionId}
+          key={cell.cellId}
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.25, ease: easeOutSoft }}
         >
           <div className="flex items-start justify-between gap-3">
-            <h2 className="text-lg font-bold text-navy">{area.name}</h2>
+            <div>
+              <h2 className="text-lg font-bold text-navy">
+                {cell.label ?? t.detail.unnamed}
+              </h2>
+              <p className="text-xs leading-6">
+                {cityName ? `${cityName} · ` : null}
+                {t.detail.approximate}
+              </p>
+            </div>
             <button
               type="button"
               onClick={onClose}
@@ -52,38 +127,61 @@ export function AreaDetail({
           </div>
           <p className="mt-3 text-sm">{t.detail.sharedReports}</p>
           <p className="mt-1 flex items-center gap-3">
-            <BandDot band={area.band} />
+            <BandDot band={cell.band} />
             <span dir="ltr" className="text-2xl font-bold text-navy">
-              {formatBand(area.band)}
+              {formatBand(cell.band)}
             </span>
           </p>
-          {area.categories.length ? (
+          {cell.topCategories.length ? (
             <>
               <p className="mt-5 text-sm font-bold text-navy">
                 {t.detail.byCategory}
               </p>
-              <ul className="mt-2 space-y-2">
-                {area.categories.map((category) => (
+              <ul className="mt-2 flex flex-wrap gap-2">
+                {cell.topCategories.map((id) => (
                   <li
-                    key={category.id}
-                    className="flex items-center justify-between gap-3 rounded-2xl bg-white px-4 py-2.5 text-sm"
+                    key={id}
+                    className="rounded-full bg-white px-3 py-1.5 text-sm text-navy"
                   >
-                    <span className="text-navy">
-                      {categoryLabel.get(category.id)}
-                    </span>
-                    <span dir="ltr" className="font-bold text-navy">
-                      {formatBand(category.band)}
-                    </span>
+                    {categoryLabel.get(id)}
                   </li>
                 ))}
               </ul>
             </>
           ) : null}
-          {area.categories.length < totalCategories ? (
-            <p className="mt-3 text-xs leading-6">
-              {t.detail.hiddenCategories}
-            </p>
+          {cell.periods.length ? (
+            <>
+              <p className="mt-4 text-sm font-bold text-navy">
+                {t.detail.byPeriod}
+              </p>
+              <ul className="mt-2 flex flex-wrap gap-2">
+                {cell.periods.map((id) => (
+                  <li
+                    key={id}
+                    className="rounded-full bg-white px-3 py-1.5 text-sm text-navy"
+                  >
+                    {periodLabel.get(id)}
+                  </li>
+                ))}
+              </ul>
+            </>
           ) : null}
+          <div className="mt-6 flex flex-col items-start gap-2">
+            <Button
+              variant="secondary"
+              onClick={() => onReportHere(cell)}
+              leftIcon={
+                <MapPinPlus aria-hidden="true" size={16} strokeWidth={2} />
+              }
+            >
+              {t.detail.reportHere}
+            </Button>
+            <FlagCellButton
+              key={cell.cellId}
+              cellId={cell.cellId}
+              t={t.detail}
+            />
+          </div>
         </motion.div>
       ) : (
         <motion.div

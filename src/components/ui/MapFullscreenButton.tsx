@@ -10,7 +10,7 @@ interface MapFullscreenButtonProps {
   className?: string;
 }
 
-/** Full-screen toggle styled to match Leaflet's enlarged zoom bar (white, 2px translucent border, 48px). */
+/** Full-screen toggle styled to match the map's enlarged zoom/compass bar (white, 2px translucent border, 48px). */
 export function MapFullscreenButton({
   active,
   onToggle,

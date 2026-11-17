@@ -1,27 +1,22 @@
 "use client";
 
 import { useEffect } from "react";
-import { useMap } from "react-leaflet";
+import { useMap } from "react-map-gl/maplibre";
 
-/** Must outlast the overlay's enter animation so Leaflet measures the final size. */
+/** Must outlast the overlay's enter animation so MapLibre measures the final size. */
 export const FULLSCREEN_SETTLE_MS = 260;
 
 /**
- * Keeps the single Leaflet instance in step with the full-screen layout: re-measures after the
- * container resizes and only enables wheel zoom when the map owns the whole viewport.
+ * Keeps the single MapLibre instance in step with the full-screen layout: re-measures right
+ * after the toggle and again once the overlay animation has settled.
  */
 export function MapFullscreenSync({ fullscreen }: { fullscreen: boolean }) {
-  const map = useMap();
+  const { current: map } = useMap();
 
   useEffect(() => {
-    if (fullscreen) map.scrollWheelZoom.enable();
-    else map.scrollWheelZoom.disable();
-
-    const frame = requestAnimationFrame(() => map.invalidateSize());
-    const timer = window.setTimeout(
-      () => map.invalidateSize({ pan: false }),
-      FULLSCREEN_SETTLE_MS,
-    );
+    if (!map) return;
+    const frame = requestAnimationFrame(() => map.resize());
+    const timer = window.setTimeout(() => map.resize(), FULLSCREEN_SETTLE_MS);
     return () => {
       cancelAnimationFrame(frame);
       window.clearTimeout(timer);

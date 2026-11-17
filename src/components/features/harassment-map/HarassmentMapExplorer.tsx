@@ -2,12 +2,14 @@
 
 import { List, Map as MapIcon, SlidersHorizontal, X } from "lucide-react";
 import { animate, useReducedMotion } from "motion/react";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AreaDetail } from "@/components/features/harassment-map/AreaDetail";
 import { AreaList } from "@/components/features/harassment-map/AreaList";
 import { InteractiveHarassmentMap } from "@/components/features/harassment-map/InteractiveHarassmentMap";
 import { HarassmentMarkers } from "@/components/features/harassment-map/HarassmentMarkers";
 import { MapLegend } from "@/components/features/harassment-map/MapLegend";
+import { setReportDraft } from "@/components/features/harassment-map/reportDraft";
 import { QuickExitButton } from "@/components/layout/QuickExitButton";
 import { easeOutSoft } from "@/components/motion/variants";
 import { Card } from "@/components/ui/Card";
@@ -17,48 +19,56 @@ import { PillFilter } from "@/components/ui/PillFilter";
 import { Select } from "@/components/ui/Select";
 import { ViewToggle } from "@/components/ui/ViewToggle";
 import { useFullscreen } from "@/hooks/useFullscreen";
-import {
-  ALL_FILTERS,
-  getAggregatedHarassmentAreas,
-} from "@/lib/api/harassment";
+import { ALL_FILTERS, getCells, groupCellsByCity } from "@/lib/api/harassment";
 import type { Messages } from "@/lib/i18n";
 import { cn, pad2 } from "@/lib/utils";
 import type {
-  AggregatedHarassmentArea,
   HarassmentCategory,
+  HarassmentCell,
   HarassmentFilters,
   HarassmentPeriod,
+  MapBounds,
   ReportBand,
+  SnappedPosition,
 } from "@/types";
 
 type View = "map" | "list";
 type Status = "ready" | "loading" | "error";
 
 interface HarassmentMapExplorerProps {
-  initialAreas: AggregatedHarassmentArea[];
+  initialCells: HarassmentCell[];
   categories: HarassmentCategory[];
   periods: HarassmentPeriod[];
   bands: ReportBand[];
+  cityNames: Record<string, string>;
   t: Messages["harassmentMap"];
   quickExit: { label: string; hint: string };
 }
 
 export function HarassmentMapExplorer({
-  initialAreas,
+  initialCells,
   categories,
   periods,
   bands,
+  cityNames,
   t,
   quickExit,
 }: HarassmentMapExplorerProps) {
+  const router = useRouter();
   const [filters, setFilters] = useState<HarassmentFilters>(ALL_FILTERS);
-  const [areas, setAreas] = useState(initialAreas);
+  // Every published cell for the filters: drives the list, count and schematic map.
+  const [cells, setCells] = useState(initialCells);
+  // Only the cells inside the current map view, re-requested after each pan/zoom.
+  const [visibleCells, setVisibleCells] = useState(initialCells);
   const [status, setStatus] = useState<Status>("ready");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [view, setView] = useState<View>("map");
   const [filtersOpen, setFiltersOpen] = useState(false);
-  // Ignore responses from superseded requests when filters change quickly.
+  const [placing, setPlacing] = useState(false);
+  // Ignore responses from superseded requests when filters change or the map moves quickly.
   const requestId = useRef(0);
+  const viewRequestId = useRef(0);
+  const bounds = useRef<MapBounds | null>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
   const fsT = t.live.fullscreen;
@@ -74,7 +84,7 @@ export function HarassmentMapExplorer({
     // Escape closes the innermost layer first: an open map popup, then the filters panel.
     onEscape: () => {
       const popupClose = containerRef.current?.querySelector<HTMLElement>(
-        ".leaflet-popup-close-button",
+        ".maplibregl-popup-close-button",
       );
       if (popupClose) {
         popupClose.click();
@@ -119,19 +129,28 @@ export function HarassmentMapExplorer({
     );
   }
 
+  async function loadView(next: HarassmentFilters) {
+    const id = ++viewRequestId.current;
+    try {
+      const result = await getCells(bounds.current, next);
+      if (id === viewRequestId.current) setVisibleCells(result);
+    } catch {
+      // The full list still loaded; the map keeps its last view rather than flashing an error.
+    }
+  }
+
   async function load(next: HarassmentFilters) {
     const id = ++requestId.current;
     setStatus("loading");
     try {
-      const result = await getAggregatedHarassmentAreas(next, {
-        simulateLatency: true,
-      });
+      const result = await getCells(null, next, { simulateLatency: true });
       if (id !== requestId.current) return;
-      setAreas(result);
+      setCells(result);
       setSelectedId((current) =>
-        result.some((area) => area.regionId === current) ? current : null,
+        result.some((cell) => cell.cellId === current) ? current : null,
       );
       setStatus("ready");
+      void loadView(next);
     } catch {
       if (id === requestId.current) setStatus("error");
     }
@@ -142,11 +161,57 @@ export function HarassmentMapExplorer({
     void load(next);
   }
 
-  const describe = (area: AggregatedHarassmentArea) =>
-    `${area.name}: ${t.legend.bands[area.band]}`;
-  const selected = areas.find((area) => area.regionId === selectedId) ?? null;
-  const toggleSelect = (regionId: string) =>
-    setSelectedId((current) => (current === regionId ? null : regionId));
+  function handleBoundsChange(next: MapBounds) {
+    bounds.current = next;
+    void loadView(filters);
+  }
+
+  function handlePlacingChange(next: boolean) {
+    setPlacing(next);
+    if (next) setFiltersOpen(false);
+  }
+
+  // Only the snapped cell is handed over, in memory — never through the URL or storage.
+  function startReport(position: SnappedPosition, label?: string) {
+    setReportDraft({ position, label });
+    exitFullscreen();
+    router.push("/map/report");
+  }
+
+  const describe = (cell: HarassmentCell) =>
+    `${cell.label ?? t.detail.unnamed}: ${t.legend.bands[cell.band]}`;
+  const selected = cells.find((cell) => cell.cellId === selectedId) ?? null;
+  const cityAreas = groupCellsByCity(cells);
+  const toggleSelect = (cellId: string) =>
+    setSelectedId((current) => (current === cellId ? null : cellId));
+  // The schematic map works per city, so a city tap opens its busiest area.
+  const selectCity = (cityId: string) => {
+    const inCity = cells.filter((cell) => cell.cityId === cityId);
+    const busiest = inCity.reduce<HarassmentCell | null>(
+      (best, cell) =>
+        !best || bands.indexOf(cell.band) > bands.indexOf(best.band)
+          ? cell
+          : best,
+      null,
+    );
+    if (busiest) toggleSelect(busiest.cellId);
+  };
+  const reportHere = (cell: HarassmentCell) =>
+    startReport(
+      { cellId: cell.cellId, lat: cell.centerLat, lng: cell.centerLng },
+      cell.label,
+    );
+  const detail = (
+    <AreaDetail
+      cell={selected}
+      cityName={selected ? cityNames[selected.cityId] : undefined}
+      categories={categories}
+      periods={periods}
+      onClose={() => setSelectedId(null)}
+      onReportHere={reportHere}
+      t={t}
+    />
+  );
 
   let body;
   if (status === "error") {
@@ -172,7 +237,7 @@ export function HarassmentMapExplorer({
         </button>
       </Card>
     );
-  } else if (areas.length === 0 && status === "ready") {
+  } else if (cells.length === 0 && status === "ready") {
     body = (
       <EmptyState
         title={t.states.emptyTitle}
@@ -207,20 +272,25 @@ export function HarassmentMapExplorer({
         >
           {view === "map" ? (
             <InteractiveHarassmentMap
-              areas={areas}
+              cells={visibleCells}
               selectedId={selectedId}
               onSelect={toggleSelect}
               describe={describe}
+              onBoundsChange={handleBoundsChange}
+              onPlaceReport={(position) => startReport(position)}
+              onPlacingChange={handlePlacingChange}
               t={t}
               fullscreen={isFullscreen}
               onToggleFullscreen={toggleFullscreen}
               fallback={
                 <MoroccoMap title={t.mapTitle} note={t.mapNote}>
                   <HarassmentMarkers
-                    areas={areas}
-                    describe={describe}
-                    selectedId={selectedId}
-                    onSelect={toggleSelect}
+                    areas={cityAreas}
+                    describe={(area) =>
+                      `${area.name}: ${t.legend.bands[area.band]}`
+                    }
+                    selectedId={selected?.cityId ?? null}
+                    onSelect={selectCity}
                     label={t.mapLabel}
                   />
                 </MoroccoMap>
@@ -228,28 +298,24 @@ export function HarassmentMapExplorer({
             />
           ) : (
             <AreaList
-              areas={areas}
+              cells={cells}
+              cityNames={cityNames}
               selectedId={selectedId}
               onSelect={toggleSelect}
               title={t.listTitle}
               bandSuffix={t.sharedReports}
+              unnamed={t.detail.unnamed}
             />
           )}
         </div>
         {isFullscreen ? (
-          // Bottom sheet on mobile (kept above Leaflet's wrapping attribution), side panel under the map controls on desktop.
-          <div className="pointer-events-none absolute inset-x-3 bottom-16 z-10 flex max-h-[45dvh] flex-col gap-3 overflow-y-auto overscroll-contain *:pointer-events-auto lg:inset-x-auto lg:end-4 lg:top-44 lg:bottom-auto lg:max-h-[calc(100%-12rem)] lg:w-80">
-            {selected ? (
-              <AreaDetail
-                area={selected}
-                categories={categories}
-                totalCategories={
-                  filters.category === "all" ? categories.length : 1
-                }
-                onClose={() => setSelectedId(null)}
-                t={t}
-              />
-            ) : null}
+          // Bottom sheet on mobile (kept above the map attribution), side panel under the map controls on desktop.
+          // Hidden while a report pin is being placed so it never covers the pin or its confirm controls.
+          <div
+            hidden={placing}
+            className="pointer-events-none absolute inset-x-3 bottom-16 z-10 flex max-h-[45dvh] flex-col gap-3 overflow-y-auto overscroll-contain *:pointer-events-auto lg:inset-x-auto lg:end-4 lg:top-[13.5rem] lg:bottom-auto lg:max-h-[calc(100%-14.5rem)] lg:w-80"
+          >
+            {selected ? detail : null}
             <details className="self-start rounded-card bg-white shadow-soft lg:hidden">
               <summary className="flex min-h-11 cursor-pointer items-center gap-2 px-5 text-sm font-bold text-navy">
                 {t.legend.title}
@@ -268,15 +334,7 @@ export function HarassmentMapExplorer({
           </div>
         ) : (
           <div className="space-y-4 lg:sticky lg:top-28">
-            <AreaDetail
-              area={selected}
-              categories={categories}
-              totalCategories={
-                filters.category === "all" ? categories.length : 1
-              }
-              onClose={() => setSelectedId(null)}
-              t={t}
-            />
+            {detail}
             <MapLegend bands={bands} t={t.legend} />
           </div>
         )}
@@ -331,9 +389,9 @@ export function HarassmentMapExplorer({
   const resultCount =
     status === "loading"
       ? t.states.loading
-      : `${pad2(areas.length)} ${t.resultsSuffix}`;
+      : `${pad2(cells.length)} ${t.resultsSuffix}`;
 
-  // The same element becomes the overlay, so the Leaflet instance is restyled, never remounted.
+  // The same element becomes the overlay, so the MapLibre instance is restyled, never remounted.
   return (
     <div
       ref={containerRef}

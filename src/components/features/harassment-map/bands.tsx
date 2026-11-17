@@ -3,12 +3,12 @@ import { cn } from "@/lib/utils";
 
 /** Calm, non-alarming visual scale: bigger + darker navy for higher bands. Never red. */
 export const bandStyles: Record<ReportBand, { size: string; fill: string }> = {
-  "5-9": { size: "size-5", fill: "bg-navy/35" },
-  "10-19": { size: "size-7", fill: "bg-navy/60" },
-  "20+": { size: "size-9", fill: "bg-navy/90" },
+  "3-5": { size: "size-5", fill: "bg-navy/35" },
+  "6-10": { size: "size-7", fill: "bg-navy/60" },
+  "11+": { size: "size-9", fill: "bg-navy/90" },
 };
 
-/** Human-readable band, e.g. "10–19". */
+/** Human-readable band, e.g. "6–10". */
 export function formatBand(band: ReportBand) {
   return band.replace("-", "–");
 }

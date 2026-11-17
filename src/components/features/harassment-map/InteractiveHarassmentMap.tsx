@@ -3,14 +3,14 @@
 import { Lock } from "lucide-react";
 import dynamic from "next/dynamic";
 import { Component, useState, type ReactNode } from "react";
+import type { HarassmentLiveMapProps } from "@/components/features/harassment-map/HarassmentLiveMap";
 import { Button } from "@/components/ui/Button";
 import type { Messages } from "@/lib/i18n";
 import { ar } from "@/messages/ar";
-import type { AggregatedHarassmentArea } from "@/types";
 
-// Leaflet touches `window` on import, so it must never render on the server.
-const LeafletHarassmentMap = dynamic(
-  () => import("@/components/features/harassment-map/LeafletHarassmentMap"),
+// MapLibre needs WebGL and `window`, so it must never render on the server.
+const HarassmentLiveMap = dynamic(
+  () => import("@/components/features/harassment-map/HarassmentLiveMap"),
   {
     ssr: false,
     loading: () => (
@@ -50,30 +50,23 @@ class MapBoundary extends Component<
   }
 }
 
-interface InteractiveHarassmentMapProps {
-  areas: AggregatedHarassmentArea[];
-  selectedId: string | null;
-  onSelect: (regionId: string) => void;
-  describe: (area: AggregatedHarassmentArea) => string;
+type InteractiveHarassmentMapProps = Omit<
+  HarassmentLiveMapProps,
+  "t" | "labels"
+> & {
   /** Schematic map shown on refusal or when the interactive map fails. */
   fallback: ReactNode;
   t: Messages["harassmentMap"];
-  fullscreen?: boolean;
-  onToggleFullscreen?: () => void;
-}
+};
 
 /**
- * Consent-gated Leaflet map. Nothing is requested from the tile provider or OpenStreetMap until the visitor agrees.
+ * Consent-gated MapLibre map. Nothing is requested from OpenFreeMap or OpenStreetMap until the visitor agrees.
  */
 export function InteractiveHarassmentMap({
-  areas,
-  selectedId,
-  onSelect,
-  describe,
   fallback,
   t,
   fullscreen = false,
-  onToggleFullscreen,
+  ...mapProps
 }: InteractiveHarassmentMapProps) {
   const [mode, setModeState] = useState<Mode>(rememberedMode);
   const [failed, setFailed] = useState(false);
@@ -128,14 +121,11 @@ export function InteractiveHarassmentMap({
   return (
     <figure className={fullscreen ? "h-full" : undefined}>
       <MapBoundary onError={() => setFailed(true)}>
-        <LeafletHarassmentMap
-          areas={areas}
-          selectedId={selectedId}
-          onSelect={onSelect}
-          describe={describe}
+        <HarassmentLiveMap
+          {...mapProps}
           t={t.live}
+          labels={ar.mapView}
           fullscreen={fullscreen}
-          onToggleFullscreen={onToggleFullscreen}
         />
       </MapBoundary>
       {/* In full screen the same note is shown in the overlay header. */}

@@ -10,20 +10,30 @@ import { MoroccoMap } from "@/components/ui/MoroccoMap";
 import { Section } from "@/components/ui/Section";
 import type { Messages } from "@/lib/i18n";
 import { pad2 } from "@/lib/utils";
-import type { AggregatedHarassmentArea, GuidanceLink, HarassmentSummary } from "@/types";
+import type {
+  GuidanceLink,
+  HarassmentCityArea,
+  HarassmentSummary,
+} from "@/types";
 
 interface HomeMapSectionProps {
-  areas: AggregatedHarassmentArea[];
+  areas: HarassmentCityArea[];
   summary: HarassmentSummary;
   links: GuidanceLink[];
   t: Messages["home"]["map"];
   mapT: Messages["harassmentMap"];
 }
 
-/** "What is happening across Morocco?" — aggregated preview linking to the full map. */
-export function HomeMapSection({ areas, summary, links, t, mapT }: HomeMapSectionProps) {
+/** "What is happening across Morocco?" — city roll-up preview linking to the street-level map. */
+export function HomeMapSection({
+  areas,
+  summary,
+  links,
+  t,
+  mapT,
+}: HomeMapSectionProps) {
   const stats = [
-    { value: pad2(summary.regionsRepresented), label: t.regions },
+    { value: pad2(summary.citiesRepresented), label: t.regions },
     { value: pad2(summary.bands.length), label: t.bands },
     { value: pad2(summary.categoriesCovered), label: t.categories },
     { value: `${summary.minimumReports}+`, label: t.minimum },
@@ -43,7 +53,10 @@ export function HomeMapSection({ areas, summary, links, t, mapT }: HomeMapSectio
           />
           <p className="text-lead mt-5 max-w-xl">{t.body}</p>
 
-          <dl aria-label={t.summaryLabel} className="mt-7 grid grid-cols-2 gap-3">
+          <dl
+            aria-label={t.summaryLabel}
+            className="mt-7 grid grid-cols-2 gap-3"
+          >
             {stats.map((stat) => (
               <div key={stat.label} className="rounded-2xl bg-surface p-4">
                 <dt className="text-xs leading-5">{stat.label}</dt>
@@ -56,12 +69,21 @@ export function HomeMapSection({ areas, summary, links, t, mapT }: HomeMapSectio
 
           <div className="mt-7 flex flex-wrap gap-3">
             <Button href="/map">{t.explore}</Button>
-            <Button href="/map/report" variant="outline" leftIcon={<Send aria-hidden="true" size={16} strokeWidth={2} />}>
+            <Button
+              href="/map/report"
+              variant="outline"
+              leftIcon={<Send aria-hidden="true" size={16} strokeWidth={2} />}
+            >
               {t.report}
             </Button>
           </div>
           <p className="mt-4 flex items-start gap-2 text-xs leading-6">
-            <Lock aria-hidden="true" size={14} strokeWidth={2} className="mt-1 shrink-0" />
+            <Lock
+              aria-hidden="true"
+              size={14}
+              strokeWidth={2}
+              className="mt-1 shrink-0"
+            />
             {t.privacyNote}
           </p>
         </FadeIn>

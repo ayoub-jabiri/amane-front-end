@@ -1,18 +1,19 @@
 /** Street level, like OpenStreetMap at its deepest standard zoom. */
 export const MAP_MAX_ZOOM = 19;
 export const MAP_MIN_ZOOM = 4;
-/** Above this zoom the region circles could be mistaken for precise places, so a notice is shown. */
-export const REGION_NOTICE_ZOOM = 11;
+/** From this zoom the circles could be mistaken for precise spots, so the "approximate areas" notice is shown. */
+export const APPROXIMATE_NOTICE_ZOOM = 13;
+/** Opens on the whole country, the Moroccan Sahara included. */
+export const MOROCCO_VIEW = { longitude: -7, latitude: 28.5, zoom: 4.5 };
 
 /*
- * Default: OpenStreetMap's public tile server. It is fine for light traffic only — heavy production
- * use must move to another provider (see https://operations.osmfoundation.org/policies/tiles/).
- * Swap it via NEXT_PUBLIC_MAP_TILE_URL / NEXT_PUBLIC_MAP_TILE_ATTRIBUTION, and update the consent
- * and privacy copy in src/messages/ar.ts, which name the provider.
+ * Default: public/map-style.json — the OpenFreeMap "liberty" style without boundary layers or
+ * Western Sahara labels, produced by `npm run map:assets` (scripts/build-map-assets.mjs).
+ * Point NEXT_PUBLIC_MAP_STYLE_URL at another MapLibre style (e.g. a self-hosted PMTiles style)
+ * to switch provider, and update the consent/privacy copy in src/messages/ar.ts, which names it.
  */
-export const TILE_URL =
-  process.env.NEXT_PUBLIC_MAP_TILE_URL ||
-  "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
-export const TILE_ATTRIBUTION =
-  process.env.NEXT_PUBLIC_MAP_TILE_ATTRIBUTION ||
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+export const MAP_STYLE_URL =
+  process.env.NEXT_PUBLIC_MAP_STYLE_URL || "/map-style.json";
+export const MAP_ATTRIBUTION =
+  process.env.NEXT_PUBLIC_MAP_ATTRIBUTION ||
+  '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank">&copy; OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>';

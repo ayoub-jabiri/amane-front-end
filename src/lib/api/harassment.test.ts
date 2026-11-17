@@ -1,91 +1,171 @@
-import { describe, expect, it } from "vitest";
-import { harassmentAggregates, MIN_REPORTS_TO_DISPLAY, reportBands } from "@/data/harassment";
+import { beforeEach, describe, expect, it } from "vitest";
+import { reportBands, seedHarassmentReports } from "@/data/harassment";
 import { mainNav } from "@/data/navigation";
 import {
-  getAggregatedHarassmentAreas,
+  ALL_FILTERS,
+  flagCell,
+  getCells,
   getHarassmentSummary,
-  selectAggregatedAreas,
-  submitAnonymousHarassmentReport,
+  RateLimitedError,
+  resetHarassmentSession,
+  selectCells,
+  submitReport,
 } from "@/lib/api/harassment";
+import { MIN_PUBLISH_REPORTS, REPORT_RATE_LIMIT } from "@/lib/constants";
+import { snapToCell } from "@/lib/geo/snapToCell";
+import type { HarassmentReport, HarassmentReportInput } from "@/types";
 
-const AREA_KEYS = ["band", "categories", "lat", "lng", "name", "regionId", "x", "y"];
+const CELL_KEYS = [
+  "band",
+  "cellId",
+  "centerLat",
+  "centerLng",
+  "cityId",
+  "label",
+  "periods",
+  "topCategories",
+];
 
-describe("harassment map data layer — privacy invariants", () => {
-  it("stores only coarse bands, never raw counts or sub-threshold cells", () => {
-    for (const cells of Object.values(harassmentAggregates)) {
-      for (const band of Object.values(cells)) {
-        expect(reportBands).toContain(band);
-      }
+function report(
+  overrides: Partial<HarassmentReport> & { cellId: string },
+): HarassmentReport {
+  return {
+    id: Math.random().toString(36),
+    lat: 33.5,
+    lng: -7.6,
+    category: "verbal",
+    period: "evening",
+    createdWeek: "2026-W40",
+    status: "published",
+    ...overrides,
+  };
+}
+
+const publishedCount = (cellId: string) =>
+  seedHarassmentReports.filter(
+    (item) => item.cellId === cellId && item.status === "published",
+  ).length;
+
+const validInput = (): HarassmentReportInput => ({
+  position: snapToCell(33.5951, -7.6187),
+  category: "verbal",
+  period: "evening",
+  consent: true,
+});
+
+beforeEach(() => resetHarassmentSession());
+
+describe("getCells — privacy invariants", () => {
+  it("never returns a cell with fewer than 3 published reports", async () => {
+    const cells = await getCells();
+    expect(cells.length).toBeGreaterThan(0);
+    for (const cell of cells)
+      expect(publishedCount(cell.cellId)).toBeGreaterThanOrEqual(
+        MIN_PUBLISH_REPORTS,
+      );
+    // The seed deliberately includes sub-threshold cells, so suppression is exercised.
+    const seededCells = new Set(seedHarassmentReports.map((r) => r.cellId));
+    expect(cells.length).toBeLessThan(seededCells.size);
+  });
+
+  it("returns bands and rankings only — no counts, report ids or dates", async () => {
+    for (const cell of await getCells()) {
+      expect(
+        Object.keys(cell)
+          .filter((key) => key !== "label" || cell.label !== undefined)
+          .sort(),
+      ).toEqual(
+        CELL_KEYS.filter((key) => key !== "label" || cell.label !== undefined),
+      );
+      expect(reportBands).toContain(cell.band);
+      expect(cell.topCategories.length).toBeLessThanOrEqual(3);
     }
-    expect(MIN_REPORTS_TO_DISPLAY).toBe(5);
   });
 
-  it("returns aggregate-only area objects (no counts, ids of reports, dates or narratives)", async () => {
-    const areas = await getAggregatedHarassmentAreas();
-    expect(areas.length).toBeGreaterThan(0);
-    for (const area of areas) {
-      expect(Object.keys(area).sort()).toEqual(AREA_KEYS);
-      expect(reportBands).toContain(area.band);
-      for (const category of area.categories) {
-        expect(Object.keys(category).sort()).toEqual(["band", "id"]);
-        expect(reportBands).toContain(category.band);
-      }
-    }
+  it("ignores pending and hidden reports when applying the threshold", () => {
+    const cellId = "1_1";
+    const reports = [
+      report({ cellId }),
+      report({ cellId }),
+      report({ cellId, status: "pending" }),
+      report({ cellId, status: "hidden" }),
+    ];
+    expect(selectCells(reports)).toEqual([]);
+    expect(selectCells([...reports, report({ cellId })])).toHaveLength(1);
   });
 
-  it("suppresses regions without enough reports", () => {
-    const ids = selectAggregatedAreas({ category: "all", period: "all" }).map((area) => area.regionId);
-    expect(ids).not.toContain("draa-tafilalet");
-    expect(ids).not.toContain("dakhla-oued-ed-dahab");
+  it("applies the threshold after filtering", () => {
+    const cellId = "1_1";
+    const reports = [
+      report({ cellId }),
+      report({ cellId }),
+      report({ cellId, category: "following" }),
+    ];
+    expect(selectCells(reports, ALL_FILTERS)).toHaveLength(1);
+    expect(
+      selectCells(reports, { ...ALL_FILTERS, category: "verbal" }),
+    ).toEqual([]);
   });
 
-  it("never shows a filtered cell whose overall total for the period is hidden", () => {
-    for (const cells of Object.values(harassmentAggregates)) {
-      for (const key of Object.keys(cells)) {
-        const period = key.split(":")[1];
-        expect(cells[`all:${period}` as keyof typeof cells]).toBeDefined();
-      }
-    }
-  });
-
-  it("returns an empty list for filters with only suppressed data", () => {
-    expect(selectAggregatedAreas({ category: "work-study", period: "last-3-months" })).toEqual([]);
-  });
-
-  it("filters by category and keeps only that category's band", () => {
-    const areas = selectAggregatedAreas({ category: "verbal", period: "all" });
-    expect(areas.length).toBeGreaterThan(0);
-    for (const area of areas) expect(area.categories).toEqual([{ id: "verbal", band: area.band }]);
+  it("limits results to the requested bounds", async () => {
+    const all = await getCells();
+    const [first] = all;
+    const bounds = {
+      south: first.centerLat - 0.0001,
+      north: first.centerLat + 0.0001,
+      west: first.centerLng - 0.0001,
+      east: first.centerLng + 0.0001,
+    };
+    expect((await getCells(bounds)).map((cell) => cell.cellId)).toEqual([
+      first.cellId,
+    ]);
   });
 
   it("summarises without exposing counts", async () => {
     const summary = await getHarassmentSummary();
-    expect(summary).toEqual({
-      regionsRepresented: selectAggregatedAreas({ category: "all", period: "all" }).length,
-      bands: reportBands,
-      categoriesCovered: 4,
-      minimumReports: 5,
-    });
+    expect(summary.bands).toEqual(reportBands);
+    expect(summary.minimumReports).toBe(MIN_PUBLISH_REPORTS);
+    expect(summary.citiesRepresented).toBeGreaterThan(0);
   });
 });
 
-describe("submitAnonymousHarassmentReport", () => {
+describe("submitReport", { timeout: 10_000 }, () => {
+  it("keeps new reports pending, so the public cells don't change", async () => {
+    const before = await getCells();
+    const input = validInput();
+    for (let i = 0; i < REPORT_RATE_LIMIT; i++)
+      await expect(submitReport(input)).resolves.toEqual({ status: "pending" });
+    expect(await getCells()).toEqual(before);
+  });
+
   it("requires explicit consent", async () => {
     await expect(
-      submitAnonymousHarassmentReport({ regionId: "oriental", categoryId: "verbal", consent: false }),
+      submitReport({ ...validInput(), consent: false }),
     ).rejects.toThrow("consent-required");
   });
 
-  it("rejects unknown regions", async () => {
+  it("rejects positions outside Morocco", async () => {
     await expect(
-      submitAnonymousHarassmentReport({ regionId: "my-street", categoryId: "verbal", consent: true }),
-    ).rejects.toThrow();
+      submitReport({
+        ...validInput(),
+        position: { cellId: "x", lat: 48.85, lng: 2.35 },
+      }),
+    ).rejects.toThrow("position");
   });
 
-  it("only simulates the submission", async () => {
-    await expect(
-      submitAnonymousHarassmentReport({ regionId: "oriental", categoryId: "verbal", consent: true }),
-    ).resolves.toEqual({ status: "simulated" });
+  it("rate-limits bursts of submissions", async () => {
+    const input = validInput();
+    for (let i = 0; i < REPORT_RATE_LIMIT; i++) await submitReport(input);
+    await expect(submitReport(input)).rejects.toBeInstanceOf(RateLimitedError);
+  });
+});
+
+describe("flagCell", () => {
+  it("acknowledges a flag once per session", async () => {
+    await expect(flagCell("1_1")).resolves.toEqual({ status: "received" });
+    await expect(flagCell("1_1")).resolves.toEqual({
+      status: "already-flagged",
+    });
   });
 });
 
