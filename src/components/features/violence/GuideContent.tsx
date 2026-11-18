@@ -17,7 +17,8 @@ export function GuideContent({ guide, t }: GuideContentProps) {
       <FadeIn>
         <section id="definition" aria-labelledby="definition-title" className="scroll-mt-28">
           <h2 id="definition-title" className="heading-card">
-            {t.whatIs} {guide.title}؟
+            {t.whatIs} {guide.title}
+            {t.questionMark}
           </h2>
           <p className="mt-4 text-[0.9375rem] leading-8 sm:text-base sm:leading-9">{guide.definition}</p>
         </section>

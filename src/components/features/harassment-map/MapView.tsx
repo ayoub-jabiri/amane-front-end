@@ -2,8 +2,12 @@
 
 import "maplibre-gl/dist/maplibre-gl.css";
 import { RotateCw } from "lucide-react";
-import { setWorkerUrl } from "maplibre-gl";
-import { useRef, useState, type ReactNode, type Ref } from "react";
+import {
+  setWorkerUrl,
+  type AllLayoutProperties,
+  type Map as MapLibreMap,
+} from "maplibre-gl";
+import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
 import Map, {
   AttributionControl,
   Layer,
@@ -15,19 +19,22 @@ import Map, {
   type ViewState,
 } from "react-map-gl/maplibre";
 import {
+  localizeTextField,
   MAP_ATTRIBUTION,
   MAP_MAX_ZOOM,
   MAP_MIN_ZOOM,
   MAP_STYLE_URL,
   MOROCCO_VIEW,
 } from "@/components/features/harassment-map/mapConfig";
-import type { Messages } from "@/lib/i18n";
+import { useLocale } from "@/components/i18n/LocaleProvider";
+import { getDirection, type Messages } from "@/lib/i18n";
 import {
   MOROCCO_MAX_BOUNDS,
   moroccoFeature,
   moroccoMask,
 } from "@/lib/geo/morocco";
 import { cn } from "@/lib/utils";
+import type { Locale } from "@/types";
 
 /*
  * MapLibre 6 looks for its worker next to its own module file, which a bundler moves. Emitting the
@@ -38,6 +45,30 @@ setWorkerUrl(
 );
 
 const mask = moroccoMask();
+
+/** Shows place names in `locale`, from each label layer's original (Arabic) `text-field`. */
+function applyLabelLanguage(
+  map: MapLibreMap,
+  locale: Locale,
+  originals: globalThis.Map<string, unknown>,
+) {
+  for (const layer of map.getStyle()?.layers ?? []) {
+    if (layer.type !== "symbol") continue;
+    if (!originals.has(layer.id)) {
+      const field = map.getLayoutProperty(layer.id, "text-field");
+      if (field === undefined) continue;
+      originals.set(layer.id, field);
+    }
+    map.setLayoutProperty(
+      layer.id,
+      "text-field",
+      localizeTextField(
+        originals.get(layer.id),
+        locale,
+      ) as AllLayoutProperties["text-field"],
+    );
+  }
+}
 
 export type MapViewProps = Omit<
   MapProps,
@@ -59,8 +90,8 @@ export type MapViewProps = Omit<
 
 /**
  * MapLibre map over the cleaned OpenFreeMap style (see mapConfig), held to Morocco: one outline
- * including the Moroccan Sahara, a soft mask outside it, Arabic control labels and a retry state
- * when the style or tiles fail to load.
+ * including the Moroccan Sahara, a soft mask outside it, place names and control labels in the
+ * active language, and a retry state when the style or tiles fail to load.
  */
 export function MapView({
   label,
@@ -78,6 +109,16 @@ export function MapView({
   const [retryView, setRetryView] = useState<Partial<ViewState> | null>(null);
   const mapRef = useRef<MapRef | null>(null);
   const loaded = useRef(false);
+  const labelOriginals = useRef(new globalThis.Map<string, unknown>());
+  const locale = useLocale();
+  const rtl = getDirection(locale) === "rtl";
+
+  // Switching language keeps the page (and map) mounted; relabel in place.
+  useEffect(() => {
+    const map = mapRef.current?.getMap();
+    if (map && loaded.current)
+      applyLabelLanguage(map, locale, labelOriginals.current);
+  }, [locale]);
 
   function setRef(instance: MapRef | null) {
     mapRef.current = instance;
@@ -132,15 +173,21 @@ export function MapView({
         style={{ width: "100%", height: "100%" }}
         onLoad={(event) => {
           loaded.current = true;
+          // A retry builds a new style, so its layers are read afresh.
+          labelOriginals.current.clear();
+          applyLabelLanguage(event.target, locale, labelOriginals.current);
           onLoad?.(event);
         }}
         onError={handleError}
         {...props}
       >
-        {/* Inline-end in RTL, matching where the full-screen button sits. */}
-        <NavigationControl position="top-left" visualizePitch={false} />
+        {/* Inline-end, matching where the full-screen button sits. */}
+        <NavigationControl
+          position={rtl ? "top-left" : "top-right"}
+          visualizePitch={false}
+        />
         <AttributionControl
-          position="bottom-right"
+          position={rtl ? "bottom-right" : "bottom-left"}
           customAttribution={MAP_ATTRIBUTION}
         />
         <Source id="amane-morocco-mask" type="geojson" data={mask}>

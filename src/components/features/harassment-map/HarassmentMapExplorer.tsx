@@ -2,8 +2,9 @@
 
 import { List, Map as MapIcon, SlidersHorizontal, X } from "lucide-react";
 import { animate, useReducedMotion } from "motion/react";
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { useLocale } from "@/components/i18n/LocaleProvider";
+import { useRouter } from "@/components/i18n/navigation";
 import { AreaDetail } from "@/components/features/harassment-map/AreaDetail";
 import { AreaList } from "@/components/features/harassment-map/AreaList";
 import { InteractiveHarassmentMap } from "@/components/features/harassment-map/InteractiveHarassmentMap";
@@ -42,6 +43,7 @@ interface HarassmentMapExplorerProps {
   bands: ReportBand[];
   cityNames: Record<string, string>;
   t: Messages["harassmentMap"];
+  mapLabels: Messages["mapView"];
   quickExit: { label: string; hint: string };
 }
 
@@ -52,9 +54,11 @@ export function HarassmentMapExplorer({
   bands,
   cityNames,
   t,
+  mapLabels,
   quickExit,
 }: HarassmentMapExplorerProps) {
   const router = useRouter();
+  const locale = useLocale();
   const [filters, setFilters] = useState<HarassmentFilters>(ALL_FILTERS);
   // Every published cell for the filters: drives the list, count and schematic map.
   const [cells, setCells] = useState(initialCells);
@@ -132,7 +136,7 @@ export function HarassmentMapExplorer({
   async function loadView(next: HarassmentFilters) {
     const id = ++viewRequestId.current;
     try {
-      const result = await getCells(bounds.current, next);
+      const result = await getCells(bounds.current, next, { locale });
       if (id === viewRequestId.current) setVisibleCells(result);
     } catch {
       // The full list still loaded; the map keeps its last view rather than flashing an error.
@@ -143,7 +147,10 @@ export function HarassmentMapExplorer({
     const id = ++requestId.current;
     setStatus("loading");
     try {
-      const result = await getCells(null, next, { simulateLatency: true });
+      const result = await getCells(null, next, {
+        simulateLatency: true,
+        locale,
+      });
       if (id !== requestId.current) return;
       setCells(result);
       setSelectedId((current) =>
@@ -181,7 +188,7 @@ export function HarassmentMapExplorer({
   const describe = (cell: HarassmentCell) =>
     `${cell.label ?? t.detail.unnamed}: ${t.legend.bands[cell.band]}`;
   const selected = cells.find((cell) => cell.cellId === selectedId) ?? null;
-  const cityAreas = groupCellsByCity(cells);
+  const cityAreas = groupCellsByCity(cells, locale);
   const toggleSelect = (cellId: string) =>
     setSelectedId((current) => (current === cellId ? null : cellId));
   // The schematic map works per city, so a city tap opens its busiest area.
@@ -280,6 +287,7 @@ export function HarassmentMapExplorer({
               onPlaceReport={(position) => startReport(position)}
               onPlacingChange={handlePlacingChange}
               t={t}
+              labels={mapLabels}
               fullscreen={isFullscreen}
               onToggleFullscreen={toggleFullscreen}
               fallback={

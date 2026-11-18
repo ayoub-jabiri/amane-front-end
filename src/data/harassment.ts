@@ -10,6 +10,7 @@ import type {
   HarassmentReportStatus,
   ReportBand,
 } from "@/types";
+import type { Translatable } from "@/lib/i18n";
 
 // DEMO DATA — synthetic reports for the prototype. They are NOT real reports and do not
 // describe how common harassment is anywhere in Morocco.
@@ -21,41 +22,76 @@ import type {
 
 export const reportBands: ReportBand[] = ["3-5", "6-10", "11+"];
 
-export const harassmentCategories: HarassmentCategory[] = [
+export const harassmentCategories: Translatable<HarassmentCategory>[] = [
   {
     id: "verbal",
-    label: "تعليقات أو ألفاظ",
-    description: "تعليقات أو ألفاظ أو صفير غير مرغوب فيه في الفضاء العام.",
+    label: {
+      ar: "تعليقات أو ألفاظ",
+      en: "Comments or remarks",
+      fr: "Remarques ou propos",
+    },
+    description: {
+      ar: "تعليقات أو ألفاظ أو صفير غير مرغوب فيه في الفضاء العام.",
+      en: "Unwanted comments, remarks or whistling in public spaces.",
+      fr: "Commentaires, propos ou sifflements non désirés dans l'espace public.",
+    },
   },
   {
     id: "following",
-    label: "ملاحقة أو تتبّع",
-    description: "تتبّع في الشارع أو وسائل النقل أو محاولة اعتراض الطريق.",
+    label: {
+      ar: "ملاحقة أو تتبّع",
+      en: "Following or stalking",
+      fr: "Suivi ou filature",
+    },
+    description: {
+      ar: "تتبّع في الشارع أو وسائل النقل أو محاولة اعتراض الطريق.",
+      en: "Being followed in the street or on public transport, or having your way blocked.",
+      fr: "Être suivie dans la rue ou dans les transports, ou se voir barrer le passage.",
+    },
   },
   {
     id: "unwanted-contact",
-    label: "لمس غير مرغوب",
-    description: "اقتراب أو لمس جسدي دون موافقة.",
+    label: {
+      ar: "لمس غير مرغوب",
+      en: "Unwanted touching",
+      fr: "Contact non désiré",
+    },
+    description: {
+      ar: "اقتراب أو لمس جسدي دون موافقة.",
+      en: "Physical closeness or touching without consent.",
+      fr: "Rapprochement ou contact physique sans consentement.",
+    },
   },
   {
     id: "work-study",
-    label: "في العمل أو الدراسة",
-    description: "تحرش في مكان العمل أو الدراسة أو التدريب.",
+    label: {
+      ar: "في العمل أو الدراسة",
+      en: "At work or school",
+      fr: "Au travail ou aux études",
+    },
+    description: {
+      ar: "تحرش في مكان العمل أو الدراسة أو التدريب.",
+      en: "Harassment at work, in education or in training.",
+      fr: "Harcèlement sur le lieu de travail, d'études ou de formation.",
+    },
   },
 ];
 
-export const harassmentPeriods: HarassmentPeriod[] = [
-  { id: "morning", label: "صباحاً" },
-  { id: "afternoon", label: "بعد الظهر" },
-  { id: "evening", label: "مساءً" },
-  { id: "night", label: "ليلاً" },
+export const harassmentPeriods: Translatable<HarassmentPeriod>[] = [
+  { id: "morning", label: { ar: "صباحاً", en: "Morning", fr: "Matin" } },
+  {
+    id: "afternoon",
+    label: { ar: "بعد الظهر", en: "Afternoon", fr: "Après-midi" },
+  },
+  { id: "evening", label: { ar: "مساءً", en: "Evening", fr: "Soir" } },
+  { id: "night", label: { ar: "ليلاً", en: "Night", fr: "Nuit" } },
 ];
 
 /** Cities and broad public areas. `x`/`y` place the city on the schematic map (components/ui/MoroccoMap). */
-export const harassmentCities: HarassmentCity[] = [
+export const harassmentCities: Translatable<HarassmentCity>[] = [
   {
     id: "casablanca",
-    name: "الدار البيضاء",
+    name: { ar: "الدار البيضاء", en: "Casablanca", fr: "Casablanca" },
     x: 41,
     y: 47,
     lat: 33.5731,
@@ -63,31 +99,43 @@ export const harassmentCities: HarassmentCity[] = [
     areas: [
       {
         id: "casablanca-centre",
-        label: "وسط المدينة",
+        label: { ar: "وسط المدينة", en: "City centre", fr: "Centre-ville" },
         lat: 33.5928,
         lng: -7.6192,
       },
       {
         id: "casablanca-station",
-        label: "محيط محطة القطار الدار البيضاء المسافرين",
+        label: {
+          ar: "محيط محطة القطار الدار البيضاء المسافرين",
+          en: "Around Casa-Voyageurs train station",
+          fr: "Abords de la gare Casa-Voyageurs",
+        },
         lat: 33.5893,
         lng: -7.5906,
       },
       {
         id: "casablanca-maarif",
-        label: "حي المعاريف",
+        label: {
+          ar: "حي المعاريف",
+          en: "Maârif district",
+          fr: "Quartier Maârif",
+        },
         lat: 33.5793,
         lng: -7.6366,
       },
       {
         id: "casablanca-corniche",
-        label: "الكورنيش",
+        label: { ar: "الكورنيش", en: "Corniche", fr: "Corniche" },
         lat: 33.5947,
         lng: -7.6766,
       },
       {
         id: "casablanca-market",
-        label: "محيط سوق درب السلطان",
+        label: {
+          ar: "محيط سوق درب السلطان",
+          en: "Around Derb Sultan market",
+          fr: "Abords du marché de Derb Sultan",
+        },
         lat: 33.5763,
         lng: -7.6035,
       },
@@ -95,7 +143,7 @@ export const harassmentCities: HarassmentCity[] = [
   },
   {
     id: "rabat",
-    name: "الرباط",
+    name: { ar: "الرباط", en: "Rabat", fr: "Rabat" },
     x: 60,
     y: 31,
     lat: 34.0209,
@@ -103,25 +151,41 @@ export const harassmentCities: HarassmentCity[] = [
     areas: [
       {
         id: "rabat-centre",
-        label: "شارع محمد الخامس",
+        label: {
+          ar: "شارع محمد الخامس",
+          en: "Mohammed V Avenue",
+          fr: "Avenue Mohammed V",
+        },
         lat: 34.0185,
         lng: -6.835,
       },
       {
         id: "rabat-agdal",
-        label: "محيط محطة أكدال",
+        label: {
+          ar: "محيط محطة أكدال",
+          en: "Around Agdal station",
+          fr: "Abords de la gare de l'Agdal",
+        },
         lat: 34.0003,
         lng: -6.8566,
       },
       {
         id: "rabat-medina",
-        label: "المدينة القديمة",
+        label: {
+          ar: "المدينة القديمة",
+          en: "Old medina",
+          fr: "Ancienne médina",
+        },
         lat: 34.0249,
         lng: -6.8333,
       },
       {
         id: "rabat-university",
-        label: "محيط الحي الجامعي",
+        label: {
+          ar: "محيط الحي الجامعي",
+          en: "Around the university campus",
+          fr: "Abords de la cité universitaire",
+        },
         lat: 33.9925,
         lng: -6.8625,
       },
@@ -129,7 +193,7 @@ export const harassmentCities: HarassmentCity[] = [
   },
   {
     id: "marrakech",
-    name: "مراكش",
+    name: { ar: "مراكش", en: "Marrakesh", fr: "Marrakech" },
     x: 36,
     y: 60,
     lat: 31.6295,
@@ -137,14 +201,27 @@ export const harassmentCities: HarassmentCity[] = [
     areas: [
       {
         id: "marrakech-square",
-        label: "محيط ساحة جامع الفنا",
+        label: {
+          ar: "محيط ساحة جامع الفنا",
+          en: "Around Jemaa el-Fnaa square",
+          fr: "Abords de la place Jemaa el-Fna",
+        },
         lat: 31.6258,
         lng: -7.9891,
       },
-      { id: "marrakech-gueliz", label: "حي جيليز", lat: 31.6367, lng: -8.0094 },
+      {
+        id: "marrakech-gueliz",
+        label: { ar: "حي جيليز", en: "Gueliz district", fr: "Quartier Guéliz" },
+        lat: 31.6367,
+        lng: -8.0094,
+      },
       {
         id: "marrakech-station",
-        label: "محيط محطة القطار",
+        label: {
+          ar: "محيط محطة القطار",
+          en: "Around the train station",
+          fr: "Abords de la gare",
+        },
         lat: 31.6302,
         lng: -8.0167,
       },
@@ -152,7 +229,7 @@ export const harassmentCities: HarassmentCity[] = [
   },
   {
     id: "fes",
-    name: "فاس",
+    name: { ar: "فاس", en: "Fez", fr: "Fès" },
     x: 75,
     y: 27,
     lat: 34.0331,
@@ -160,22 +237,39 @@ export const harassmentCities: HarassmentCity[] = [
     areas: [
       {
         id: "fes-centre",
-        label: "وسط المدينة الجديدة",
+        label: {
+          ar: "وسط المدينة الجديدة",
+          en: "Ville Nouvelle centre",
+          fr: "Centre de la Ville Nouvelle",
+        },
         lat: 34.0372,
         lng: -4.9998,
       },
       {
         id: "fes-station",
-        label: "محيط محطة القطار",
+        label: {
+          ar: "محيط محطة القطار",
+          en: "Around the train station",
+          fr: "Abords de la gare",
+        },
         lat: 34.0466,
         lng: -4.9927,
       },
-      { id: "fes-medina", label: "محيط باب بوجلود", lat: 34.0617, lng: -4.984 },
+      {
+        id: "fes-medina",
+        label: {
+          ar: "محيط باب بوجلود",
+          en: "Around Bab Boujloud",
+          fr: "Abords de Bab Boujloud",
+        },
+        lat: 34.0617,
+        lng: -4.984,
+      },
     ],
   },
   {
     id: "tangier",
-    name: "طنجة",
+    name: { ar: "طنجة", en: "Tangier", fr: "Tanger" },
     x: 74,
     y: 13,
     lat: 35.7595,
@@ -183,19 +277,31 @@ export const harassmentCities: HarassmentCity[] = [
     areas: [
       {
         id: "tangier-socco",
-        label: "محيط السوق البراني",
+        label: {
+          ar: "محيط السوق البراني",
+          en: "Around the Grand Socco",
+          fr: "Abords du Grand Socco",
+        },
         lat: 35.7849,
         lng: -5.8128,
       },
       {
         id: "tangier-boulevard",
-        label: "شارع باستور",
+        label: {
+          ar: "شارع باستور",
+          en: "Boulevard Pasteur",
+          fr: "Boulevard Pasteur",
+        },
         lat: 35.7772,
         lng: -5.8104,
       },
       {
         id: "tangier-station",
-        label: "محيط محطة طنجة المدينة",
+        label: {
+          ar: "محيط محطة طنجة المدينة",
+          en: "Around Tanger Ville station",
+          fr: "Abords de la gare de Tanger Ville",
+        },
         lat: 35.7724,
         lng: -5.7865,
       },
@@ -203,25 +309,39 @@ export const harassmentCities: HarassmentCity[] = [
   },
   {
     id: "agadir",
-    name: "أكادير",
+    name: { ar: "أكادير", en: "Agadir", fr: "Agadir" },
     x: 31,
     y: 70,
     lat: 30.4278,
     lng: -9.5981,
     areas: [
-      { id: "agadir-corniche", label: "الكورنيش", lat: 30.4176, lng: -9.6081 },
+      {
+        id: "agadir-corniche",
+        label: { ar: "الكورنيش", en: "Corniche", fr: "Corniche" },
+        lat: 30.4176,
+        lng: -9.6081,
+      },
       {
         id: "agadir-souk",
-        label: "محيط سوق الأحد",
+        label: {
+          ar: "محيط سوق الأحد",
+          en: "Around Souk El Had",
+          fr: "Abords de Souk El Had",
+        },
         lat: 30.4097,
         lng: -9.5784,
       },
-      { id: "agadir-centre", label: "وسط المدينة", lat: 30.422, lng: -9.5937 },
+      {
+        id: "agadir-centre",
+        label: { ar: "وسط المدينة", en: "City centre", fr: "Centre-ville" },
+        lat: 30.422,
+        lng: -9.5937,
+      },
     ],
   },
   {
     id: "beni-mellal",
-    name: "بني ملال",
+    name: { ar: "بني ملال", en: "Beni Mellal", fr: "Béni Mellal" },
     x: 63,
     y: 44,
     lat: 32.3373,
@@ -229,13 +349,17 @@ export const harassmentCities: HarassmentCity[] = [
     areas: [
       {
         id: "beni-mellal-centre",
-        label: "وسط المدينة",
+        label: { ar: "وسط المدينة", en: "City centre", fr: "Centre-ville" },
         lat: 32.3394,
         lng: -6.3608,
       },
       {
         id: "beni-mellal-bus",
-        label: "محيط محطة الحافلات",
+        label: {
+          ar: "محيط محطة الحافلات",
+          en: "Around the bus station",
+          fr: "Abords de la gare routière",
+        },
         lat: 32.33,
         lng: -6.355,
       },
@@ -243,7 +367,7 @@ export const harassmentCities: HarassmentCity[] = [
   },
   {
     id: "meknes",
-    name: "مكناس",
+    name: { ar: "مكناس", en: "Meknes", fr: "Meknès" },
     x: 70,
     y: 29,
     lat: 33.8935,
@@ -251,13 +375,21 @@ export const harassmentCities: HarassmentCity[] = [
     areas: [
       {
         id: "meknes-centre",
-        label: "حمرية - وسط المدينة",
+        label: {
+          ar: "حمرية - وسط المدينة",
+          en: "Hamria - City centre",
+          fr: "Hamria - Centre-ville",
+        },
         lat: 33.895,
         lng: -5.536,
       },
       {
         id: "meknes-square",
-        label: "محيط ساحة الهديم",
+        label: {
+          ar: "محيط ساحة الهديم",
+          en: "Around El Hedim square",
+          fr: "Abords de la place El Hedim",
+        },
         lat: 33.8935,
         lng: -5.566,
       },
@@ -265,16 +397,25 @@ export const harassmentCities: HarassmentCity[] = [
   },
   {
     id: "oujda",
-    name: "وجدة",
+    name: { ar: "وجدة", en: "Oujda", fr: "Oujda" },
     x: 88,
     y: 25,
     lat: 34.6814,
     lng: -1.9086,
     areas: [
-      { id: "oujda-centre", label: "وسط المدينة", lat: 34.682, lng: -1.907 },
+      {
+        id: "oujda-centre",
+        label: { ar: "وسط المدينة", en: "City centre", fr: "Centre-ville" },
+        lat: 34.682,
+        lng: -1.907,
+      },
       {
         id: "oujda-station",
-        label: "محيط محطة القطار",
+        label: {
+          ar: "محيط محطة القطار",
+          en: "Around the train station",
+          fr: "Abords de la gare",
+        },
         lat: 34.6866,
         lng: -1.904,
       },
@@ -282,7 +423,7 @@ export const harassmentCities: HarassmentCity[] = [
   },
   {
     id: "tetouan",
-    name: "تطوان",
+    name: { ar: "تطوان", en: "Tetouan", fr: "Tétouan" },
     x: 77,
     y: 15,
     lat: 35.5785,
@@ -290,7 +431,7 @@ export const harassmentCities: HarassmentCity[] = [
     areas: [
       {
         id: "tetouan-centre",
-        label: "وسط المدينة",
+        label: { ar: "وسط المدينة", en: "City centre", fr: "Centre-ville" },
         lat: 35.5711,
         lng: -5.3724,
       },
@@ -298,7 +439,7 @@ export const harassmentCities: HarassmentCity[] = [
   },
   {
     id: "laayoune",
-    name: "العيون",
+    name: { ar: "العيون", en: "Laayoune", fr: "Laâyoune" },
     x: 17,
     y: 88,
     lat: 27.1536,
@@ -306,7 +447,7 @@ export const harassmentCities: HarassmentCity[] = [
     areas: [
       {
         id: "laayoune-centre",
-        label: "وسط المدينة",
+        label: { ar: "وسط المدينة", en: "City centre", fr: "Centre-ville" },
         lat: 27.153,
         lng: -13.201,
       },
@@ -565,29 +706,61 @@ function expandSeed(): HarassmentReport[] {
 export const seedHarassmentReports: HarassmentReport[] = expandSeed();
 
 /** Guidance shown next to the map and after a report. */
-export const harassmentGuidanceLinks: GuidanceLink[] = [
+export const harassmentGuidanceLinks: Translatable<GuidanceLink>[] = [
   {
     id: "understand",
     href: "/violence/harassment",
-    title: "فهم التحرش",
-    description: "علامات وأمثلة تساعدكِ على تسمية ما حدث.",
+    title: {
+      ar: "فهم التحرش",
+      en: "Understanding harassment",
+      fr: "Comprendre le harcèlement",
+    },
+    description: {
+      ar: "علامات وأمثلة تساعدكِ على تسمية ما حدث.",
+      en: "Signs and examples to help you put a name to what happened.",
+      fr: "Des signes et des exemples pour vous aider à nommer ce qui s'est passé.",
+    },
   },
   {
     id: "rights",
     href: "/rights/harassment",
-    title: "حقوقي أمام التحرش",
-    description: "ما يقوله القانون 103.13 بلغة مبسّطة.",
+    title: {
+      ar: "حقوقي أمام التحرش",
+      en: "My rights against harassment",
+      fr: "Mes droits face au harcèlement",
+    },
+    description: {
+      ar: "ما يقوله القانون 103.13 بلغة مبسّطة.",
+      en: "What Law 103.13 says, in plain language.",
+      fr: "Ce que dit la loi 103.13, en termes simples.",
+    },
   },
   {
     id: "pathway",
     href: "/pathway",
-    title: "مسار التبليغ والدعم",
-    description: "خطوات ممكنة للاستماع والتبليغ الرسمي، بالوتيرة التي تناسبكِ.",
+    title: {
+      ar: "مسار التبليغ والدعم",
+      en: "Reporting and support pathway",
+      fr: "Parcours de signalement et de soutien",
+    },
+    description: {
+      ar: "خطوات ممكنة للاستماع والتبليغ الرسمي، بالوتيرة التي تناسبكِ.",
+      en: "Possible steps towards listening support and formal reporting, at your own pace.",
+      fr: "Des étapes possibles vers l'écoute et le signalement officiel, à votre rythme.",
+    },
   },
   {
     id: "services",
     href: "/services",
-    title: "خدمات دعم موثّقة",
-    description: "جهات استماع ومواكبة يمكنكِ التواصل معها.",
+    title: {
+      ar: "خدمات دعم موثّقة",
+      en: "Documented support services",
+      fr: "Services de soutien documentés",
+    },
+    description: {
+      ar: "جهات استماع ومواكبة يمكنكِ التواصل معها.",
+      en: "Listening and support services you can contact.",
+      fr: "Des structures d'écoute et d'accompagnement que vous pouvez contacter.",
+    },
   },
 ];

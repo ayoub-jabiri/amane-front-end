@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { Fragment } from "react";
+import { Link } from "@/components/i18n/navigation";
 
 interface Crumb {
   label: string;

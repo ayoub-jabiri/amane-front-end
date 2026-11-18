@@ -2,8 +2,8 @@
 
 import { FileText } from "lucide-react";
 import { motion } from "motion/react";
-import Link from "next/link";
 import type { ReactNode } from "react";
+import { Link } from "@/components/i18n/navigation";
 import { easeOutSoft } from "@/components/motion/variants";
 import { cn } from "@/lib/utils";
 import type { ChatMessage, LegalSource } from "@/types";

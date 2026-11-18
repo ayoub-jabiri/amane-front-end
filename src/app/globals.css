@@ -27,8 +27,17 @@
 }
 
 @theme inline {
-  --font-sans:
+  --font-sans: var(--font-body);
+}
+
+/* Arabic pages lead with the Arabic face; English/French with the Latin one (same family). */
+:root {
+  --font-body:
     var(--font-arabic), var(--font-latin), ui-sans-serif, system-ui, sans-serif;
+}
+:root:not(:lang(ar)) {
+  --font-body:
+    var(--font-latin), var(--font-arabic), ui-sans-serif, system-ui, sans-serif;
 }
 
 @utility container-page {
@@ -41,11 +50,15 @@
   }
 }
 
+/* Arabic script needs tall lines; Latin text gets tighter ones so headings don't look gappy. */
 @utility heading-display {
   font-size: clamp(2.25rem, 1.35rem + 3.6vw, 4rem);
   line-height: 1.45;
   font-weight: 700;
   color: var(--color-navy);
+  &:not(:lang(ar)) {
+    line-height: 1.15;
+  }
 }
 
 @utility heading-section {
@@ -53,6 +66,9 @@
   line-height: 1.5;
   font-weight: 700;
   color: var(--color-navy);
+  &:not(:lang(ar)) {
+    line-height: 1.25;
+  }
 }
 
 @utility heading-card {
@@ -60,11 +76,17 @@
   line-height: 1.5;
   font-weight: 700;
   color: var(--color-navy);
+  &:not(:lang(ar)) {
+    line-height: 1.3;
+  }
 }
 
 @utility text-lead {
   font-size: clamp(1rem, 0.95rem + 0.3vw, 1.1875rem);
   line-height: 1.9;
+  &:not(:lang(ar)) {
+    line-height: 1.7;
+  }
 }
 
 @utility bg-dots {

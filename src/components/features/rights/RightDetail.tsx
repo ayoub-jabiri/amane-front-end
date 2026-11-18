@@ -4,15 +4,16 @@ import { Badge } from "@/components/ui/Badge";
 import { ExternalTextLink } from "@/components/ui/ExternalTextLink";
 import type { Messages } from "@/lib/i18n";
 import { formatDate } from "@/lib/utils";
-import type { RightTopic } from "@/types";
+import type { Locale, RightTopic } from "@/types";
 
 interface RightDetailProps {
   topic: RightTopic;
+  locale: Locale;
   t: Messages["rights"];
   common: Messages["common"];
 }
 
-export function RightDetail({ topic, t, common }: RightDetailProps) {
+export function RightDetail({ topic, locale, t, common }: RightDetailProps) {
   return (
     <div className="grid gap-10 lg:grid-cols-[1fr_20rem] lg:gap-14">
       <FadeIn className="space-y-5">
@@ -50,7 +51,7 @@ export function RightDetail({ topic, t, common }: RightDetailProps) {
           </ExternalTextLink>
         ) : null}
         <Badge tone="white" className="mt-4">
-          {common.lastReviewed}: {topic.lastReviewedAt ? formatDate(topic.lastReviewedAt) : common.pendingReview}
+          {common.lastReviewed}: {topic.lastReviewedAt ? formatDate(topic.lastReviewedAt, locale) : common.pendingReview}
         </Badge>
       </aside>
     </div>

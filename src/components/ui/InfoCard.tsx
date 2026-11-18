@@ -1,5 +1,5 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
+import { Link } from "@/components/i18n/navigation";
 import { Card } from "@/components/ui/Card";
 import { ArrowIcon } from "@/components/ui/TextLink";
 import { cn } from "@/lib/utils";

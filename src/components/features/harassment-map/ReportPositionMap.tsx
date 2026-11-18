@@ -11,7 +11,6 @@ import { Button } from "@/components/ui/Button";
 import { isInsideMorocco } from "@/lib/geo/morocco";
 import { snapToCell } from "@/lib/geo/snapToCell";
 import type { Messages } from "@/lib/i18n";
-import { ar } from "@/messages/ar";
 import type { SnappedPosition } from "@/types";
 
 export interface ReportPositionMapProps {
@@ -19,6 +18,7 @@ export interface ReportPositionMapProps {
   initial: LatLng | null;
   onUse: (position: SnappedPosition) => void;
   t: Messages["mapReport"]["position"];
+  labels: Messages["mapView"];
 }
 
 /** Optional map picker for the report wizard. Only the snapped ~150 m cell ever leaves it. */
@@ -26,6 +26,7 @@ export default function ReportPositionMap({
   initial,
   onUse,
   t,
+  labels,
 }: ReportPositionMapProps) {
   const [pin, setPin] = useState<LatLng | null>(initial);
   const [outside, setOutside] = useState(false);
@@ -50,7 +51,7 @@ export default function ReportPositionMap({
       <div className="h-80 overflow-hidden rounded-2xl sm:h-96">
         <MapView
           label={t.mapLabel}
-          labels={ar.mapView}
+          labels={labels}
           initialViewState={
             initial
               ? { latitude: initial[0], longitude: initial[1], zoom: 16 }

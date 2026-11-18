@@ -15,6 +15,7 @@ import {
 } from "@/lib/constants";
 import { isInsideMorocco } from "@/lib/geo/morocco";
 import { snapToCell } from "@/lib/geo/snapToCell";
+import { defaultLocale, localize } from "@/lib/i18n";
 import type {
   FlagCellResult,
   GuidanceLink,
@@ -30,6 +31,7 @@ import type {
   HarassmentReportInput,
   HarassmentReportResult,
   HarassmentSummary,
+  Locale,
   MapBounds,
   ReportBand,
 } from "@/types";
@@ -92,12 +94,15 @@ function rankBy<T extends string>(values: T[], order: readonly T[]): T[] {
   );
 }
 
-function locate(lat: number, lng: number) {
-  let city = harassmentCities[0];
+const citiesFor = (locale: Locale) =>
+  localize<HarassmentCity[]>(harassmentCities, locale);
+
+function locate(cities: readonly HarassmentCity[], lat: number, lng: number) {
+  let city = cities[0];
   let cityDistance = Infinity;
   let label: string | undefined;
   let labelDistance = LABEL_RADIUS_DEG;
-  for (const candidate of harassmentCities) {
+  for (const candidate of cities) {
     const distance = Math.hypot(candidate.lat - lat, candidate.lng - lng);
     if (distance < cityDistance) {
       city = candidate;
@@ -120,18 +125,27 @@ const inBounds = (cell: HarassmentCell, bounds: MapBounds) =>
   cell.centerLng >= bounds.west &&
   cell.centerLng <= bounds.east;
 
-const categoryOrder = harassmentCategories.map((category) => category.id);
-const periodOrder = harassmentPeriods.map((period) => period.id);
+const categoryOrder = localize<HarassmentCategory[]>(
+  harassmentCategories,
+  defaultLocale,
+).map((category) => category.id);
+const periodOrder = localize<HarassmentPeriod[]>(
+  harassmentPeriods,
+  defaultLocale,
+).map((period) => period.id);
 
 /**
  * Pure aggregation: published reports only, filtered, grouped per cell, and suppressed below
  * MIN_PUBLISH_REPORTS. Pending and hidden reports never influence the output.
+ * Landmark labels are in `locale`.
  */
 export function selectCells(
   reports: readonly HarassmentReport[],
   filters: HarassmentFilters = ALL_FILTERS,
   bounds?: MapBounds | null,
+  locale: Locale = defaultLocale,
 ): HarassmentCell[] {
+  const cities = citiesFor(locale);
   const groups = new Map<string, HarassmentReport[]>();
   for (const report of reports) {
     if (report.status !== "published") continue;
@@ -159,7 +173,7 @@ export function selectCells(
         members.map((report) => report.period),
         periodOrder,
       ),
-      ...locate(lat, lng),
+      ...locate(cities, lat, lng),
     };
     if (!bounds || inBounds(cell, bounds)) cells.push(cell);
   }
@@ -169,7 +183,10 @@ export function selectCells(
 export async function getCells(
   bounds: MapBounds | null = null,
   filters: HarassmentFilters = ALL_FILTERS,
-  { simulateLatency = false }: { simulateLatency?: boolean } = {},
+  {
+    simulateLatency = false,
+    locale = defaultLocale,
+  }: { simulateLatency?: boolean; locale?: Locale } = {},
 ): Promise<HarassmentCell[]> {
   if (USE_API) {
     const params = new URLSearchParams();
@@ -178,25 +195,27 @@ export async function getCells(
         params.set(key, value.toFixed(4));
     if (filters.category !== "all") params.set("category", filters.category);
     if (filters.period !== "all") params.set("period", filters.period);
-    return apiRequest<HarassmentCell[]>(`/harassment/cells?${params}`);
+    return apiRequest<HarassmentCell[]>(`/harassment/cells?${params}`, locale);
   }
   if (simulateLatency) await wait(SIMULATED_LATENCY_MS);
   return selectCells(
     [...seedHarassmentReports, ...sessionReports],
     filters,
     bounds,
+    locale,
   );
 }
 
 /** City roll-up for the schematic map: one marker per city with at least one published cell. */
 export function groupCellsByCity(
   cells: readonly HarassmentCell[],
+  locale: Locale = defaultLocale,
 ): HarassmentCityArea[] {
   const byCity = new Map<string, HarassmentCell[]>();
   for (const cell of cells)
     byCity.set(cell.cityId, [...(byCity.get(cell.cityId) ?? []), cell]);
 
-  return harassmentCities.flatMap((city) => {
+  return citiesFor(locale).flatMap((city) => {
     const members = byCity.get(city.id);
     if (!members) return [];
     const band = members.reduce<ReportBand>(
@@ -219,16 +238,22 @@ export function groupCellsByCity(
   });
 }
 
-export async function getCityAreas(): Promise<HarassmentCityArea[]> {
-  return groupCellsByCity(await getCells());
+export async function getCityAreas(
+  locale: Locale = defaultLocale,
+): Promise<HarassmentCityArea[]> {
+  return groupCellsByCity(await getCells(null, ALL_FILTERS, { locale }), locale);
 }
 
-export async function getHarassmentCategories(): Promise<HarassmentCategory[]> {
-  return harassmentCategories;
+export async function getHarassmentCategories(
+  locale: Locale,
+): Promise<HarassmentCategory[]> {
+  return localize<HarassmentCategory[]>(harassmentCategories, locale);
 }
 
-export async function getHarassmentPeriods(): Promise<HarassmentPeriod[]> {
-  return harassmentPeriods;
+export async function getHarassmentPeriods(
+  locale: Locale,
+): Promise<HarassmentPeriod[]> {
+  return localize<HarassmentPeriod[]>(harassmentPeriods, locale);
 }
 
 export async function getReportBands(): Promise<ReportBand[]> {
@@ -236,12 +261,16 @@ export async function getReportBands(): Promise<ReportBand[]> {
 }
 
 /** Cities and broad public areas for the no-map position picker. */
-export async function getHarassmentCities(): Promise<HarassmentCity[]> {
-  return harassmentCities;
+export async function getHarassmentCities(
+  locale: Locale,
+): Promise<HarassmentCity[]> {
+  return citiesFor(locale);
 }
 
-export async function getHarassmentGuidanceLinks(): Promise<GuidanceLink[]> {
-  return harassmentGuidanceLinks;
+export async function getHarassmentGuidanceLinks(
+  locale: Locale,
+): Promise<GuidanceLink[]> {
+  return localize<GuidanceLink[]>(harassmentGuidanceLinks, locale);
 }
 
 export async function getHarassmentSummary(): Promise<HarassmentSummary> {
@@ -283,7 +312,7 @@ export async function submitReport(
 
   if (USE_API) {
     try {
-      return await apiRequest<HarassmentReportResult>("/harassment/reports", {
+      return await apiRequest<HarassmentReportResult>("/harassment/reports", defaultLocale, {
         method: "POST",
         body: JSON.stringify(body),
       });
@@ -321,6 +350,7 @@ export async function flagCell(cellId: string): Promise<FlagCellResult> {
   if (USE_API) {
     return apiRequest<FlagCellResult>(
       `/harassment/cells/${encodeURIComponent(cellId)}/flag`,
+      defaultLocale,
       { method: "POST" },
     );
   }

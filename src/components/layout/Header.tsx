@@ -1,18 +1,20 @@
-import Link from "next/link";
+import { Link } from "@/components/i18n/navigation";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
+import { Logo } from "@/components/layout/Logo";
 import { MobileMenu } from "@/components/layout/MobileMenu";
 import { Navbar } from "@/components/layout/Navbar";
 import { QuickExitButton } from "@/components/layout/QuickExitButton";
-import { mainNav } from "@/data/navigation";
-import { getMessages } from "@/lib/i18n";
+import { getMainNav } from "@/lib/api/navigation";
+import type { Messages } from "@/lib/i18n";
+import type { Locale } from "@/types";
 
-export function Header() {
-    const t = getMessages();
+export function Header({ locale, t }: { locale: Locale; t: Messages }) {
+    const mainNav = getMainNav(locale);
 
     return (
         <header className="sticky top-0 z-30 border-b border-transparent bg-white/90 backdrop-blur-md supports-[backdrop-filter]:bg-white/80">
             <div className="container-page flex items-center justify-between gap-4 pt-4 pb-3 lg:pt-6">
-                <div className="flex items-center gap-1">
+                <div className="flex min-w-0 items-center gap-1">
                     <MobileMenu
                         items={mainNav}
                         label={t.common.mainNav}
@@ -21,27 +23,16 @@ export function Header() {
                         footer={
                             <LanguageSwitcher
                                 label={t.common.language}
-                                comingSoon={t.common.comingSoon}
                                 variant="inline"
                             />
                         }
                     />
                     <Link
                         href="/"
-                        className="flex flex-col leading-none"
+                        className="flex shrink-0 flex-col leading-none"
                         aria-label={`${t.brand.name} — ${t.common.home}`}
                     >
-                        {/* <span className="text-[1.75rem] font-bold text-navy sm:text-[2rem]">
-                            {t.brand.name}
-                        </span>
-                        <span className="mt-1.5 text-[0.6875rem] text-muted sm:text-xs">
-                            {t.brand.tagline}
-                        </span> */}
-                        <img
-                            src="/images/rtl-logo.png"
-                            alt={`${t.brand.name} logo`}
-                            className="w-[100px] h-auto"
-                        />
+                        <Logo locale={locale} alt={t.brand.logoAlt} preload />
                     </Link>
                 </div>
 
@@ -54,7 +45,6 @@ export function Header() {
                     />
                     <LanguageSwitcher
                         label={t.common.language}
-                        comingSoon={t.common.comingSoon}
                         className="hidden lg:block"
                     />
                 </div>

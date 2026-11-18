@@ -4,12 +4,13 @@ import { Badge } from "@/components/ui/Badge";
 import { ExternalTextLink } from "@/components/ui/ExternalTextLink";
 import type { Messages } from "@/lib/i18n";
 import { formatDate } from "@/lib/utils";
-import type { LegalSource } from "@/types";
+import type { LegalSource, Locale } from "@/types";
 
 interface GuideSidebarProps {
   reminder: string;
   source: LegalSource;
   lastReviewedAt?: string;
+  locale: Locale;
   t: Messages["guide"];
   common: Messages["common"];
   mapCallout: Messages["mapCallout"];
@@ -17,7 +18,7 @@ interface GuideSidebarProps {
 
 const tocKeys = ["definition", "signs", "example", "next"] as const;
 
-export function GuideSidebar({ reminder, source, lastReviewedAt, t, common, mapCallout }: GuideSidebarProps) {
+export function GuideSidebar({ reminder, source, lastReviewedAt, locale, t, common, mapCallout }: GuideSidebarProps) {
   return (
     <aside className="space-y-4 lg:sticky lg:top-28">
       <div className="rounded-card bg-peach p-6">
@@ -56,7 +57,7 @@ export function GuideSidebar({ reminder, source, lastReviewedAt, t, common, mapC
           </ExternalTextLink>
         ) : null}
         <Badge tone="white" className="mt-4">
-          {common.lastReviewed}: {lastReviewedAt ? formatDate(lastReviewedAt) : common.pendingReview}
+          {common.lastReviewed}: {lastReviewedAt ? formatDate(lastReviewedAt, locale) : common.pendingReview}
         </Badge>
         {lastReviewedAt ? null : <p className="mt-2 text-xs">{t.reviewNote}</p>}
       </div>

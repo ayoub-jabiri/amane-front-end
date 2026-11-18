@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/components/i18n/navigation";
 import { ArrowIcon } from "@/components/ui/TextLink";
 import { cn } from "@/lib/utils";
 import type { GuidanceLink } from "@/types";

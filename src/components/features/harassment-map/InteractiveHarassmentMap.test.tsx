@@ -31,6 +31,7 @@ async function renderMap() {
       describe={(cell) => cell.cellId}
       fallback={<p>schematic</p>}
       t={t}
+      labels={ar.mapView}
     />,
   );
 }

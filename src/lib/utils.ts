@@ -1,5 +1,7 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { localeConfig } from "@/lib/i18n";
+import type { Locale } from "@/types";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -10,14 +12,20 @@ export function pad2(value: number) {
   return value.toString().padStart(2, "0");
 }
 
-const dateFormatter = new Intl.DateTimeFormat("ar-u-nu-latn", {
-  day: "2-digit",
-  month: "long",
-  year: "numeric",
-});
+const dateFormatters = new Map<Locale, Intl.DateTimeFormat>();
 
-export function formatDate(iso: string) {
-  return dateFormatter.format(new Date(iso));
+/** Long date in the locale's own format (Latin digits everywhere). */
+export function formatDate(iso: string, locale: Locale) {
+  let formatter = dateFormatters.get(locale);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(localeConfig[locale].intl, {
+      day: "2-digit",
+      month: "long",
+      year: "numeric",
+    });
+    dateFormatters.set(locale, formatter);
+  }
+  return formatter.format(new Date(iso));
 }
 
 export function telHref(phone: string) {

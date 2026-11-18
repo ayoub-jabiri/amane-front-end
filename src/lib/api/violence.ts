@@ -2,18 +2,25 @@ import { cacheLife } from "next/cache";
 import { violenceTypes } from "@/data/violence";
 import { apiRequest, apiRequestOptional } from "@/lib/api/client";
 import { USE_API } from "@/lib/constants";
-import type { ViolenceType } from "@/types";
+import { localize } from "@/lib/i18n";
+import type { Locale, ViolenceType } from "@/types";
 
-export async function getViolenceTypes(): Promise<ViolenceType[]> {
+export async function getViolenceTypes(locale: Locale): Promise<ViolenceType[]> {
   "use cache";
   cacheLife("hours");
-  if (USE_API) return apiRequest<ViolenceType[]>("/topics");
-  return [...violenceTypes].sort((a, b) => a.order - b.order);
+  if (USE_API) return apiRequest<ViolenceType[]>("/topics", locale);
+  return localize<ViolenceType[]>([...violenceTypes], locale).sort((a, b) => a.order - b.order);
 }
 
-export async function getViolenceTypeBySlug(slug: string): Promise<ViolenceType | undefined> {
+export async function getViolenceTypeBySlug(slug: string, locale: Locale): Promise<ViolenceType | undefined> {
   "use cache";
   cacheLife("hours");
-  if (USE_API) return apiRequestOptional<ViolenceType>(`/topics/${encodeURIComponent(slug)}`);
-  return violenceTypes.find((item) => item.slug === slug);
+  if (USE_API) return apiRequestOptional<ViolenceType>(`/topics/${encodeURIComponent(slug)}`, locale);
+  const type = violenceTypes.find((item) => item.slug === slug);
+  return type && localize<ViolenceType>(type, locale);
+}
+
+/** Slugs are locale-independent: one set of URLs, prefixed per language. */
+export async function getViolenceSlugs(): Promise<string[]> {
+  return (await getViolenceTypes("ar")).map((type) => type.slug);
 }

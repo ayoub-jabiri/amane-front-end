@@ -1,28 +1,27 @@
 "use client";
 
 import { Lock } from "lucide-react";
-import dynamic from "next/dynamic";
-import { Component, useState, type ReactNode } from "react";
+import { Component, lazy, Suspense, useState, type ReactNode } from "react";
 import type { HarassmentLiveMapProps } from "@/components/features/harassment-map/HarassmentLiveMap";
 import { Button } from "@/components/ui/Button";
 import type { Messages } from "@/lib/i18n";
-import { ar } from "@/messages/ar";
 
-// MapLibre needs WebGL and `window`, so it must never render on the server.
-const HarassmentLiveMap = dynamic(
+// MapLibre needs WebGL and `window`; the chunk is only requested after consent, on the client
+// (the server always renders the consent card).
+const HarassmentLiveMap = lazy(
   () => import("@/components/features/harassment-map/HarassmentLiveMap"),
-  {
-    ssr: false,
-    loading: () => (
-      <div
-        role="status"
-        className="grid h-[26rem] place-items-center rounded-card bg-[#e8eaed] text-sm text-navy sm:h-[32rem]"
-      >
-        {ar.harassmentMap.live.loading}
-      </div>
-    ),
-  },
 );
+
+function MapLoading({ label }: { label: string }) {
+  return (
+    <div
+      role="status"
+      className="grid h-[26rem] place-items-center rounded-card bg-[#e8eaed] text-sm text-navy sm:h-[32rem]"
+    >
+      {label}
+    </div>
+  );
+}
 
 type Mode = "consent" | "live" | "simple";
 
@@ -50,10 +49,7 @@ class MapBoundary extends Component<
   }
 }
 
-type InteractiveHarassmentMapProps = Omit<
-  HarassmentLiveMapProps,
-  "t" | "labels"
-> & {
+type InteractiveHarassmentMapProps = Omit<HarassmentLiveMapProps, "t"> & {
   /** Schematic map shown on refusal or when the interactive map fails. */
   fallback: ReactNode;
   t: Messages["harassmentMap"];
@@ -121,12 +117,13 @@ export function InteractiveHarassmentMap({
   return (
     <figure className={fullscreen ? "h-full" : undefined}>
       <MapBoundary onError={() => setFailed(true)}>
-        <HarassmentLiveMap
-          {...mapProps}
-          t={t.live}
-          labels={ar.mapView}
-          fullscreen={fullscreen}
-        />
+        <Suspense fallback={<MapLoading label={t.live.loading} />}>
+          <HarassmentLiveMap
+            {...mapProps}
+            t={t.live}
+            fullscreen={fullscreen}
+          />
+        </Suspense>
       </MapBoundary>
       {/* In full screen the same note is shown in the overlay header. */}
       <figcaption className={fullscreen ? "sr-only" : "mt-2 text-xs leading-6"}>

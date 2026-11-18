@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/components/i18n/navigation";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 

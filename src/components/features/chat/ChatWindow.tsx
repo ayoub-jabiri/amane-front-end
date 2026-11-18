@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { ChatBubble, TypingIndicator } from "@/components/features/chat/ChatBubble";
 import { ChatInput } from "@/components/features/chat/ChatInput";
 import { ServiceCard } from "@/components/features/services/ServiceCard";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 import { Badge } from "@/components/ui/Badge";
 import { createUserMessage, sendMessage } from "@/lib/api/chat";
 import type { Messages } from "@/lib/i18n";
@@ -19,6 +20,7 @@ interface ChatWindowProps {
 }
 
 export function ChatWindow({ session, services, t, servicesT, common }: ChatWindowProps) {
+  const locale = useLocale();
   const [messages, setMessages] = useState<ChatMessage[]>(session.intro);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(false);
@@ -35,7 +37,7 @@ export function ChatWindow({ session, services, t, servicesT, common }: ChatWind
     setMessages((current) => [...current, createUserMessage(content)]);
     setPending(true);
     try {
-      const reply = await sendMessage(content);
+      const reply = await sendMessage(content, locale);
       setMessages((current) => [...current, reply]);
     } catch {
       setError(true);

@@ -1,9 +1,56 @@
-/** Arabic UI copy. Dynamic content (guides, rights, services…) lives in `src/data`. */
+/**
+ * Arabic UI copy — the source of truth for every locale: `en.ts` and `fr.ts` must have exactly
+ * this shape. Dynamic content (guides, rights, services…) lives in `src/data`.
+ */
 export const ar = {
   brand: {
     name: "أمان",
     tagline: "معكِ، خطوة بخطوة",
     footerTitle: "أمان — معرفة أوضح، وخطوة أقرب للأمان.",
+    logoAlt: "أمان",
+  },
+  /** Page titles and descriptions. Kept neutral: tabs and history should not reveal the topic. */
+  meta: {
+    title: "أمان",
+    description: "دليل معلومات ودعم.",
+    chat: {
+      title: "اسألي أمان",
+      description: "مساحة لطرح الأسئلة والحصول على معلومات مبسّطة مع مصادر.",
+    },
+    pathway: {
+      title: "مسار الدعم",
+      description: "خيارات ممكنة للمساعدة والمواكبة، بالوتيرة التي تناسبكِ.",
+    },
+    violence: {
+      title: "أشكال العنف",
+      description: "أدلة مبسّطة للتعرّف على أشكال العنف وعلاماته.",
+    },
+    sources: {
+      title: "المصادر",
+      description: "المصادر الرسمية والمؤسسية المعتمدة في أمان.",
+    },
+    map: {
+      title: "خريطة التحرش",
+      description:
+        "خريطة مجهولة تعرض مشاركات التحرش في مناطق تقريبية (حوالي 150 متراً) في المغرب، دون أسماء أو مواقع دقيقة، ولا تظهر أي منطقة قبل 3 تقارير على الأقل.",
+    },
+    mapReport: {
+      title: "مشاركة مجهولة",
+      description:
+        "شاركي تجربة تحرش بشكل مجهول: مكان تقريبي (حوالي 150 متراً) ونوع التحرش ووقته فقط، دون اسم أو هاتف أو موقع دقيق.",
+    },
+    services: {
+      title: "الخدمات",
+      description: "دليل لجهات الاستماع والمواكبة في المغرب.",
+    },
+    privacy: {
+      title: "الخصوصية",
+      description: "كيف تحمي أمان خصوصيتكِ.",
+    },
+    rights: {
+      title: "حقوقي",
+      description: "شروحات مبسّطة للقانون 103.13 مع الرجوع إلى النص الرسمي.",
+    },
   },
   common: {
     discoverMore: "اكتشفي المزيد",
@@ -14,7 +61,6 @@ export const ar = {
     menuClose: "إغلاق القائمة",
     mainNav: "التنقل الرئيسي",
     language: "اللغة",
-    comingSoon: "قريباً",
     source: "المصدر",
     lastReviewed: "آخر مراجعة",
     pendingReview: "بانتظار الاعتماد",
@@ -120,6 +166,7 @@ export const ar = {
     badge: "دليل مبسط",
     readingTime: "دقائق قراءة",
     whatIs: "ما هو",
+    questionMark: "؟",
     signsTitle: "علامات تستحق الانتباه",
     exampleTitle: "مثال من الحياة اليومية في المغرب",
     whatToDoTitle: "ماذا يمكنني أن أفعل؟",
@@ -493,7 +540,7 @@ export const ar = {
     points: [
       {
         title: "لا حساب ولا تتبع",
-        body: "لا تحتاجين إلى إنشاء حساب، ولا نستخدم أدوات تحليل أو إعلانات من أطراف ثالثة.",
+        body: "لا تحتاجين إلى إنشاء حساب، ولا نستخدم أدوات تحليل أو إعلانات من أطراف ثالثة. نحفظ فقط اللغة التي تختارينها في ملف تعريف ارتباط (cookie) على جهازكِ.",
       },
       {
         title: "الخروج السريع",

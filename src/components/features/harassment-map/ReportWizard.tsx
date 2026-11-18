@@ -52,6 +52,7 @@ interface ReportWizardProps {
   periods: HarassmentPeriod[];
   guidanceLinks: GuidanceLink[];
   t: Messages["mapReport"];
+  mapLabels: Messages["mapView"];
 }
 
 type Status = "editing" | "submitting" | "done";
@@ -103,6 +104,7 @@ export function ReportWizard({
   periods,
   guidanceLinks,
   t,
+  mapLabels,
 }: ReportWizardProps) {
   // Peek (not take) so StrictMode's double initialiser still sees the draft; it's cleared after mount.
   const [place, setPlace] = useState<ReportDraft | null>(peekReportDraft);
@@ -445,6 +447,7 @@ export function ReportWizard({
                           }
                           onUse={(position) => choosePlace({ position })}
                           t={t.position}
+                          labels={mapLabels}
                         />
                       </div>
                     ) : (

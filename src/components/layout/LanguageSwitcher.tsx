@@ -1,43 +1,69 @@
 "use client";
 
 import { Check, ChevronDown, Globe } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
-import { defaultLocale, localeConfig, locales } from "@/lib/i18n";
+import { useRouter } from "next/navigation";
+import {
+    useEffect,
+    useId,
+    useRef,
+    useState,
+    type KeyboardEvent,
+    type MouseEvent,
+} from "react";
+import { useLocale } from "@/components/i18n/LocaleProvider";
+import { Link, usePathname } from "@/components/i18n/navigation";
+import {
+    LOCALE_COOKIE,
+    LOCALE_COOKIE_MAX_AGE,
+    localeConfig,
+    localizeHref,
+    locales,
+    splitLocale,
+} from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import type { Locale } from "@/types";
 
 interface LanguageSwitcherProps {
     label: string;
-    comingSoon: string;
-    current?: Locale;
-    /** `popover` floats under the trigger (header); `inline` expands in place (mobile drawer). */
+    /** `popover` floats over the page (header, footer); `inline` expands in place (mobile drawer). */
     variant?: "popover" | "inline";
+    /** Popover side; `top` for the footer, where there is no room below. */
+    placement?: "bottom" | "top";
     className?: string;
+}
+
+/** Saves the choice for the next visit to "/" (the proxy reads it). Language only — nothing personal. */
+export function saveLocalePreference(locale: Locale) {
+    document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=${LOCALE_COOKIE_MAX_AGE}; samesite=lax`;
 }
 
 /**
  * Language disclosure: the trigger shows the current language, the panel lists every locale by
- * its native name. Only Arabic content exists for now, so the others are disabled "coming soon".
+ * its native name. Choosing one opens the same page (query and hash kept) in that language.
  */
 export function LanguageSwitcher({
     label,
-    comingSoon,
-    current = defaultLocale,
     variant = "popover",
+    placement = "bottom",
     className,
 }: LanguageSwitcherProps) {
+    const current = useLocale();
+    const pathname = usePathname();
+    const router = useRouter();
     const [open, setOpen] = useState(false);
     const rootRef = useRef<HTMLElement>(null);
     const triggerRef = useRef<HTMLButtonElement>(null);
+    const listRef = useRef<HTMLUListElement>(null);
     const panelId = useId();
     const currentConfig = localeConfig[current];
 
     useEffect(() => {
         if (!open) return;
         function onPointerDown(event: PointerEvent) {
-            if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+            if (!rootRef.current?.contains(event.target as Node))
+                setOpen(false);
         }
-        function onKeyDown(event: KeyboardEvent) {
+        function onKeyDown(event: globalThis.KeyboardEvent) {
             if (event.key !== "Escape") return;
             // Not stopped: Escape must still count toward the triple-Escape quick exit.
             setOpen(false);
@@ -51,11 +77,72 @@ export function LanguageSwitcher({
         };
     }, [open]);
 
+    function items() {
+        return [...(listRef.current?.querySelectorAll<HTMLElement>("a") ?? [])];
+    }
+
+    function focusItem(index: number) {
+        const all = items();
+        all[(index + all.length) % all.length]?.focus();
+    }
+
+    function onTriggerKeyDown(event: KeyboardEvent) {
+        if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+        event.preventDefault();
+        setOpen(true);
+        // The list is unhidden on the next render.
+        requestAnimationFrame(() => focusItem(locales.indexOf(current)));
+    }
+
+    function onListKeyDown(event: KeyboardEvent) {
+        const index = items().indexOf(document.activeElement as HTMLElement);
+        const moves: Record<string, number> = {
+            ArrowDown: index + 1,
+            ArrowUp: index - 1,
+            Home: 0,
+            End: -1,
+        };
+        if (!(event.key in moves)) return;
+        event.preventDefault();
+        focusItem(moves[event.key]);
+    }
+
+    function select(event: MouseEvent<HTMLAnchorElement>, locale: Locale) {
+        // Let the browser handle new-tab/window clicks on the plain link.
+        if (
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey ||
+            event.button !== 0
+        )
+            return;
+        event.preventDefault();
+        setOpen(false);
+        triggerRef.current?.focus();
+        if (locale === current) return;
+        saveLocalePreference(locale);
+        const { path } = splitLocale(window.location.pathname);
+        router.push(
+            localizeHref(
+                `${path}${window.location.search}${window.location.hash}`,
+                locale
+            ),
+            {
+                scroll: false,
+            }
+        );
+    }
+
     return (
         <nav
             ref={rootRef}
             aria-label={label}
-            className={cn("relative", variant === "popover" && "w-44", className)}
+            className={cn(
+                "relative",
+                variant === "popover" && "w-44",
+                className
+            )}
         >
             <button
                 ref={triggerRef}
@@ -63,11 +150,19 @@ export function LanguageSwitcher({
                 aria-expanded={open}
                 aria-controls={panelId}
                 onClick={() => setOpen((value) => !value)}
-                className="flex min-h-11 w-full items-center gap-2.5 rounded-2xl border border-border bg-white px-4 text-sm text-navy shadow-soft transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                onKeyDown={onTriggerKeyDown}
+                className="flex w-[140px] min-h-11 items-center gap-2.5 rounded-2xl border border-border bg-white px-4 text-sm text-navy shadow-soft transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
-                <Globe aria-hidden="true" size={17} className="shrink-0 text-muted" />
+                <Globe
+                    aria-hidden="true"
+                    size={17}
+                    className="shrink-0 text-muted"
+                />
                 <span className="sr-only">{label}: </span>
-                <span lang={currentConfig.htmlLang} className="flex-1 text-start">
+                <span
+                    lang={currentConfig.htmlLang}
+                    className="flex-1 text-start"
+                >
                     {currentConfig.nativeName}
                 </span>
                 <ChevronDown
@@ -75,19 +170,27 @@ export function LanguageSwitcher({
                     size={16}
                     className={cn(
                         "shrink-0 text-muted transition-transform motion-reduce:transition-none",
-                        open && "rotate-180",
+                        open && "rotate-180"
                     )}
                 />
             </button>
 
             <ul
+                ref={listRef}
                 id={panelId}
                 hidden={!open}
+                onKeyDown={onListKeyDown}
                 className={cn(
                     "overflow-hidden rounded-2xl border border-border bg-white shadow-soft",
+                    "transition-[opacity,translate] duration-200 ease-out-soft starting:opacity-0 motion-reduce:transition-none",
                     variant === "popover"
-                        ? "absolute inset-x-0 top-full z-40 mt-2"
-                        : "mt-2",
+                        ? cn(
+                              "absolute inset-x-0 z-40",
+                              placement === "top"
+                                  ? "bottom-full mb-2 starting:translate-y-1"
+                                  : "top-full mt-2 starting:-translate-y-1"
+                          )
+                        : "mt-2"
                 )}
             >
                 {locales.map((locale, index) => {
@@ -96,30 +199,27 @@ export function LanguageSwitcher({
                     return (
                         <li
                             key={locale}
-                            className={cn(index > 0 && "border-t border-border")}
+                            className={cn(
+                                index > 0 && "border-t border-border"
+                            )}
                         >
-                            <button
-                                type="button"
+                            <Link
+                                href={pathname}
+                                locale={locale}
+                                hrefLang={config.htmlLang}
                                 lang={config.htmlLang}
                                 dir={config.dir}
                                 aria-current={isCurrent ? "true" : undefined}
-                                disabled={!config.available}
-                                onClick={() => {
-                                    setOpen(false);
-                                    triggerRef.current?.focus();
-                                }}
+                                prefetch={false}
+                                onClick={(event) => select(event, locale)}
                                 className={cn(
-                                    "flex min-h-11 w-full items-center gap-2 px-4 text-sm text-navy",
-                                    isCurrent ? "bg-surface font-bold" : "hover:bg-surface",
-                                    !config.available && "cursor-not-allowed",
+                                    "flex min-h-11 w-full items-center gap-2 px-4 text-start text-sm text-navy focus-visible:bg-surface focus-visible:outline-none",
+                                    isCurrent
+                                        ? "bg-surface font-bold"
+                                        : "hover:bg-surface"
                                 )}
                             >
-                                <span
-                                    className={cn(
-                                        "flex-1 text-start",
-                                        !config.available && "opacity-60",
-                                    )}
-                                >
+                                <span className="flex-1">
                                     {config.nativeName}
                                 </span>
                                 {isCurrent ? (
@@ -129,16 +229,7 @@ export function LanguageSwitcher({
                                         className="shrink-0 text-muted"
                                     />
                                 ) : null}
-                                {!config.available ? (
-                                    <span
-                                        lang="ar"
-                                        dir="rtl"
-                                        className="shrink-0 rounded-full bg-peach px-2 py-0.5 text-[0.6875rem] font-bold text-navy"
-                                    >
-                                        {comingSoon}
-                                    </span>
-                                ) : null}
-                            </button>
+                            </Link>
                         </li>
                     );
                 })}

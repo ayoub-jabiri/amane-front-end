@@ -72,8 +72,8 @@ async function renderExplorer() {
   const { getHarassmentCategories, getHarassmentPeriods } =
     await import("@/lib/api/harassment");
   const [categories, periods, cells] = await Promise.all([
-    getHarassmentCategories(),
-    getHarassmentPeriods(),
+    getHarassmentCategories("ar"),
+    getHarassmentPeriods("ar"),
     getCells(),
   ]);
   const user = userEvent.setup();
@@ -85,6 +85,7 @@ async function renderExplorer() {
       bands={reportBands}
       cityNames={{}}
       t={t}
+      mapLabels={ar.mapView}
       quickExit={{ label: ar.common.quickExit, hint: ar.common.quickExitHint }}
     />,
   );
@@ -246,7 +247,8 @@ describe("HarassmentMapExplorer report hand-off", { timeout: 20_000 }, () => {
     await user.click(first);
     await user.click(screen.getByRole("button", { name: t.detail.reportHere }));
 
-    expect(router.push).toHaveBeenCalledWith("/map/report");
+    expect(router.push).// Locale-free path, prefixed with the active (default) locale.
+    toHaveBeenCalledWith("/ar/map/report");
     const { peekReportDraft } =
       await import("@/components/features/harassment-map/reportDraft");
     expect(peekReportDraft()?.position.cellId).toBe(first.textContent);
@@ -259,7 +261,8 @@ describe("HarassmentMapExplorer report hand-off", { timeout: 20_000 }, () => {
 
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(document.body.style.overflow).toBe("");
-    expect(router.push).toHaveBeenCalledWith("/map/report");
+    expect(router.push).// Locale-free path, prefixed with the active (default) locale.
+    toHaveBeenCalledWith("/ar/map/report");
     const { peekReportDraft } =
       await import("@/components/features/harassment-map/reportDraft");
     expect(peekReportDraft()?.position).toEqual({

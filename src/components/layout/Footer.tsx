@@ -1,20 +1,22 @@
 import { ShieldCheck } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/components/i18n/navigation";
+import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { HighlightedTitle } from "@/components/ui/HighlightedTitle";
-import { mainNav } from "@/data/navigation";
+import { getMainNav } from "@/lib/api/navigation";
 import { CONTENT_LAST_UPDATED } from "@/lib/constants";
-import { getMessages } from "@/lib/i18n";
+import type { Messages } from "@/lib/i18n";
 import { formatDate } from "@/lib/utils";
+import type { Locale } from "@/types";
 import riadImage from "../../../public/images/women-talking-riad.jpg";
 
 const linkClass = "inline-flex min-h-10 items-center hover:text-white hover:underline";
 
-export function Footer() {
-  const t = getMessages();
+export function Footer({ locale, t }: { locale: Locale; t: Messages }) {
   const { cta } = t.footer;
+  const mainNav = getMainNav(locale);
 
   return (
     <footer className="mt-16 sm:mt-24">
@@ -75,13 +77,14 @@ export function Footer() {
               ))}
             </ul>
           </nav>
+          <LanguageSwitcher label={t.common.language} placement="top" className="mx-auto mt-6" />
 
           <div className="mt-6 border-t border-white/15 pt-5 text-xs">
             <p>{t.footer.disclaimer}</p>
             <div className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
               <span>
                 {t.footer.lastUpdate}{" "}
-                <time dateTime={CONTENT_LAST_UPDATED}>{formatDate(CONTENT_LAST_UPDATED)}</time>
+                <time dateTime={CONTENT_LAST_UPDATED}>{formatDate(CONTENT_LAST_UPDATED, locale)}</time>
               </span>
               <span aria-hidden="true">•</span>
               <nav aria-label={t.footer.legalLabel}>

@@ -7,16 +7,23 @@ import {
   setReportDraft,
 } from "@/components/features/harassment-map/reportDraft";
 import {
-  harassmentCategories,
-  harassmentCities,
-  harassmentGuidanceLinks,
-  harassmentPeriods,
-} from "@/data/harassment";
-import { resetHarassmentSession } from "@/lib/api/harassment";
+  getHarassmentCategories,
+  getHarassmentCities,
+  getHarassmentGuidanceLinks,
+  getHarassmentPeriods,
+  resetHarassmentSession,
+} from "@/lib/api/harassment";
 import { snapToCell } from "@/lib/geo/snapToCell";
-import { getMessages } from "@/lib/i18n";
+import { ar } from "@/messages/ar";
 
-const t = getMessages().mapReport;
+const t = ar.mapReport;
+const [harassmentCities, harassmentCategories, harassmentPeriods, harassmentGuidanceLinks] =
+  await Promise.all([
+    getHarassmentCities("ar"),
+    getHarassmentCategories("ar"),
+    getHarassmentPeriods("ar"),
+    getHarassmentGuidanceLinks("ar"),
+  ]);
 const [city] = harassmentCities;
 const [area] = city.areas;
 
@@ -28,6 +35,7 @@ function renderWizard() {
       periods={harassmentPeriods}
       guidanceLinks={harassmentGuidanceLinks}
       t={t}
+      mapLabels={ar.mapView}
     />,
   );
   return userEvent.setup();

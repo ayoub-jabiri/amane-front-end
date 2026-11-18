@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { Menu, X } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useDirection } from "@/components/i18n/LocaleProvider";
+import { Link, usePathname } from "@/components/i18n/navigation";
 import { easeOutSoft } from "@/components/motion/variants";
 import { isActivePath } from "@/components/layout/Navbar";
 import { cn } from "@/lib/utils";
@@ -23,12 +23,10 @@ interface MobileMenuProps {
 export function MobileMenu({ items, label, openLabel, closeLabel, footer }: MobileMenuProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const [rtl, setRtl] = useState(true);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
   function openMenu() {
-    setRtl(document.documentElement.dir !== "ltr");
     setOpen(true);
   }
 
@@ -56,7 +54,8 @@ export function MobileMenu({ items, label, openLabel, closeLabel, footer }: Mobi
     };
   }, [open]);
 
-  const offscreen = rtl ? "100%" : "-100%";
+  // The drawer sits on the inline-start edge and slides in from it.
+  const offscreen = useDirection() === "rtl" ? "100%" : "-100%";
 
   return (
     <div className="lg:hidden">

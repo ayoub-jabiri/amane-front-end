@@ -25,6 +25,7 @@ import {
   type LatLng,
 } from "@/components/features/harassment-map/ReportPin";
 import { MapFullscreenButton } from "@/components/ui/MapFullscreenButton";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 import { clusterCells, type CellCluster } from "@/lib/geo/clusterCells";
 import { isInsideMorocco } from "@/lib/geo/morocco";
 import { snapToCell } from "@/lib/geo/snapToCell";
@@ -123,6 +124,7 @@ export default function HarassmentLiveMap({
   fullscreen = false,
   onToggleFullscreen,
 }: HarassmentLiveMapProps) {
+  const locale = useLocale();
   const mapRef = useRef<MapRef>(null);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<NominatimPlace[]>([]);
@@ -288,7 +290,7 @@ export default function HarassmentLiveMap({
         q,
         countrycodes: "ma",
         limit: "5",
-        "accept-language": "ar",
+        "accept-language": locale,
       });
       const res = await fetch(
         `https://nominatim.openstreetmap.org/search?${params}`,

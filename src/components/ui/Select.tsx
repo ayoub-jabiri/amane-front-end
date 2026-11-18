@@ -18,7 +18,7 @@ export function Select({ label, options, className, id, ...props }: SelectProps)
   return (
     <div
       className={cn(
-        "relative flex min-h-13 items-center gap-2 rounded-full border border-border bg-white ps-5 text-sm text-navy",
+        "relative flex min-h-13 min-w-0 items-center gap-2 rounded-full border border-border bg-white ps-5 text-sm text-navy",
         "transition-[border-color,box-shadow] duration-200 hover:border-navy/40 focus-within:border-navy focus-within:ring-2 focus-within:ring-navy/15",
         className,
       )}

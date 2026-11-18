@@ -1,5 +1,6 @@
 import { API_URL } from "@/lib/constants";
-import type { ApiResponse } from "@/types";
+import { localeConfig } from "@/lib/i18n";
+import type { ApiResponse, Locale } from "@/types";
 
 export class ApiError extends Error {
   constructor(
@@ -11,11 +12,20 @@ export class ApiError extends Error {
   }
 }
 
-/** Calls the backend and unwraps the `{ success, message, data }` envelope. */
-export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_URL}${path}`, {
+/**
+ * Calls the backend and unwraps the `{ success, message, data }` envelope. The locale is sent as
+ * `?locale=` (cache-friendly) and `Accept-Language`, so translated content comes back resolved.
+ */
+export async function apiRequest<T>(path: string, locale: Locale, init?: RequestInit): Promise<T> {
+  const url = `${API_URL}${path}${path.includes("?") ? "&" : "?"}locale=${locale}`;
+  const res = await fetch(url, {
     ...init,
-    headers: { Accept: "application/json", "Content-Type": "application/json", ...init?.headers },
+    headers: {
+      Accept: "application/json",
+      "Accept-Language": localeConfig[locale].htmlLang,
+      "Content-Type": "application/json",
+      ...init?.headers,
+    },
   });
   if (!res.ok) throw new ApiError(`Request to ${path} failed`, res.status);
 
@@ -25,9 +35,9 @@ export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T
 }
 
 /** Like `apiRequest`, but resolves to `undefined` on 404 so pages can call `notFound()`. */
-export async function apiRequestOptional<T>(path: string): Promise<T | undefined> {
+export async function apiRequestOptional<T>(path: string, locale: Locale): Promise<T | undefined> {
   try {
-    return await apiRequest<T>(path);
+    return await apiRequest<T>(path, locale);
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) return undefined;
     throw error;
