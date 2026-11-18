@@ -22,6 +22,7 @@ export function Header() {
                             <LanguageSwitcher
                                 label={t.common.language}
                                 comingSoon={t.common.comingSoon}
+                                variant="inline"
                             />
                         }
                     />
@@ -46,16 +47,16 @@ export function Header() {
 
                 <Navbar items={mainNav} label={t.common.mainNav} />
 
-                <div className="flex flex-col items-end gap-2.5">
+                <div className="flex items-center gap-2.5">
                     <QuickExitButton
                         label={t.common.quickExit}
                         hint={t.common.quickExitHint}
                     />
-                    {/* <LanguageSwitcher
+                    <LanguageSwitcher
                         label={t.common.language}
                         comingSoon={t.common.comingSoon}
                         className="hidden lg:block"
-                    /> */}
+                    />
                 </div>
             </div>
         </header>
