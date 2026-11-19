@@ -11,6 +11,16 @@ export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
 
 /** Simulated latency for the mocked chat endpoint. */
 export const MOCK_CHAT_DELAY_MS = 900;
+/** Matches the backend validation rule for `POST /chat`. */
+export const CHAT_MAX_LENGTH = 2000;
+/** The character counter appears once a message gets this close to the limit. */
+export const CHAT_COUNTER_THRESHOLD = 200;
+/** A chat request is aborted (and shown as a connection error) after this long. */
+export const CHAT_TIMEOUT_MS = 20_000;
+/** Cooldown after a 429 when the server doesn't send `Retry-After` (the API allows 10 messages/min). */
+export const CHAT_RATE_LIMIT_COOLDOWN_S = 30;
+/** Upper bound for any `Retry-After` cooldown shown to the user. */
+export const CHAT_MAX_COOLDOWN_S = 120;
 
 /** A harassment-map cell is only shown once it has this many published reports. */
 export const MIN_PUBLISH_REPORTS = 3;

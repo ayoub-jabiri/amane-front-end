@@ -82,7 +82,7 @@ export function MobileMenu({
                     <>
                         <motion.div
                             key="backdrop"
-                            className="fixed inset-0 z-[1000] bg-navy-deep/40"
+                            className="fixed inset-0 z-40 bg-navy-deep/40"
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}

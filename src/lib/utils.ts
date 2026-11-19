@@ -28,6 +28,11 @@ export function formatDate(iso: string, locale: Locale) {
   return formatter.format(new Date(iso));
 }
 
+/** Fills `{name}` placeholders in a translated string; unknown placeholders are left as is. */
+export function interpolate(template: string, values: Record<string, string | number>) {
+  return template.replace(/\{(\w+)\}/g, (match, key: string) => (key in values ? String(values[key]) : match));
+}
+
 export function telHref(phone: string) {
   return `tel:${phone.replace(/[^\d+]/g, "")}`;
 }

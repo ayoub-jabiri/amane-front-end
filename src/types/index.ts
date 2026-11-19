@@ -117,26 +117,11 @@ export interface Stat {
     suffix?: string;
 }
 
-export interface ChatAction {
-    href: string;
-    label: string;
-}
-
 export interface ChatMessage {
     id: string;
     role: "user" | "assistant";
-    /** Optional sub-label shown after the author, e.g. "مساعدة معلوماتية". */
-    label?: string;
+    /** Plain text (may contain line breaks); never rendered as HTML. */
     content: string;
-    sources?: LegalSource[];
-    serviceIds?: string[];
-    /** Internal suggested next steps (e.g. the harassment map). */
-    actions?: ChatAction[];
-}
-
-export interface ChatSession {
-    intro: ChatMessage[];
-    suggestedQuestions: string[];
 }
 
 export interface NavItem {
