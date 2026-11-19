@@ -39,10 +39,10 @@ export function Header({ locale, t }: { locale: Locale; t: Messages }) {
                 <Navbar items={mainNav} label={t.common.mainNav} />
 
                 <div className="flex items-center gap-2.5">
-                    <QuickExitButton
+                    {/* <QuickExitButton
                         label={t.common.quickExit}
                         hint={t.common.quickExitHint}
-                    />
+                    /> */}
                     <LanguageSwitcher
                         label={t.common.language}
                         className="hidden lg:block"

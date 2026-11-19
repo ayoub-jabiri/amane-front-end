@@ -22,7 +22,7 @@ export function Navbar({ items, label }: NavbarProps) {
 
     return (
         <nav aria-label={label} className="flex-1 hidden lg:block">
-            <ul className="flex items-center gap-1">
+            <ul className="flex justify-center items-center gap-1">
                 {items.map((item) => {
                     const active = isActivePath(pathname, item.href);
                     return (
@@ -31,7 +31,7 @@ export function Navbar({ items, label }: NavbarProps) {
                                 href={item.href}
                                 aria-current={active ? "page" : undefined}
                                 className={cn(
-                                    "relative inline-flex min-h-11 items-center rounded-full px-3 text-sm transition-colors duration-200 hover:text-navy",
+                                    "relative inline-flex min-h-11 items-center rounded-full px-2 text-sm transition-colors duration-200 hover:text-navy",
                                     active
                                         ? "font-bold text-navy"
                                         : "text-muted",
