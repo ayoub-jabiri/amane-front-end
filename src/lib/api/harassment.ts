@@ -38,16 +38,14 @@ import type {
 
 /*
  * Client-safe data layer for the anonymous street-level harassment map.
- * Static synthetic data unless NEXT_PUBLIC_USE_API is "true".
- *
- * Endpoints (same signatures):
+ * Static synthetic data unless NEXT_PUBLIC_USE_API is "true"; then the browser calls the same-origin
+ * proxy (src/app/api/backend), which reads the Himaya API (server-rendered pages use lib/server/cells.ts):
  *   GET  /harassment/cells?south=&west=&north=&east=&category=&period=  -> HarassmentCell[]
  *   POST /harassment/reports                                           -> HarassmentReportResult (429 = rate limited)
  *   POST /harassment/cells/{cellId}/flag                               -> FlagCellResult
  *
- * The backend must re-snap every position, only publish cells with MIN_PUBLISH_REPORTS
- * verified reports older than MIN_REPORT_AGE_HOURS, rate-limit submissions, moderate flags,
- * and never return reports, counts, exact positions or timestamps.
+ * The backend re-snaps every position, only cells with MIN_PUBLISH_REPORTS reports are returned,
+ * and never any report, count, exact position or timestamp.
  */
 
 const SIMULATED_LATENCY_MS = 250;
@@ -94,10 +92,10 @@ function rankBy<T extends string>(values: T[], order: readonly T[]): T[] {
   );
 }
 
-const citiesFor = (locale: Locale) =>
+export const citiesFor = (locale: Locale) =>
   localize<HarassmentCity[]>(harassmentCities, locale);
 
-function locate(cities: readonly HarassmentCity[], lat: number, lng: number) {
+export function locate(cities: readonly HarassmentCity[], lat: number, lng: number) {
   let city = cities[0];
   let cityDistance = Infinity;
   let label: string | undefined;
@@ -273,9 +271,12 @@ export async function getHarassmentGuidanceLinks(
   return localize<GuidanceLink[]>(harassmentGuidanceLinks, locale);
 }
 
-export async function getHarassmentSummary(): Promise<HarassmentSummary> {
+export async function getHarassmentSummary(
+  /** Pass the areas already loaded for the page to avoid loading them twice. */
+  areas?: readonly HarassmentCityArea[],
+): Promise<HarassmentSummary> {
   return {
-    citiesRepresented: (await getCityAreas()).length,
+    citiesRepresented: (areas ?? (await getCityAreas())).length,
     bands: reportBands,
     categoriesCovered: harassmentCategories.length,
     minimumReports: MIN_PUBLISH_REPORTS,

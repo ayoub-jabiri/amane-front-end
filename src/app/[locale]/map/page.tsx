@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Section } from "@/components/ui/Section";
 import {
-  getCells,
   getHarassmentCategories,
   getHarassmentCities,
   getHarassmentGuidanceLinks,
@@ -15,6 +14,7 @@ import {
   getReportBands,
 } from "@/lib/api/harassment";
 import { getLocale, getMessages, getPageMetadata } from "@/lib/i18n-server";
+import { getOverviewCells } from "@/lib/server/cells";
 
 export async function generateMetadata(): Promise<Metadata> {
   return getPageMetadata("/map", "map");
@@ -24,7 +24,7 @@ export default async function HarassmentMapPage() {
   const locale = await getLocale();
   const [t, cells, categories, periods, bands, cities, links] = await Promise.all([
     getMessages(locale),
-    getCells(null, undefined, { locale }),
+    getOverviewCells(locale),
     getHarassmentCategories(locale),
     getHarassmentPeriods(locale),
     getReportBands(),

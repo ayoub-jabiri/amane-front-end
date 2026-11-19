@@ -1,5 +1,15 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Backend integration
+
+With `NEXT_PUBLIC_USE_API=true` the chat, the harassment map (cells, reports, flags) and the support services use the Himaya Laravel API. The browser never calls Laravel: it calls same-origin route handlers in `src/app/api/backend`, which log in to the backend as a small pool of technical accounts (see `src/lib/server/backend.ts`) and translate between the two vocabularies (`src/lib/server/mappers.ts`).
+
+1. Start the backend (`php artisan serve`, on a migrated and seeded database) with `TRUSTED_PROXIES` set to this server's IP.
+2. Copy `.env.example` to `.env.local`, set `NEXT_PUBLIC_USE_API=true`, `BACKEND_URL` and a random `BACKEND_ACCOUNT_SECRET`.
+3. `npm run dev`.
+
+Rights, topics, pathway and stats have no backend endpoints yet and stay static (`NEXT_PUBLIC_USE_CONTENT_API`).
+
 ## Getting Started
 
 First, run the development server:

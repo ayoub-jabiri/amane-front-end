@@ -6,12 +6,12 @@ import { StatsRow } from "@/components/features/home/StatsRow";
 import { StepsShowcase } from "@/components/features/home/StepsShowcase";
 import { getHomeEntryTiles } from "@/lib/api/navigation";
 import {
-  getCityAreas,
   getHarassmentGuidanceLinks,
   getHarassmentSummary,
 } from "@/lib/api/harassment";
 import { getStats } from "@/lib/api/stats";
 import { getLocale, getMessages, getPageMetadata } from "@/lib/i18n-server";
+import { getOverviewCityAreas } from "@/lib/server/cells";
 
 export async function generateMetadata() {
   return getPageMetadata("/");
@@ -19,14 +19,14 @@ export async function generateMetadata() {
 
 export default async function HomePage() {
   const locale = await getLocale();
-  const [t, stats, areas, summary, links, homeEntryTiles] = await Promise.all([
+  const [t, stats, areas, links, homeEntryTiles] = await Promise.all([
     getMessages(locale),
     getStats(locale),
-    getCityAreas(locale),
-    getHarassmentSummary(),
+    getOverviewCityAreas(locale),
     getHarassmentGuidanceLinks(locale),
     getHomeEntryTiles(locale),
   ]);
+  const summary = await getHarassmentSummary(areas);
 
   return (
     <>

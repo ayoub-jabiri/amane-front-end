@@ -4,10 +4,15 @@ export const QUICK_EXIT_URL = "https://www.google.com";
 export const QUICK_EXIT_ESC_PRESSES = 3;
 export const QUICK_EXIT_WINDOW_MS = 1200;
 
-/** Static data is used unless NEXT_PUBLIC_USE_API is "true". */
+/**
+ * Chat, harassment map and support services come from the Himaya backend (through the same-origin
+ * `/api/backend` proxy) when NEXT_PUBLIC_USE_API is "true"; otherwise static demo data is used.
+ */
 export const USE_API = process.env.NEXT_PUBLIC_USE_API === "true";
-/** e.g. http://127.0.0.1:8000/api/v1 */
-export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
+/** Rights, topics, pathway and stats have no backend endpoints yet: they stay static unless this is "true". */
+export const USE_CONTENT_API = process.env.NEXT_PUBLIC_USE_CONTENT_API === "true";
+/** Same-origin proxy by default (see src/app/api/backend); the Laravel URL itself stays server-side. */
+export const API_URL = process.env.NEXT_PUBLIC_API_URL || "/api/backend";
 
 /** Simulated latency for the mocked chat endpoint. */
 export const MOCK_CHAT_DELAY_MS = 900;
