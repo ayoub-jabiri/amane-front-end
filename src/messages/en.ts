@@ -75,6 +75,8 @@ export const en: Messages = {
     backTo: "Back to",
     notAdvice: "Information for awareness, not legal advice.",
     opensNewTab: "(opens in a new tab)",
+    chatShortcut: "Ask Amane",
+    chatShortcutHint: "Chat with the assistant, no sign-up and nothing saved",
   },
   footer: {
     disclaimer:

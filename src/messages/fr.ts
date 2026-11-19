@@ -77,6 +77,8 @@ export const fr: Messages = {
     backTo: "Retour à",
     notAdvice: "Informations de sensibilisation, et non un conseil juridique.",
     opensNewTab: "(s'ouvre dans un nouvel onglet)",
+    chatShortcut: "Demandez à Amane",
+    chatShortcutHint: "Discutez avec l'assistante, sans inscription et sans rien enregistrer",
   },
   footer: {
     disclaimer:

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Noto_Sans, Noto_Sans_Arabic } from "next/font/google";
 import { LocaleProvider } from "@/components/i18n/LocaleProvider";
+import { ChatShortcut } from "@/components/layout/ChatShortcut";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { MotionProvider } from "@/components/motion/MotionProvider";
@@ -83,6 +84,10 @@ export default async function LocaleLayout({
                             {children}
                         </main>
                         <Footer locale={locale} t={t} />
+                        <ChatShortcut
+                            label={t.common.chatShortcut}
+                            hint={t.common.chatShortcutHint}
+                        />
                     </MotionProvider>
                 </LocaleProvider>
             </body>
