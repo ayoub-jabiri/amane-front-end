@@ -13,13 +13,17 @@ interface LocaleConfig {
     nativeName: string;
     htmlLang: string;
     dir: Direction;
-    /** Tag used with `Intl`. Latin digits in every locale, as the Arabic UI already uses them. */
-    intl: string;
+    /**
+     * Tags tried in order by `Intl` (the first one the runtime supports wins). Latin digits in
+     * every locale, as the Arabic UI already uses them.
+     */
+    intl: readonly string[];
     /** Open Graph `og:locale`. */
     ogLocale: string;
 }
 
-export const locales: readonly Locale[] = ["ar", "en", "fr"];
+/** Also the order of the language switcher. */
+export const locales: readonly Locale[] = ["ar", "ary", "zgh", "fr", "en"];
 export const defaultLocale: Locale = "ar";
 
 export const localeConfig: Record<Locale, LocaleConfig> = {
@@ -27,21 +31,37 @@ export const localeConfig: Record<Locale, LocaleConfig> = {
         nativeName: "العربية",
         htmlLang: "ar",
         dir: "rtl",
-        intl: "ar-MA-u-nu-latn",
+        intl: ["ar-MA-u-nu-latn"],
         ogLocale: "ar_MA",
+    },
+    // `Intl` has no Darija data, so dates use the Moroccan Arabic format.
+    ary: {
+        nativeName: "الدارجة",
+        htmlLang: "ary",
+        dir: "rtl",
+        intl: ["ar-MA-u-nu-latn"],
+        ogLocale: "ar_MA",
+    },
+    // Node and recent browsers have Amazigh (Tifinagh) month names; runtimes without them use the French format.
+    zgh: {
+        nativeName: "ⵜⴰⵎⴰⵣⵉⵖⵜ",
+        htmlLang: "zgh",
+        dir: "ltr",
+        intl: ["zgh-MA-u-nu-latn", "fr-MA"],
+        ogLocale: "zgh_MA",
     },
     en: {
         nativeName: "English",
         htmlLang: "en",
         dir: "ltr",
-        intl: "en-GB",
+        intl: ["en-GB"],
         ogLocale: "en_GB",
     },
     fr: {
         nativeName: "Français",
         htmlLang: "fr",
         dir: "ltr",
-        intl: "fr-MA",
+        intl: ["fr-MA"],
         ogLocale: "fr_MA",
     },
 };
@@ -76,6 +96,17 @@ export function localizeHref(href: string, locale: Locale): string {
     return `/${locale}${path === "/" ? "" : path}${match[2]}`;
 }
 
+/** Primary language subtags served by another locale: Darija variants and Amazigh languages. */
+const LANGUAGE_ALIASES: Record<string, Locale> = {
+    ary: "ary",
+    zgh: "zgh",
+    tzm: "zgh",
+    ber: "zgh",
+    shi: "zgh",
+    kab: "zgh",
+    rif: "zgh",
+};
+
 /** Best supported locale from an `Accept-Language` header, by quality, or null. */
 export function matchLocale(acceptLanguage: string | null | undefined): Locale | null {
     if (!acceptLanguage) return null;
@@ -90,8 +121,7 @@ export function matchLocale(acceptLanguage: string | null | undefined): Locale |
         .sort((a, b) => b.q - a.q || a.index - b.index);
     for (const { tag } of ranked) {
         const primary = tag.split("-")[0];
-        // Moroccan Arabic (Darija) is served by the Arabic content.
-        const candidate = primary === "ary" ? "ar" : primary;
+        const candidate = LANGUAGE_ALIASES[primary] ?? primary;
         if (isLocale(candidate)) return candidate;
     }
     return null;
@@ -120,7 +150,7 @@ type Widen<T> = T extends string
 /** Shape of every dictionary, derived from the Arabic source of truth. */
 export type Messages = Widen<typeof ar>;
 
-/** One value per locale, e.g. `{ ar: "الرباط", en: "Rabat", fr: "Rabat" }`. */
+/** One value per locale, e.g. `{ ar: "الرباط", ary: "الرباط", zgh: "…", fr: "Rabat", en: "Rabat" }`. */
 export type Localized<T = string> = { readonly [L in Locale]: T };
 
 /** Source shape of static data: any text may be given per locale; `localize` resolves it. */
@@ -132,10 +162,26 @@ export type Translatable<T> = T extends string
         ? { [K in keyof T]: Translatable<T[K]> }
         : T;
 
+/**
+ * Where to look when a locale's value is missing or empty. Types and tests require complete
+ * records; this is only a runtime safety net so no empty text ever reaches the page.
+ */
+export const localeFallbacks: Record<Locale, readonly Locale[]> = {
+    ar: [],
+    ary: ["ar"],
+    zgh: ["fr", "ar"],
+    fr: ["ar"],
+    en: ["ar"],
+};
+
+/**
+ * A per-locale record: only locale keys, Arabic (the source of truth) always included.
+ * Completeness is enforced by `Localized` and by the i18n tests, not here.
+ */
 export function isLocalized(value: unknown): value is Localized<unknown> {
     if (!value || typeof value !== "object" || Array.isArray(value)) return false;
     const keys = Object.keys(value);
-    return keys.length === locales.length && locales.every((locale) => keys.includes(locale));
+    return keys.includes(defaultLocale) && keys.every((key) => isLocale(key));
 }
 
 /** Deeply replaces every per-locale value with the one for `locale`. */
@@ -143,9 +189,17 @@ export function localize<T>(value: Translatable<T>, locale: Locale): T {
     return resolve(value, locale) as T;
 }
 
+function isMissing(value: unknown) {
+    return value === undefined || value === null || (typeof value === "string" && !value.trim());
+}
+
 function resolve(value: unknown, locale: Locale): unknown {
     if (Array.isArray(value)) return value.map((item) => resolve(item, locale));
-    if (isLocalized(value)) return resolve(value[locale], locale);
+    if (isLocalized(value)) {
+        const record = value as Partial<Record<Locale, unknown>>;
+        const found = [locale, ...localeFallbacks[locale]].find((code) => !isMissing(record[code]));
+        return resolve(record[found ?? defaultLocale], locale);
+    }
     if (value && typeof value === "object") {
         return Object.fromEntries(
             Object.entries(value).map(([key, item]) => [key, resolve(item, locale)]),

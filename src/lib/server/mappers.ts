@@ -162,23 +162,35 @@ export interface SupportCenter {
 }
 
 const CENTER_TYPES: Record<string, { type: ServiceType; label: Record<Locale, string> }> = {
-  police: { type: "police", label: { ar: "شرطة", en: "Police", fr: "Police" } },
+  police: {
+    type: "police",
+    label: { ar: "شرطة", ary: "البوليس", zgh: "ⴱⵓⵍⵉⵙ", en: "Police", fr: "Police" },
+  },
   gendarmerie: {
     type: "gendarmerie",
-    label: { ar: "الدرك الملكي", en: "Royal Gendarmerie", fr: "Gendarmerie royale" },
+    label: { ar: "الدرك الملكي", ary: "الدرك الملكي", zgh: "ⵜⴰⵊⴰⵏⴷⴰⵔⵎⵉⵜ ⵜⴰⴳⵍⴷⴰⵏⵜ", en: "Royal Gendarmerie", fr: "Gendarmerie royale" },
   },
-  hospital: { type: "hospital", label: { ar: "مستشفى", en: "Hospital", fr: "Hôpital" } },
+  hospital: {
+    type: "hospital",
+    label: { ar: "مستشفى", ary: "سبيطار", zgh: "ⴰⵙⴳⵏⴼⵓ", en: "Hospital", fr: "Hôpital" },
+  },
   counseling: {
     type: "listening_center",
-    label: { ar: "استماع وتوجيه", en: "Listening and guidance", fr: "Écoute et orientation" },
+    label: { ar: "استماع وتوجيه", ary: "الاستماع والتوجيه", zgh: "ⴰⵙⴼⵍⴷ ⴷ ⵓⵙⵏⵎⴰⵍ", en: "Listening and guidance", fr: "Écoute et orientation" },
   },
-  shelter: { type: "ngo", label: { ar: "إيواء", en: "Shelter", fr: "Hébergement" } },
-  legal_aid: { type: "ngo", label: { ar: "مساعدة قانونية", en: "Legal aid", fr: "Aide juridique" } },
+  shelter: {
+    type: "ngo",
+    label: { ar: "إيواء", ary: "مبيت وإيواء", zgh: "ⴰⵙⵏⵙ", en: "Shelter", fr: "Hébergement" },
+  },
+  legal_aid: {
+    type: "ngo",
+    label: { ar: "مساعدة قانونية", ary: "معاونة قانونية", zgh: "ⵜⴰⵡⵉⵙⵉ ⵜⴰⵣⵔⴼⴰⵏⵜ", en: "Legal aid", fr: "Aide juridique" },
+  },
 };
 
 const FALLBACK_CENTER_TYPE = {
   type: "ngo" as const,
-  label: { ar: "دعم", en: "Support", fr: "Soutien" },
+  label: { ar: "دعم", ary: "الدعم", zgh: "ⵜⴰⵡⵉⵙⵉ", en: "Support", fr: "Soutien" },
 };
 
 /** A center is attached to a known city only when it is this close (degrees, ~55 km). */

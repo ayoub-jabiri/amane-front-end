@@ -21,4 +21,24 @@ describe("localizeTextField", () => {
     const shield = ["to-string", ["get", "ref"]];
     expect(localizeTextField(shield, "en")).toEqual(shield);
   });
+
+  it("labels Darija pages in Darija, then Arabic", () => {
+    expect(localizeTextField(arabicLabel, "ary")).toEqual([
+      "coalesce",
+      ["get", "name:ary"],
+      ["get", "name:ar"],
+      ["get", "name"],
+    ]);
+  });
+
+  it("labels Amazigh pages in Tamazight, then Berber, French and Latin names", () => {
+    expect(localizeTextField(arabicLabel, "zgh")).toEqual([
+      "coalesce",
+      ["get", "name:zgh"],
+      ["get", "name:ber"],
+      ["get", "name:fr"],
+      ["get", "name:latin"],
+      ["get", "name"],
+    ]);
+  });
 });

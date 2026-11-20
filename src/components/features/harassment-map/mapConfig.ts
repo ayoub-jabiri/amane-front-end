@@ -23,18 +23,26 @@ export const MAP_ATTRIBUTION =
 const ARABIC_NAME = JSON.stringify(["get", "name:ar"]);
 
 /**
+ * Name keys tried before the style's own `name` fallback. OpenMapTiles carries few of them
+ * (no `name:ary`/`name:zgh` today), so each chain ends with something readable for that page.
+ */
+const LABEL_KEYS: Record<Exclude<Locale, "ar">, readonly string[]> = {
+  ary: ["name:ary", "name:ar"],
+  zgh: ["name:zgh", "name:ber", "name:fr", "name:latin"],
+  fr: ["name:fr", "name:latin"],
+  en: ["name:en", "name:latin"],
+};
+
+/**
  * The style labels places with `name:ar` (falling back to `name`). For another locale this swaps
- * in `name:{locale}`, then the Latin transliteration, so Arabic-only names stay readable.
+ * in that locale's name keys (`LABEL_KEYS`), so Arabic-only names stay readable.
  * Only meant for `text-field`: filters keep their own name keys.
  */
 export function localizeTextField(value: unknown, locale: Locale): unknown {
   if (locale === "ar" || !Array.isArray(value)) return value;
   return value.flatMap((item) =>
     JSON.stringify(item) === ARABIC_NAME
-      ? [
-          ["get", `name:${locale}`],
-          ["get", "name:latin"],
-        ]
+      ? LABEL_KEYS[locale].map((key) => ["get", key])
       : [localizeTextField(item, locale)],
   );
 }

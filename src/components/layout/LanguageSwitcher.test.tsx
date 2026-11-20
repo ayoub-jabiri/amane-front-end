@@ -47,13 +47,41 @@ describe("LanguageSwitcher", () => {
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
   });
 
-  it("shows every language by its own name and marks Arabic as RTL", async () => {
+  it("shows every language by its own name, in order, with its own lang and direction", async () => {
     const user = renderSwitcher("fr", "/fr");
     await user.click(screen.getByRole("button", { name: /Language/ }));
     const arabic = screen.getByRole("link", { name: "العربية" });
     expect(arabic.getAttribute("dir")).toBe("rtl");
     expect(arabic.getAttribute("href")).toBe("/ar");
-    expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual(["العربية", "English", "Français"]);
+    expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual([
+      "العربية",
+      "الدارجة",
+      "ⵜⴰⵎⴰⵣⵉⵖⵜ",
+      "Français",
+      "English",
+    ]);
+    const darija = screen.getByRole("link", { name: "الدارجة" });
+    expect([darija.getAttribute("lang"), darija.getAttribute("dir"), darija.getAttribute("href")]).toEqual([
+      "ary",
+      "rtl",
+      "/ary",
+    ]);
+    const amazigh = screen.getByRole("link", { name: "ⵜⴰⵎⴰⵣⵉⵖⵜ" });
+    expect([amazigh.getAttribute("lang"), amazigh.getAttribute("dir"), amazigh.getAttribute("href")]).toEqual([
+      "zgh",
+      "ltr",
+      "/zgh",
+    ]);
+  });
+
+  it("switches to Amazigh from a Darija page and saves the choice", async () => {
+    const user = renderSwitcher("ary", "/ary/services?city=rabat");
+    const trigger = screen.getByRole("button", { name: /Language/ });
+    expect(trigger.textContent).toContain("الدارجة");
+    await user.click(trigger);
+    await user.click(screen.getByRole("link", { name: "ⵜⴰⵎⴰⵣⵉⵖⵜ" }));
+    expect(router.push).toHaveBeenCalledWith("/zgh/services?city=rabat", { scroll: false });
+    expect(document.cookie).toContain("amane-locale=zgh");
   });
 
   it("does nothing but close when the current language is chosen", async () => {
@@ -76,6 +104,8 @@ describe("LanguageSwitcher", () => {
 describe("Logo", () => {
   it.each([
     ["ar", "rtl-logo"],
+    ["ary", "rtl-logo"],
+    ["zgh", "ltr-logo"],
     ["en", "ltr-logo"],
     ["fr", "ltr-logo"],
   ] as const)("uses the %s artwork for its direction", (locale, file) => {

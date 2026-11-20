@@ -1,6 +1,6 @@
 /**
- * Arabic UI copy — the source of truth for every locale: `en.ts` and `fr.ts` must have exactly
- * this shape. Dynamic content (guides, rights, services…) lives in `src/data`.
+ * Arabic UI copy — the source of truth for every locale: `ary.ts`, `zgh.ts`, `en.ts` and `fr.ts`
+ * must have exactly this shape. Dynamic content (guides, rights, services…) lives in `src/data`.
  */
 export const ar = {
   brand: {
@@ -298,6 +298,9 @@ export const ar = {
     },
     disclaimer:
       "قد تخطئ أمان. تحققي من المصادر واطلبي توجيهاً متخصصاً عند الحاجة. ليست خدمة طوارئ أو استشارة قانونية.",
+    /** Shown only in languages the assistant handles less well (see `CHAT_LOW_ACCURACY_LOCALES`). */
+    languageNotice:
+      "قد تكون إجابات أمان أقل دقة بهذه اللغة. للأسئلة القانونية، يُفضَّل الكتابة بالعربية أو الدارجة أو الفرنسية.",
     emergencyTitle: "في خطر مباشر؟",
     emergencyBody:
       "توجّهي إلى مكان آمن واطلبي المساعدة العاجلة من السلطات المختصة. أمان لا تستطيع إرسال المساعدة إليكِ.",

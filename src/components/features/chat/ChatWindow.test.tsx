@@ -5,7 +5,7 @@ import { ChatWindow } from "@/components/features/chat/ChatWindow";
 import { LocaleProvider } from "@/components/i18n/LocaleProvider";
 import { ApiError } from "@/lib/api/client";
 import { en } from "@/messages/en";
-import type { ChatMessage, SupportService } from "@/types";
+import type { ChatMessage, Locale, SupportService } from "@/types";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }),
@@ -39,9 +39,9 @@ function reply(content: string): ChatMessage {
   return { id: Math.random().toString(36), role: "assistant", content };
 }
 
-function renderChat() {
+function renderChat(locale: Locale = "en") {
   render(
-    <LocaleProvider locale="en" messages={{ states: en.states }}>
+    <LocaleProvider locale={locale} messages={{ states: en.states }}>
       <ChatWindow helplines={[helpline]} t={t} servicesT={en.services} />
     </LocaleProvider>,
   );
@@ -69,6 +69,13 @@ describe("ChatWindow", () => {
     for (const starter of t.starters) expect(screen.getByRole("button", { name: starter })).toBeTruthy();
     expect(screen.getByRole("link", { name: /Kolna Maak — UNFM: 8350/ }).getAttribute("href")).toBe("tel:8350");
     expect(screen.queryByRole("button", { name: t.newConversation })).toBeNull();
+  });
+
+  it("shows the answer-accuracy notice only in Amazigh", () => {
+    renderChat();
+    expect(screen.queryByText(t.languageNotice)).toBeNull();
+    renderChat("zgh");
+    expect(screen.getByText(t.languageNotice)).toBeTruthy();
   });
 
   it("sends with Enter, shows the user then the assistant bubble, and refocuses the input", async () => {

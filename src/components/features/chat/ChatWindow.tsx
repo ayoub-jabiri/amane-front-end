@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, useReducedMotion } from "motion/react";
-import { Check, MessageCircleHeart, RotateCcw, TriangleAlert } from "lucide-react";
+import { Check, Info, MessageCircleHeart, RotateCcw, TriangleAlert } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ChatBubble, TypingIndicator } from "@/components/features/chat/ChatBubble";
 import { ChatHelplines } from "@/components/features/chat/ChatHelplines";
@@ -15,7 +15,7 @@ import {
   validateChatMessage,
   type ChatErrorInfo,
 } from "@/lib/api/chat";
-import { CHAT_MAX_LENGTH } from "@/lib/constants";
+import { CHAT_LOW_ACCURACY_LOCALES, CHAT_MAX_LENGTH } from "@/lib/constants";
 import type { Messages } from "@/lib/i18n";
 import { interpolate } from "@/lib/utils";
 import type { ChatMessage, SupportService } from "@/types";
@@ -248,6 +248,12 @@ export function ChatWindow({ helplines, t, servicesT }: ChatWindowProps) {
           onSend={handleSend}
           inputRef={inputRef}
         />
+        {CHAT_LOW_ACCURACY_LOCALES.includes(locale) ? (
+          <p className="mt-3 flex items-start gap-2 rounded-2xl bg-surface px-4 py-3 text-xs leading-6 text-navy">
+            <Info aria-hidden="true" size={16} strokeWidth={2} className="mt-1 shrink-0" />
+            {t.languageNotice}
+          </p>
+        ) : null}
         <p className="mt-3 text-xs leading-6">{t.disclaimer}</p>
       </div>
     </section>

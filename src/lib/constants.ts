@@ -1,3 +1,5 @@
+import type { Locale } from "@/types";
+
 /** Where the quick-exit button sends the user. Uses `location.replace` so Back doesn't return here. */
 export const QUICK_EXIT_URL = "https://www.google.com";
 /** Pressing Escape this many times within the window triggers a quick exit. */
@@ -26,6 +28,11 @@ export const CHAT_TIMEOUT_MS = 20_000;
 export const CHAT_RATE_LIMIT_COOLDOWN_S = 30;
 /** Upper bound for any `Retry-After` cooldown shown to the user. */
 export const CHAT_MAX_COOLDOWN_S = 120;
+/**
+ * The assistant answers in the language it is written to, but less reliably in these: the chat
+ * shows `chat.languageNotice` suggesting Arabic, Darija or French for legal questions.
+ */
+export const CHAT_LOW_ACCURACY_LOCALES: readonly Locale[] = ["zgh"];
 
 /** A harassment-map cell is only shown once it has this many published reports. */
 export const MIN_PUBLISH_REPORTS = 3;

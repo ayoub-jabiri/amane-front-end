@@ -1,4 +1,5 @@
-export type Locale = "ar" | "en" | "fr";
+/** `ary`: Moroccan Darija (Arabic script). `zgh`: Standard Moroccan Amazigh (Tifinagh). */
+export type Locale = "ar" | "ary" | "zgh" | "en" | "fr";
 
 /** A multi-line hero title; `highlight` is rendered in the accent color wherever it appears. */
 export interface Headline {

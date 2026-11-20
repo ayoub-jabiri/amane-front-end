@@ -11,6 +11,8 @@ import type { Locale } from "@/types";
 
 const loaders: Record<Locale, () => Promise<Messages>> = {
   ar: () => import("@/messages/ar").then((module) => module.ar),
+  ary: () => import("@/messages/ary").then((module) => module.ary),
+  zgh: () => import("@/messages/zgh").then((module) => module.zgh),
   en: () => import("@/messages/en").then((module) => module.en),
   fr: () => import("@/messages/fr").then((module) => module.fr),
 };

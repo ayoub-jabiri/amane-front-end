@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Noto_Sans, Noto_Sans_Arabic } from "next/font/google";
+import { Noto_Sans, Noto_Sans_Arabic, Noto_Sans_Tifinagh } from "next/font/google";
 import { LocaleProvider } from "@/components/i18n/LocaleProvider";
 import { ChatShortcut } from "@/components/layout/ChatShortcut";
 import { Footer } from "@/components/layout/Footer";
@@ -22,6 +22,15 @@ const notoLatin = Noto_Sans({
     subsets: ["latin"],
     weight: ["400", "500", "700"],
     display: "swap",
+});
+
+// Only published in regular weight: bold Tifinagh is synthesized by the browser.
+const notoTifinagh = Noto_Sans_Tifinagh({
+    variable: "--font-tifinagh",
+    subsets: ["tifinagh"],
+    weight: "400",
+    display: "swap",
+    preload: false,
 });
 
 export async function generateStaticParams() {
@@ -60,6 +69,7 @@ export default async function LocaleLayout({
             className={cn(
                 notoArabic.variable,
                 notoLatin.variable,
+                notoTifinagh.variable,
                 "h-full antialiased"
             )}
         >

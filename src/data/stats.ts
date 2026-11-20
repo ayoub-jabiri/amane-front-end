@@ -7,6 +7,8 @@ export const stats: Translatable<Stat>[] = [
     id: "violence-forms",
     label: {
       ar: "أشكال للعنف",
+      ary: "أنواع ديال العنف",
+      zgh: "ⵜⵉⵍⵖⵉⵡⵉⵏ ⵏ ⵓⵙⵓⵔⵙ",
       en: "forms of violence",
       fr: "formes de violence",
     },
@@ -16,6 +18,8 @@ export const stats: Translatable<Stat>[] = [
     id: "legal-topics",
     label: {
       ar: "مواضيع قانونية",
+      ary: "مواضيع ديال القانون",
+      zgh: "ⵉⵙⵏⵜⵍ ⵉⵣⵔⴼⴰⵏⵏ",
       en: "legal topics",
       fr: "thèmes juridiques",
     },
@@ -25,6 +29,8 @@ export const stats: Translatable<Stat>[] = [
     id: "service-models",
     label: {
       ar: "نماذج لخدمات الدعم",
+      ary: "أنواع ديال خدمات الدعم",
+      zgh: "ⵉⵏⴰⵡⵏ ⵏ ⵜⵏⴰⴼⵓⵜⵉⵏ ⵏ ⵜⵡⵉⵙⵉ",
       en: "types of support services",
       fr: "types de services d’aide",
     },
@@ -32,7 +38,13 @@ export const stats: Translatable<Stat>[] = [
   },
   {
     id: "regions",
-    label: { ar: "جهة مغربية", en: "Moroccan regions", fr: "régions du Maroc" },
+    label: {
+      ar: "جهة مغربية",
+      ary: "جهات ديال المغرب",
+      zgh: "ⵜⵉⵙⴳⴰ ⵏ ⵍⵎⵖⵔⵉⴱ",
+      en: "Moroccan regions",
+      fr: "régions du Maroc",
+    },
     value: 12,
   },
 ];

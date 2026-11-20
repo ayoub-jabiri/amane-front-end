@@ -306,6 +306,8 @@ export const en: Messages = {
     },
     disclaimer:
       "Amane can make mistakes. Check the sources and seek specialist guidance when needed. This is not an emergency service or legal advice.",
+    languageNotice:
+      "Amane's answers may be less accurate in this language. For legal questions, it's best to write in Arabic, Darija or French.",
     emergencyTitle: "In immediate danger?",
     emergencyBody:
       "Go to a safe place and seek urgent help from the relevant authorities. Amane cannot send help to you.",

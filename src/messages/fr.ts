@@ -320,6 +320,8 @@ export const fr: Messages = {
     },
     disclaimer:
       "Amane peut se tromper. Vérifiez les sources et demandez l'avis de spécialistes si nécessaire. Ce n'est ni un service d'urgence ni un conseil juridique.",
+    languageNotice:
+      "Les réponses d'Amane peuvent être moins précises dans cette langue. Pour les questions juridiques, écrivez de préférence en arabe, en darija ou en français.",
     emergencyTitle: "En danger immédiat ?",
     emergencyBody:
       "Mettez-vous en lieu sûr et demandez une aide urgente aux autorités compétentes. Amane ne peut pas vous envoyer de secours.",
