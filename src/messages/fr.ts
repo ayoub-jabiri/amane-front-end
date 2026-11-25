@@ -368,21 +368,10 @@ export const fr: Messages = {
     },
     view: { label: "Mode d'affichage", map: "Carte", list: "Liste" },
     mapTitle: "Villes représentées — schéma approximatif",
-    mapNote:
-      "Schéma approximatif qui regroupe les zones par ville ; ce n'est pas une carte géographique précise. Il ne détermine pas votre position.",
-    mapLabel: "Carte des villes représentées",
     live: {
-      consentTitle: "Afficher la carte interactive",
-      consentBody:
-        "Les images de la carte sont chargées depuis OpenFreeMap et la recherche passe par OpenStreetMap, ce qui implique l'envoi de l'adresse IP de votre appareil à ces services. Nous n'enregistrons ni vos recherches ni votre position, et aucune n'est associée à un témoignage.",
-      load: "Charger la carte interactive",
-      useSimple: "Utiliser plutôt le schéma simplifié",
-      simpleNote:
-        "Le schéma simplifié affiche les mêmes données sans rien charger depuis un service externe.",
       zoomNote:
         "Chaque cercle représente une zone approximative d'environ 150 m, et non un lieu précis. La recherche et le bouton « Ma position » déplacent seulement la carte ; rien n'est enregistré ni envoyé à Amane.",
-      error:
-        "Impossible de charger la carte interactive. Nous vous affichons le schéma simplifié à la place.",
+      error: "Impossible de charger la carte interactive.",
       loading: "Chargement de la carte…",
       mapLabel: "Carte interactive des zones représentées",
       approximateNotice:
@@ -620,7 +609,7 @@ export const fr: Messages = {
       },
       {
         title: "Carte anonyme du harcèlement",
-        body: "Le témoignage demande uniquement un lieu approximatif, le type de harcèlement et le moment, sans nom, téléphone ni texte libre. Le lieu est arrondi sur votre appareil à une zone d'environ 150 m et la position exacte est supprimée immédiatement ; aucune zone n'apparaît avant 3 signalements publiés. La version actuelle est une démonstration et n'envoie rien. La carte interactive n'est chargée qu'avec votre accord, car elle envoie votre adresse IP à OpenFreeMap (images de la carte) et à OpenStreetMap (recherche). La recherche et la géolocalisation sont facultatives et ne sont pas enregistrées.",
+        body: "Le témoignage demande uniquement un lieu approximatif, le type de harcèlement et le moment, sans nom, téléphone ni texte libre. Le lieu est arrondi sur votre appareil à une zone d'environ 150 m et la position exacte est supprimée immédiatement ; aucune zone n'apparaît avant 3 signalements publiés. La version actuelle est une démonstration et n'envoie rien. La carte interactive envoie votre adresse IP à OpenFreeMap (images de la carte) et à OpenStreetMap (recherche). La recherche et la géolocalisation sont facultatives et ne sont pas enregistrées.",
       },
     ],
   },

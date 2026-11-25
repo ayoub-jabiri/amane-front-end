@@ -89,7 +89,6 @@ async function renderExplorer() {
       quickExit={{ label: ar.common.quickExit, hint: ar.common.quickExitHint }}
     />,
   );
-  await user.click(screen.getByRole("button", { name: t.live.load }));
   await screen.findByTestId("live-map");
   return { user, periods };
 }

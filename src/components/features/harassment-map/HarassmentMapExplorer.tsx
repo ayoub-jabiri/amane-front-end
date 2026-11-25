@@ -8,19 +8,17 @@ import { useRouter } from "@/components/i18n/navigation";
 import { AreaDetail } from "@/components/features/harassment-map/AreaDetail";
 import { AreaList } from "@/components/features/harassment-map/AreaList";
 import { InteractiveHarassmentMap } from "@/components/features/harassment-map/InteractiveHarassmentMap";
-import { HarassmentMarkers } from "@/components/features/harassment-map/HarassmentMarkers";
 import { MapLegend } from "@/components/features/harassment-map/MapLegend";
 import { setReportDraft } from "@/components/features/harassment-map/reportDraft";
 import { QuickExitButton } from "@/components/layout/QuickExitButton";
 import { easeOutSoft } from "@/components/motion/variants";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { MoroccoMap } from "@/components/ui/MoroccoMap";
 import { PillFilter } from "@/components/ui/PillFilter";
 import { Select } from "@/components/ui/Select";
 import { ViewToggle } from "@/components/ui/ViewToggle";
 import { useFullscreen } from "@/hooks/useFullscreen";
-import { ALL_FILTERS, getCells, groupCellsByCity } from "@/lib/api/harassment";
+import { ALL_FILTERS, getCells } from "@/lib/api/harassment";
 import type { Messages } from "@/lib/i18n";
 import { cn, pad2 } from "@/lib/utils";
 import type {
@@ -60,7 +58,7 @@ export function HarassmentMapExplorer({
   const router = useRouter();
   const locale = useLocale();
   const [filters, setFilters] = useState<HarassmentFilters>(ALL_FILTERS);
-  // Every published cell for the filters: drives the list, count and schematic map.
+  // Every published cell for the filters: drives the list and count.
   const [cells, setCells] = useState(initialCells);
   // Only the cells inside the current map view, re-requested after each pan/zoom.
   const [visibleCells, setVisibleCells] = useState(initialCells);
@@ -188,21 +186,8 @@ export function HarassmentMapExplorer({
   const describe = (cell: HarassmentCell) =>
     `${cell.label ?? t.detail.unnamed}: ${t.legend.bands[cell.band]}`;
   const selected = cells.find((cell) => cell.cellId === selectedId) ?? null;
-  const cityAreas = groupCellsByCity(cells, locale);
   const toggleSelect = (cellId: string) =>
     setSelectedId((current) => (current === cellId ? null : cellId));
-  // The schematic map works per city, so a city tap opens its busiest area.
-  const selectCity = (cityId: string) => {
-    const inCity = cells.filter((cell) => cell.cityId === cityId);
-    const busiest = inCity.reduce<HarassmentCell | null>(
-      (best, cell) =>
-        !best || bands.indexOf(cell.band) > bands.indexOf(best.band)
-          ? cell
-          : best,
-      null,
-    );
-    if (busiest) toggleSelect(busiest.cellId);
-  };
   const reportHere = (cell: HarassmentCell) =>
     startReport(
       { cellId: cell.cellId, lat: cell.centerLat, lng: cell.centerLng },
@@ -290,19 +275,6 @@ export function HarassmentMapExplorer({
               labels={mapLabels}
               fullscreen={isFullscreen}
               onToggleFullscreen={toggleFullscreen}
-              fallback={
-                <MoroccoMap title={t.mapTitle} note={t.mapNote}>
-                  <HarassmentMarkers
-                    areas={cityAreas}
-                    describe={(area) =>
-                      `${area.name}: ${t.legend.bands[area.band]}`
-                    }
-                    selectedId={selected?.cityId ?? null}
-                    onSelect={selectCity}
-                    label={t.mapLabel}
-                  />
-                </MoroccoMap>
-              }
             />
           ) : (
             <AreaList

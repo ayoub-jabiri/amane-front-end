@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { HarassmentLiveMapProps } from "@/components/features/harassment-map/HarassmentLiveMap";
+import { InteractiveHarassmentMap } from "@/components/features/harassment-map/InteractiveHarassmentMap";
 import { selectCells } from "@/lib/api/harassment";
 import { seedHarassmentReports } from "@/data/harassment";
 import { ar } from "@/messages/ar";
@@ -18,18 +19,13 @@ vi.mock("@/components/features/harassment-map/HarassmentLiveMap", () => ({
 const t = ar.harassmentMap;
 const cells = selectCells(seedHarassmentReports);
 
-// Fresh module per test so the in-memory consent choice doesn't leak between cases.
-async function renderMap() {
-  vi.resetModules();
-  const { InteractiveHarassmentMap } =
-    await import("@/components/features/harassment-map/InteractiveHarassmentMap");
+function renderMap() {
   return render(
     <InteractiveHarassmentMap
       cells={cells}
       selectedId={null}
       onSelect={() => {}}
       describe={(cell) => cell.cellId}
-      fallback={<p>schematic</p>}
       t={t}
       labels={ar.mapView}
     />,
@@ -37,36 +33,28 @@ async function renderMap() {
 }
 
 describe("InteractiveHarassmentMap", () => {
-  it("loads nothing from third parties until the visitor consents", async () => {
-    await renderMap();
-    expect(screen.queryByTestId("live-map")).toBeNull();
-    await userEvent.click(screen.getByRole("button", { name: t.live.load }));
+  it("loads the interactive map straight away", async () => {
+    renderMap();
     expect((await screen.findByTestId("live-map")).textContent).toContain(
       `${cells.length} markers`,
     );
   });
 
-  it("lets the visitor choose the schematic map instead", async () => {
-    await renderMap();
-    await userEvent.click(
-      screen.getByRole("button", { name: t.live.useSimple }),
-    );
-    expect(screen.getByText("schematic")).toBeTruthy();
-    expect(screen.queryByTestId("live-map")).toBeNull();
-  });
-
-  it("falls back to the schematic map instead of crashing when the map fails", async () => {
+  it("shows an error with a retry instead of crashing when the map fails", async () => {
     const consoleError = vi
       .spyOn(console, "error")
       .mockImplementation(() => {});
     state.shouldThrow = true;
     try {
-      await renderMap();
-      await userEvent.click(screen.getByRole("button", { name: t.live.load }));
+      renderMap();
       expect((await screen.findByRole("alert")).textContent).toContain(
         t.live.error,
       );
-      expect(screen.getByText("schematic")).toBeTruthy();
+      state.shouldThrow = false;
+      await userEvent.click(
+        screen.getByRole("button", { name: t.states.retry }),
+      );
+      expect(await screen.findByTestId("live-map")).toBeTruthy();
     } finally {
       state.shouldThrow = false;
       consoleError.mockRestore();

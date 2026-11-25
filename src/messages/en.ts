@@ -354,21 +354,10 @@ export const en: Messages = {
     },
     view: { label: "Display mode", map: "Map", list: "List" },
     mapTitle: "Cities represented — approximate sketch",
-    mapNote:
-      "An approximate sketch grouping areas by city, not an accurate geographical map. It does not locate you.",
-    mapLabel: "Map of represented cities",
     live: {
-      consentTitle: "Show the interactive map",
-      consentBody:
-        "Map images are loaded from OpenFreeMap and searches go through OpenStreetMap, which means your device's IP address is sent to them. We don't store what you search for or your location, and neither is ever linked to any report.",
-      load: "Load the interactive map",
-      useSimple: "Use the simplified sketch instead",
-      simpleNote:
-        "The simplified sketch shows the same data without loading anything from a third party.",
       zoomNote:
         "Each circle represents an approximate area of about 150 m, not a specific place. Search and the “My location” button only move the map; neither is stored or sent to Amane.",
-      error:
-        "The interactive map couldn't be loaded. We're showing you the simplified sketch instead.",
+      error: "The interactive map couldn't be loaded.",
       loading: "Loading the map…",
       mapLabel: "Interactive map of represented areas",
       approximateNotice: "The map shows approximate areas, not exact places",
@@ -597,7 +586,7 @@ export const en: Messages = {
       },
       {
         title: "The anonymous harassment map",
-        body: "A report only asks for an approximate place, the type of harassment and when it happened — no name, phone number or free text. The place is rounded on your device to an area of about 150 m and the exact location is deleted immediately, and no area is shown until it has 3 published reports. The current version is a demo and sends nothing. The interactive map only loads after you agree, because it sends your IP address to OpenFreeMap (map images) and OpenStreetMap (search). Search and location are optional and are never stored.",
+        body: "A report only asks for an approximate place, the type of harassment and when it happened — no name, phone number or free text. The place is rounded on your device to an area of about 150 m and the exact location is deleted immediately, and no area is shown until it has 3 published reports. The current version is a demo and sends nothing. The interactive map sends your IP address to OpenFreeMap (map images) and OpenStreetMap (search). Search and location are optional and are never stored.",
       },
     ],
   },
