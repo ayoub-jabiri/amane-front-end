@@ -57,6 +57,7 @@ export function describeChatError(error: unknown): ChatErrorInfo {
     case 429:
       return { kind: "rateLimited", cooldown: retryAfter || CHAT_RATE_LIMIT_COOLDOWN_S };
     case 503:
+    case 504:
       return retryAfter ? { kind: "unavailable", cooldown: retryAfter } : { kind: "unavailable" };
     default:
       return { kind: "generic" };

@@ -11,11 +11,13 @@ export function invalid(message: string) {
 
 /**
  * Turns a backend failure into a response the web client understands. Client-facing statuses
- * (422/429/503) are kept, with `Retry-After`; anything else is a generic 502 so backend internals
- * never reach the browser.
+ * (422/429/503, and 504 for timeouts) are kept, with `Retry-After`; anything else is a generic 502.
+ * Responses never contain the backend URL, stack traces or upstream details; those only go to the
+ * server logs.
  */
 export function fail(error: unknown) {
-  if (error instanceof BackendError && [422, 429, 503].includes(error.status)) {
+  if (error instanceof BackendError && [422, 429, 503, 504].includes(error.status)) {
+    if (error.status >= 500) console.warn("[backend proxy]", error.message, error.cause ?? "");
     const headers: HeadersInit = error.retryAfter ? { "Retry-After": error.retryAfter } : {};
     return Response.json({ success: false, message: error.message }, { status: error.status, headers });
   }

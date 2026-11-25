@@ -127,7 +127,7 @@ describe("backend accounts", () => {
     const slot = pickSlot(new Headers({ "x-forwarded-for": "203.0.113.9, 10.0.0.1" }));
     expect(slot).toBe(pickSlot(new Headers({ "x-forwarded-for": "203.0.113.9" })));
     expect(slot).toBeGreaterThanOrEqual(0);
-    expect(slot).toBeLessThan(10);
+    expect(slot).toBeLessThan(5);
     expect(pickSlot(new Headers())).toBeGreaterThanOrEqual(0);
   });
 });

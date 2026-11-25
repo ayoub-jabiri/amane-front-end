@@ -2,13 +2,49 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Backend integration
 
-With `NEXT_PUBLIC_USE_API=true` the chat, the harassment map (cells, reports, flags) and the support services use the Himaya Laravel API. The browser never calls Laravel: it calls same-origin route handlers in `src/app/api/backend`, which log in to the backend as a small pool of technical accounts (see `src/lib/server/backend.ts`) and translate between the two vocabularies (`src/lib/server/mappers.ts`).
+With `NEXT_PUBLIC_USE_API=true` the chat, the harassment map (cells, reports, flags) and the support services use the Himaya Laravel API. The browser never calls Laravel: it calls same-origin route handlers in `src/app/api/backend`, which log in to the backend as a small pool of technical accounts (see `src/lib/server/backend.ts`) and translate between the two vocabularies (`src/lib/server/mappers.ts`). Because the calls are server-to-server, the backend's CORS settings do not need this site's origin.
 
-1. Start the backend (`php artisan serve`, on a migrated and seeded database) with `TRUSTED_PROXIES` set to this server's IP.
-2. Copy `.env.example` to `.env.local`, set `NEXT_PUBLIC_USE_API=true`, `BACKEND_URL` and a random `BACKEND_ACCOUNT_SECRET`.
-3. `npm run dev`.
+1. Copy `.env.example` to `.env.local`.
+2. Set `NEXT_PUBLIC_USE_API=true`, `BACKEND_URL` (the hosted API, `https://<your-backend-host>/api/v1`, or a local Laravel such as `http://localhost:8000/api/v1`) and a random `BACKEND_ACCOUNT_SECRET`.
+3. `npm run dev`, then check `GET /api/backend/health`.
 
 Rights, topics, pathway and stats have no backend endpoints yet and stay static (`NEXT_PUBLIC_USE_CONTENT_API`).
+
+### Environment variables
+
+| Variable | Where | Example | Notes |
+| --- | --- | --- | --- |
+| `NEXT_PUBLIC_USE_API` | public, build time | `true` | Changing it needs a rebuild. |
+| `NEXT_PUBLIC_USE_CONTENT_API` | public, build time | `false` | The backend has no content endpoints. |
+| `NEXT_PUBLIC_API_URL` | public, build time | *(empty)* | Keep empty so the browser uses `/api/backend`. Never the backend URL. |
+| `NEXT_PUBLIC_SITE_URL` | public, build time | `https://<your-site-host>` | Absolute metadata URLs. |
+| `NEXT_PUBLIC_MAP_STYLE_URL`, `NEXT_PUBLIC_MAP_ATTRIBUTION` | public, build time | *(empty)* | Map style overrides. |
+| `BACKEND_URL` | **server-only secret**, runtime | `https://<your-backend-host>/api/v1` | Read on each request; no rebuild needed. |
+| `BACKEND_ACCOUNT_SECRET` | **server-only secret**, runtime | *(random hex)* | Keep stable: changing it creates new backend accounts. |
+| `BACKEND_ACCOUNT_POOL` | server-only, runtime | `5` | See below. |
+
+`BACKEND_URL` and `BACKEND_ACCOUNT_SECRET` must be server-side/secret variables on the hosting platform, never `NEXT_PUBLIC_*`. The backend URL is the `BACKEND_URL` variable: the `API_URL` constant in `src/lib/constants.ts` is the browser's proxy path, unrelated. (A server-only `API_URL` variable is still read as a deprecated fallback, with a warning; rename it.) The value is normalized at runtime: `https://host`, `https://host/api/v1/` and `https://host//api/v1/` all become `https://host/api/v1`. Only `https` is accepted, except `http://localhost` outside production.
+
+### Connection behaviour
+
+- Every backend call has a 20 s timeout (504, shown as "unavailable"); an unreachable host gives 503. Idempotent `GET`s (map zones, centers) are retried once after 1 s on network errors and 502/503/504, which covers hosts that scale to zero and wake up slowly. `POST`s (chat, reports) are never retried.
+- Error responses to the browser carry a short message only: never the backend URL, upstream details or stack traces.
+- With the API on and the backend down, the chat shows its error with a retry, the map shows its error state, and the services page keeps the static listings.
+- `GET /api/backend/health` returns `{ "status": "ok" | "unavailable" }` from the backend's root `/up` check (5 s timeout). Use it for deployment checks; no page calls it.
+
+### Technical accounts and rate limits
+
+The backend allows 10 `login`/`register`/`chat` requests per minute per IP, and all of this server's logins come from the same egress IP. So:
+
+- Tokens are cached in memory per server process, one per pool slot. Existing accounts only call `login`; an unknown account is registered once per slot per process (`register` returns the token).
+- A 429 on login/register pauses all logins for its `Retry-After` (capped at 60 s) and reaches the visitor as a 503 with `Retry-After`; nothing failed is cached.
+- `BACKEND_ACCOUNT_POOL` (default 5): more slots spread visitors over more per-user backend limits (e.g. reports per hour), but a cold start needs one login per slot (two on the very first run). Keep it at or below 5 unless the backend raises its limit.
+- Run the front end as a **long-lived Node server** (`npm run build && npm run start` in a container or VM) so the token cache stays warm. On short-lived serverless instances every cold instance logs in again; if you must deploy that way, keep the pool small (2-3) and rely on the 429 pause above.
+- Changing `BACKEND_ACCOUNT_SECRET` later creates a new set of accounts on the backend (the old ones stay unused).
+
+### Visitor IP
+
+Only `/chat` forwards the visitor's IP (`X-Forwarded-For`, first entry, as set by the hosting proxy) so the backend's 10/min chat limit applies per visitor; logins never carry it, and the IP is otherwise only hashed to pick a pool slot. This needs `TRUSTED_PROXIES` configured on the backend host to trust this server, and the front end's hosting proxy should overwrite (not append to) any `X-Forwarded-For` sent by clients.
 
 ## Languages
 

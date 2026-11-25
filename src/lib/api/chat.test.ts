@@ -6,7 +6,7 @@ import { CHAT_MAX_LENGTH, CHAT_RATE_LIMIT_COOLDOWN_S } from "@/lib/constants";
 vi.mock("@/lib/constants", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/constants")>()),
   USE_API: true,
-  API_URL: "https://api.test/api/v1",
+  API_URL: "/api/backend",
   CHAT_TIMEOUT_MS: 50,
 }));
 
@@ -42,7 +42,7 @@ describe("sendMessage (API mode)", () => {
 
     expect(reply).toEqual({ id: expect.any(String), role: "assistant", content: "Line 1\n- point" });
     const [url, init] = fetchMock.mock.calls[0];
-    expect(url).toBe("https://api.test/api/v1/chat?locale=fr");
+    expect(url).toBe("/api/backend/chat?locale=fr");
     expect(init?.method).toBe("POST");
     expect(JSON.parse(String(init?.body))).toEqual({ message: "Hello" });
     expect(init?.credentials).toBe("omit");
