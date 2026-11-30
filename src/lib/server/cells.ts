@@ -58,8 +58,10 @@ export async function loadCells(
 
 async function overviewCells(locale: Locale): Promise<HarassmentCell[]> {
   "use cache";
-  // Never longer than the backend's own 30 s cache.
-  cacheLife({ stale: 30, revalidate: 30, expire: 300 });
+  // The server refreshes as often as the backend's own 30 s cache. `stale` (client router cache)
+  // must be at least 5 min for the cells to be part of the route's App Shell; under that, the
+  // fetch counts as uncached data and blocks the page ("Blocking Route").
+  cacheLife({ stale: 300, revalidate: 30, expire: 300 });
   try {
     return await loadCells(null, ALL_FILTERS, locale);
   } catch (error) {

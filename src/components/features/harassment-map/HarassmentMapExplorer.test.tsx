@@ -416,8 +416,9 @@ describe("HarassmentMapExplorer requests", { timeout: 20_000 }, () => {
     expect(spy.mock.calls[1][2]?.signal?.aborted).toBe(false);
 
     await act(async () => first.resolve(cells));
-    await waitFor(() => expect(screen.getByText(t.states.emptyTitle)).toBeTruthy());
-    expect(screen.queryByTestId("live-map")).toBeNull();
+    await waitFor(() => expect(screen.getByText(new RegExp(t.states.emptyTitle))).toBeTruthy());
+    // The map stays on screen, without the superseded request's cells.
+    expect(cellButtons(screen.getByTestId("live-map"))).toHaveLength(0);
   });
 
   it("aborts the pending request on unmount", async () => {

@@ -351,23 +351,70 @@ export function HarassmentMapExplorer({
         </button>
       </Card>
     );
-  } else if (cells.length === 0 && status === "ready") {
-    body = (
-      <EmptyState
-        title={t.states.emptyTitle}
-        description={t.states.emptyBody}
-        action={
-          <button
-            type="button"
-            onClick={() => applyFilters(ALL_FILTERS)}
-            className="min-h-11 text-sm font-bold text-navy underline underline-offset-4"
-          >
-            {t.states.reset}
-          </button>
-        }
-      />
-    );
   } else {
+    // No published areas never hides the map: it stays usable (to pan, zoom or place a report).
+    const isEmpty = cells.length === 0 && status === "ready";
+    const filtered =
+      filters.category !== ALL_FILTERS.category ||
+      filters.period !== ALL_FILTERS.period;
+    // The map has its own "no areas here" message; this one only adds the reset for active filters.
+    const showEmptyNotice = isEmpty && filtered;
+    const resetButton = (
+      <button
+        type="button"
+        onClick={() => applyFilters(ALL_FILTERS)}
+        className="min-h-11 text-sm font-bold text-navy underline underline-offset-4"
+      >
+        {t.states.reset}
+      </button>
+    );
+    const notices =
+      view === "map" && (viewNotice || showEmptyNotice) ? (
+        <div
+          className={cn(
+            "flex flex-col gap-2",
+            isFullscreen
+              ? "absolute inset-x-3 top-3 z-10 lg:inset-x-auto lg:start-4 lg:max-w-md"
+              : "mb-3",
+          )}
+        >
+          {viewNotice ? (
+            <div
+              role="status"
+              className={cn(
+                "flex items-center gap-3 rounded-card bg-peach px-4 py-2 text-sm text-navy",
+                isFullscreen && "shadow-soft",
+              )}
+            >
+              <p className="flex-1">{t.states.viewNotice}</p>
+              <button
+                type="button"
+                onClick={() => setViewNotice(false)}
+                aria-label={t.states.dismissNotice}
+                title={t.states.dismissNotice}
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full hover:bg-white/60"
+              >
+                <X aria-hidden="true" size={16} />
+              </button>
+            </div>
+          ) : null}
+          {showEmptyNotice ? (
+            <div
+              role="status"
+              className={cn(
+                "flex flex-wrap items-center gap-x-4 gap-y-1 rounded-card bg-surface px-4 py-2 text-sm text-navy",
+                isFullscreen && "bg-white shadow-soft",
+              )}
+            >
+              <p className="flex-1">
+                <span className="font-bold">{t.states.emptyTitle}.</span>{" "}
+                {t.states.emptyBody}
+              </p>
+              {resetButton}
+            </div>
+          ) : null}
+        </div>
+      ) : null;
     body = (
       <div
         className={
@@ -384,28 +431,7 @@ export function HarassmentMapExplorer({
             status === "loading" && "pointer-events-none opacity-50",
           )}
         >
-          {view === "map" && viewNotice ? (
-            <div
-              role="status"
-              className={cn(
-                "flex items-center gap-3 rounded-card bg-peach px-4 py-2 text-sm text-navy",
-                isFullscreen
-                  ? "absolute inset-x-3 top-3 z-10 shadow-soft lg:inset-x-auto lg:start-4 lg:max-w-md"
-                  : "mb-3",
-              )}
-            >
-              <p className="flex-1">{t.states.viewNotice}</p>
-              <button
-                type="button"
-                onClick={() => setViewNotice(false)}
-                aria-label={t.states.dismissNotice}
-                title={t.states.dismissNotice}
-                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full hover:bg-white/60"
-              >
-                <X aria-hidden="true" size={16} />
-              </button>
-            </div>
-          ) : null}
+          {notices}
           {view === "map" ? (
             <InteractiveHarassmentMap
               cells={visibleCells}
@@ -419,6 +445,12 @@ export function HarassmentMapExplorer({
               labels={mapLabels}
               fullscreen={isFullscreen}
               onToggleFullscreen={toggleFullscreen}
+            />
+          ) : isEmpty ? (
+            <EmptyState
+              title={t.states.emptyTitle}
+              description={t.states.emptyBody}
+              action={filtered ? resetButton : undefined}
             />
           ) : (
             <AreaList
