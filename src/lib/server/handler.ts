@@ -1,4 +1,5 @@
 import "server-only";
+import { unstable_rethrow } from "next/navigation";
 import type { z } from "zod";
 import { defaultLocale, isLocale } from "@/lib/i18n";
 import { clientIp, pickSlot } from "@/lib/server/backend";
@@ -80,6 +81,8 @@ export function route<S extends z.ZodType, R>({ source, schema, status = 200, ru
       const result = await run(input, context(request));
       return result instanceof Response ? result : ok(result, status);
     } catch (error) {
+      // Next.js signals (e.g. bailing out of prerendering at build time) are not failures.
+      unstable_rethrow(error);
       return fail(error);
     }
   };

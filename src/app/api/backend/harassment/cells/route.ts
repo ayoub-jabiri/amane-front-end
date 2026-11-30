@@ -1,13 +1,21 @@
 import { cellsQuerySchema } from "@/lib/schemas/harassment";
 import { loadCells } from "@/lib/server/cells";
 import { route } from "@/lib/server/handler";
+import { ok } from "@/lib/server/respond";
 
 /** Above BACKEND_TIMEOUT_MS plus one cold-start retry. */
 export const maxDuration = 30;
+
+/**
+ * Published cells are public aggregates (no user data) and depend only on the URL, so shared
+ * caches may keep them as long as the server-side zone cache. Errors are never cached.
+ */
+const CACHE_CONTROL = "public, s-maxage=30, stale-while-revalidate=60";
 
 /** GET /api/backend/harassment/cells?south=&west=&north=&east=&category=&period=&locale= */
 export const GET = route({
   source: "query",
   schema: cellsQuerySchema,
-  run: ({ bounds, filters, locale }, { slot }) => loadCells(bounds, filters, locale, slot),
+  run: async ({ bounds, filters, locale }, { slot }) =>
+    ok(await loadCells(bounds, filters, locale, slot), 200, { "Cache-Control": CACHE_CONTROL }),
 });

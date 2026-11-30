@@ -442,6 +442,13 @@ export const en: Messages = {
       errorBody:
         "Something went wrong while loading the aggregated data. Please try again.",
       retry: "Try again",
+      connectionTitle: "The map can't be reached right now",
+      connectionBody: "Check your internet connection, or the service may be briefly unavailable. Please try again.",
+      rateLimitedTitle: "Too many map requests",
+      rateLimitedBody: "The map was updated many times in a short time. Please wait a moment and try again.",
+      rateLimitedWait: "You can try again in {seconds} s.",
+      viewNotice: "This part of the map couldn't be updated. It shows the last loaded areas.",
+      dismissNotice: "Close this notice",
     },
     reportCta: {
       title:

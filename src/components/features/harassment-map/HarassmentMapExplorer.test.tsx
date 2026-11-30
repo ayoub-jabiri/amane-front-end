@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -7,9 +7,14 @@ import { MapFullscreenButton } from "@/components/ui/MapFullscreenButton";
 import { reportBands } from "@/data/harassment";
 import { getCells } from "@/lib/api/harassment";
 import { ar } from "@/messages/ar";
+import type { HarassmentCell, HarassmentFilters, MapBounds } from "@/types";
 
 const mounts = vi.hoisted(() => ({ count: 0 }));
 const router = vi.hoisted(() => ({ push: vi.fn() }));
+// Bounds the stand-in map reports when its "pan" button is pressed.
+const pan = vi.hoisted(() => ({
+  bounds: { south: 0, west: 0, north: 1, east: 1 },
+}));
 
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
 
@@ -20,6 +25,7 @@ vi.mock("@/components/features/harassment-map/HarassmentLiveMap", () => ({
     selectedId,
     onSelect,
     onPlaceReport,
+    onBoundsChange,
     t,
     fullscreen = false,
     onToggleFullscreen,
@@ -45,6 +51,9 @@ vi.mock("@/components/features/harassment-map/HarassmentLiveMap", () => ({
           }
         >
           place-pin
+        </button>
+        <button type="button" onClick={() => onBoundsChange?.(pan.bounds)}>
+          pan
         </button>
         {onToggleFullscreen ? (
           <MapFullscreenButton
@@ -269,5 +278,204 @@ describe("HarassmentMapExplorer report hand-off", { timeout: 20_000 }, () => {
       lat: 33.5,
       lng: -7.6,
     });
+  });
+});
+
+type CellsCall = [
+  MapBounds | null,
+  HarassmentFilters,
+  { signal?: AbortSignal } | undefined,
+];
+
+/** Renders the explorer with `getCells` replaced by a spy (the initial cells are the real demo ones). */
+async function renderWithRequests() {
+  vi.resetModules();
+  const actual = await vi.importActual<typeof import("@/lib/api/harassment")>(
+    "@/lib/api/harassment",
+  );
+  const spy = vi.fn<(...args: CellsCall) => Promise<HarassmentCell[]>>(
+    async () => [],
+  );
+  vi.doMock("@/lib/api/harassment", () => ({ ...actual, getCells: spy }));
+  // Same module instance as the explorer's, so `instanceof ApiError` holds.
+  const { ApiError } = await import("@/lib/api/errors");
+  const { HarassmentMapExplorer } =
+    await import("@/components/features/harassment-map/HarassmentMapExplorer");
+  const [categories, periods, cells] = await Promise.all([
+    actual.getHarassmentCategories("ar"),
+    actual.getHarassmentPeriods("ar"),
+    actual.getCells(),
+  ]);
+  const view = render(
+    <HarassmentMapExplorer
+      initialCells={cells}
+      categories={categories}
+      periods={periods}
+      bands={reportBands}
+      cityNames={{}}
+      t={t}
+      mapLabels={ar.mapView}
+      quickExit={{ label: ar.common.quickExit, hint: ar.common.quickExitHint }}
+    />,
+  );
+  await screen.findByTestId("live-map");
+  const setPeriod = (id: string) =>
+    fireEvent.change(screen.getByLabelText(periodLabel), {
+      target: { value: id },
+    });
+  const panTo = (bounds: MapBounds) => {
+    pan.bounds = bounds;
+    fireEvent.click(screen.getByRole("button", { name: "pan" }));
+  };
+  return { spy, ApiError, cells, periods, setPeriod, panTo, ...view };
+}
+
+function deferred() {
+  let resolve!: (cells: HarassmentCell[]) => void;
+  let reject!: (error: unknown) => void;
+  const promise = new Promise<HarassmentCell[]>((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  return { promise, resolve, reject };
+}
+
+const national = { south: 27, west: -13, north: 36, east: -1 };
+/** A street-level view around `cell`, inside its city. */
+const around = (cell: HarassmentCell, offset = 0) => ({
+  south: cell.centerLat - 0.01 + offset,
+  north: cell.centerLat + 0.01 + offset,
+  west: cell.centerLng - 0.01,
+  east: cell.centerLng + 0.01,
+});
+
+describe("HarassmentMapExplorer requests", { timeout: 20_000 }, () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.doUnmock("@/lib/api/harassment");
+  });
+
+  it("makes one request per filter change and none for a national pan or zoom", async () => {
+    const { spy, periods, setPeriod, panTo } = await renderWithRequests();
+    vi.useFakeTimers();
+
+    setPeriod(periods[0].id);
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(spy.mock.calls[0][0]).toBeNull();
+    expect(spy.mock.calls[0][1]).toEqual({ category: "all", period: periods[0].id });
+
+    panTo(national);
+    panTo({ ...national, north: 35 });
+    await act(() => vi.advanceTimersByTimeAsync(1000));
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it("filters the map by the view on the client", async () => {
+    const { cells, panTo } = await renderWithRequests();
+    const [first] = cells;
+    panTo(around(first));
+    const shown = cellButtons(screen.getByTestId("live-map")).map((b) => b.textContent);
+    expect(shown).toContain(first.cellId);
+    expect(shown.length).toBeLessThan(cells.length);
+  });
+
+  it("debounces and snaps zoomed-in views, skipping one already asked for", async () => {
+    const { spy, cells, panTo } = await renderWithRequests();
+    const [first] = cells;
+    vi.useFakeTimers();
+
+    panTo(around(first));
+    panTo(around(first, 0.0001));
+    await act(() => vi.advanceTimersByTimeAsync(299));
+    expect(spy).not.toHaveBeenCalled();
+    await act(() => vi.advanceTimersByTimeAsync(1));
+    expect(spy).toHaveBeenCalledTimes(1);
+    const [bounds] = spy.mock.calls[0];
+    for (const value of Object.values(bounds!)) {
+      expect(Math.abs(value * 20 - Math.round(value * 20))).toBeLessThan(1e-6);
+    }
+
+    // Same snapped view: no new request.
+    panTo(around(first, 0.0002));
+    await act(() => vi.advanceTimersByTimeAsync(1000));
+    expect(spy).toHaveBeenCalledTimes(1);
+
+    panTo(around(first, 0.2));
+    await act(() => vi.advanceTimersByTimeAsync(300));
+    expect(spy).toHaveBeenCalledTimes(2);
+  });
+
+  it("aborts a superseded request and ignores its result", async () => {
+    const { spy, cells, periods, setPeriod } = await renderWithRequests();
+    const first = deferred();
+    spy.mockImplementationOnce(() => first.promise).mockImplementationOnce(async () => []);
+
+    setPeriod(periods[0].id);
+    setPeriod(periods[1].id);
+    expect(spy.mock.calls[0][2]?.signal?.aborted).toBe(true);
+    expect(spy.mock.calls[1][2]?.signal?.aborted).toBe(false);
+
+    await act(async () => first.resolve(cells));
+    await waitFor(() => expect(screen.getByText(t.states.emptyTitle)).toBeTruthy());
+    expect(screen.queryByTestId("live-map")).toBeNull();
+  });
+
+  it("aborts the pending request on unmount", async () => {
+    const { spy, periods, setPeriod, unmount } = await renderWithRequests();
+    spy.mockImplementationOnce(() => deferred().promise);
+    setPeriod(periods[0].id);
+    unmount();
+    expect(spy.mock.calls[0][2]?.signal?.aborted).toBe(true);
+  });
+
+  it("shows a message for each kind of failure, never the raw error", async () => {
+    const kinds = [
+      { status: 429, retryAfter: 7, title: t.states.rateLimitedTitle, body: t.states.rateLimitedBody },
+      { status: 503, title: t.states.connectionTitle, body: t.states.connectionBody },
+      { status: "network", title: t.states.connectionTitle, body: t.states.connectionBody },
+      { status: 500, title: t.states.errorTitle, body: t.states.errorBody },
+    ] as const;
+    for (const kind of kinds) {
+      const { spy, ApiError, periods, setPeriod, unmount } = await renderWithRequests();
+      spy.mockRejectedValueOnce(
+        kind.status === "network"
+          ? new TypeError("Failed to fetch")
+          : new ApiError("Down at https://backend.example", kind.status, "retryAfter" in kind ? kind.retryAfter : undefined),
+      );
+      setPeriod(periods[0].id);
+
+      expect((await screen.findByRole("alert")).textContent).toBe(kind.title);
+      expect(screen.getByText(kind.body)).toBeTruthy();
+      expect(document.body.textContent).not.toMatch(/https:|Failed to fetch/);
+      const retry = screen.getByRole("button", { name: t.states.retry }) as HTMLButtonElement;
+      if ("retryAfter" in kind) {
+        expect(screen.getByText(t.states.rateLimitedWait.replace("{seconds}", "7"))).toBeTruthy();
+        expect(retry.disabled).toBe(true);
+      } else {
+        expect(retry.disabled).toBe(false);
+      }
+      unmount();
+      vi.doUnmock("@/lib/api/harassment");
+    }
+  });
+
+  it("keeps the cells and shows a small notice when a zoomed-in view fails", async () => {
+    const { spy, ApiError, cells, panTo } = await renderWithRequests();
+    const [first] = cells;
+    spy.mockRejectedValueOnce(new ApiError("down", 503)).mockResolvedValueOnce([]);
+    vi.useFakeTimers();
+
+    panTo(around(first));
+    await act(() => vi.advanceTimersByTimeAsync(300));
+    const notice = screen.getByRole("status");
+    expect(notice.textContent).toContain(t.states.viewNotice);
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(cellButtons(screen.getByTestId("live-map")).map((b) => b.textContent)).toContain(first.cellId);
+
+    // The failed view is retried on the next pan, and a success clears the notice.
+    panTo(around(first, 0.0001));
+    await act(() => vi.advanceTimersByTimeAsync(300));
+    expect(spy).toHaveBeenCalledTimes(2);
+    expect(screen.queryByText(t.states.viewNotice)).toBeNull();
   });
 });

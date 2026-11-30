@@ -46,6 +46,8 @@ export interface GetCellsOptions {
   locale: Locale;
   /** Demo only: waits a little, like a request would. Ignored by the real calls. */
   simulateLatency?: boolean;
+  /** Aborts the real request (rejects with an `AbortError`). Ignored by the demo. */
+  signal?: AbortSignal;
 }
 
 /** What the demo (./mock) and the real proxy calls (./index) both implement. */
@@ -102,11 +104,42 @@ export function locate(cities: readonly HarassmentCity[], lat: number, lng: numb
   return { cityId: city.id, label };
 }
 
-const inBounds = (cell: HarassmentCell, bounds: MapBounds) =>
+export const inBounds = (cell: HarassmentCell, bounds: MapBounds) =>
   cell.centerLat >= bounds.south &&
   cell.centerLat <= bounds.north &&
   cell.centerLng >= bounds.west &&
   cell.centerLng <= bounds.east;
+
+/** The published cells whose centre lies inside `bounds`. */
+export const cellsInBounds = (cells: readonly HarassmentCell[], bounds: MapBounds) =>
+  cells.filter((cell) => inBounds(cell, bounds));
+
+/** Grid the view bounds are snapped to, so near-identical views share one request (and cache entry). */
+export const BOUNDS_GRID_DEGREES = 0.05;
+
+const snapDown = (value: number) => Math.floor(value / BOUNDS_GRID_DEGREES + 1e-9) * BOUNDS_GRID_DEGREES;
+const snapUp = (value: number) => Math.ceil(value / BOUNDS_GRID_DEGREES - 1e-9) * BOUNDS_GRID_DEGREES;
+const round4 = (value: number) => Math.round(value * 1e4) / 1e4;
+
+/** Grows `bounds` outward to the BOUNDS_GRID_DEGREES grid. Idempotent. */
+export function snapBounds(bounds: MapBounds): MapBounds {
+  return {
+    south: round4(snapDown(bounds.south)),
+    west: round4(snapDown(bounds.west)),
+    north: round4(snapUp(bounds.north)),
+    east: round4(snapUp(bounds.east)),
+  };
+}
+
+/**
+ * Largest view (in degrees, per side) the backend answers with the view itself. Wider views are
+ * answered with the known-city boxes the national overview already covers, so they need no request.
+ */
+export const MAX_VIEW_DEGREES = 0.49;
+
+/** Whether a (snapped) view can contain cells the national overview (`bounds: null`) lacks. */
+export const needsViewRequest = (bounds: MapBounds) =>
+  bounds.north - bounds.south <= MAX_VIEW_DEGREES && bounds.east - bounds.west <= MAX_VIEW_DEGREES;
 
 /**
  * Pure aggregation: published reports only, filtered, grouped per cell, and suppressed below

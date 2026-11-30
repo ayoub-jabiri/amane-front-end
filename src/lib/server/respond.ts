@@ -1,8 +1,8 @@
 import { BackendConfigError, BackendError } from "@/lib/server/backend";
 
 /** `{ success, message, data }`: the envelope `apiRequest` in src/lib/api/client.ts unwraps. */
-export function ok<T>(data: T, status = 200) {
-  return Response.json({ success: true, message: "OK", data }, { status });
+export function ok<T>(data: T, status = 200, headers?: HeadersInit) {
+  return Response.json({ success: true, message: "OK", data }, { status, headers });
 }
 
 export function invalid(message: string) {

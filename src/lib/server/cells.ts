@@ -1,6 +1,6 @@
 import "server-only";
 import { cacheLife } from "next/cache";
-import { ALL_FILTERS, groupCellsByCity } from "@/lib/api/harassment/logic";
+import { ALL_FILTERS, groupCellsByCity, snapBounds } from "@/lib/api/harassment/logic";
 import { mock as demo } from "@/lib/api/harassment/mock";
 import { MIN_PUBLISH_REPORTS, USE_API } from "@/lib/constants";
 import { backendZoneCollectionSchema, backendZoneFeatureSchema } from "@/lib/schemas/backend";
@@ -26,7 +26,10 @@ async function fetchZones(query: URLSearchParams, slot: number): Promise<ZoneCol
   return zones;
 }
 
-/** Published cells from the backend. `bounds: null` is the national overview (one box per known city). */
+/**
+ * Published cells from the backend. `bounds: null` is the national overview (one box per known city).
+ * Bounds are snapped to the shared grid so near-identical views hit the same cache entries.
+ */
 export async function loadCells(
   bounds: MapBounds | null,
   filters: HarassmentFilters,
@@ -34,7 +37,7 @@ export async function loadCells(
   slot: number,
 ): Promise<HarassmentCell[]> {
   const zones = await Promise.all(
-    zoneBoxes(bounds).map((box) => {
+    zoneBoxes(bounds && snapBounds(bounds)).map((box) => {
       const query = new URLSearchParams({
         bbox: [box.west, box.south, box.east, box.north].map((n) => n.toFixed(5)).join(","),
         window: "7d",

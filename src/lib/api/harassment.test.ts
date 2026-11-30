@@ -3,11 +3,16 @@ import { reportBands, seedHarassmentReports } from "@/data/harassment";
 import { mainNav } from "@/data/navigation";
 import {
   ALL_FILTERS,
+  cellsInBounds,
+  cellsPath,
   flagCell,
   getCells,
   getHarassmentSummary,
+  inBounds,
+  needsViewRequest,
   resetHarassmentSession,
   selectCells,
+  snapBounds,
   submitReport,
 } from "@/lib/api/harassment";
 import { ApiError } from "@/lib/api/errors";
@@ -182,5 +187,36 @@ describe("flagCell", () => {
 describe("navigation", () => {
   it("links the map from the shared nav used by the header, mobile menu and footer", () => {
     expect(mainNav.map((item) => item.href)).toContain("/map");
+  });
+});
+
+describe("view bounds helpers", () => {
+  const view = { south: 33.5731, west: -7.6512, north: 33.6012, east: -7.5898 };
+
+  it("inBounds keeps cells whose centre is inside, edges included", async () => {
+    const cells = await getCells();
+    const [first] = cells;
+    const box = { south: first.centerLat, north: first.centerLat, west: first.centerLng, east: first.centerLng };
+    expect(inBounds(first, box)).toBe(true);
+    expect(inBounds(first, { ...box, south: box.south + 0.001, north: box.north + 0.001 })).toBe(false);
+    expect(cellsInBounds(cells, box).map((cell) => cell.cellId)).toContain(first.cellId);
+    expect(cellsInBounds(cells, { south: 0, west: 0, north: 1, east: 1 })).toEqual([]);
+  });
+
+  it("snaps outward to the 0.05° grid, idempotently, so near-identical views share a URL", () => {
+    const snapped = snapBounds(view);
+    expect(snapped).toEqual({ south: 33.55, west: -7.7, north: 33.65, east: -7.55 });
+    expect(snapBounds(snapped)).toEqual(snapped);
+    expect(snapBounds({ south: 33.58, west: -7.66, north: 33.61, east: -7.59 })).toEqual(snapped);
+    expect(cellsPath(snapBounds({ ...view, north: 33.6013 }), ALL_FILTERS)).toBe(cellsPath(snapped, ALL_FILTERS));
+    expect(cellsPath(snapped, ALL_FILTERS)).toBe(
+      "/harassment/cells?south=33.5500&west=-7.7000&north=33.6500&east=-7.5500",
+    );
+  });
+
+  it("only asks for views small enough for the backend to answer with the view itself", () => {
+    expect(needsViewRequest(snapBounds(view))).toBe(true);
+    expect(needsViewRequest({ south: 27, west: -13, north: 36, east: -1 })).toBe(false);
+    expect(needsViewRequest({ south: 33.5, west: -7.8, north: 34, east: -7.3 })).toBe(false);
   });
 });

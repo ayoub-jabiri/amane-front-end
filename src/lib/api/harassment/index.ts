@@ -14,7 +14,7 @@ import type {
   MapBounds,
 } from "@/types";
 import { apiRequest } from "../client";
-import { ALL_FILTERS, cellsPath, groupCellsByCity, type HarassmentImpl, prepareReport } from "./logic";
+import { ALL_FILTERS, cellsPath, type GetCellsOptions, groupCellsByCity, type HarassmentImpl, prepareReport } from "./logic";
 import { mock } from "./mock";
 
 /*
@@ -32,7 +32,8 @@ export { resetHarassmentSession } from "./mock";
 
 const remote: HarassmentImpl = {
   // Only cell labels are translated, so this is the one request that sends the locale.
-  getCells: (bounds, filters, { locale }) => apiRequest(cellsPath(bounds, filters), { schema: harassmentCellsSchema, locale }),
+  getCells: (bounds, filters, { locale, signal }) =>
+    apiRequest(cellsPath(bounds, filters), { schema: harassmentCellsSchema, locale, signal }),
   submitReport: ({ position, category, period }) =>
     apiRequest("/harassment/reports", {
       method: "POST",
@@ -48,9 +49,9 @@ const impl: HarassmentImpl = USE_API ? remote : mock;
 export function getCells(
   bounds: MapBounds | null = null,
   filters: HarassmentFilters = ALL_FILTERS,
-  { simulateLatency = false, locale = defaultLocale }: { simulateLatency?: boolean; locale?: Locale } = {},
+  { simulateLatency = false, locale = defaultLocale, signal }: Partial<GetCellsOptions> = {},
 ): Promise<HarassmentCell[]> {
-  return impl.getCells(bounds, filters, { locale, simulateLatency });
+  return impl.getCells(bounds, filters, { locale, simulateLatency, signal });
 }
 
 export async function getCityAreas(locale: Locale = defaultLocale): Promise<HarassmentCityArea[]> {

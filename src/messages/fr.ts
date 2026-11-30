@@ -459,6 +459,13 @@ export const fr: Messages = {
       errorBody:
         "Une erreur s'est produite lors du chargement des données agrégées. Veuillez réessayer.",
       retry: "Réessayer",
+      connectionTitle: "La carte est injoignable pour le moment",
+      connectionBody: "Vérifiez votre connexion internet, ou le service est peut-être momentanément indisponible. Veuillez réessayer.",
+      rateLimitedTitle: "Trop de demandes pour la carte",
+      rateLimitedBody: "La carte a été mise à jour de nombreuses fois en peu de temps. Patientez un instant puis réessayez.",
+      rateLimitedWait: "Vous pourrez réessayer dans {seconds} s.",
+      viewNotice: "Cette partie de la carte n'a pas pu être mise à jour. Elle affiche les dernières zones chargées.",
+      dismissNotice: "Fermer ce message",
     },
     reportCta: {
       title:

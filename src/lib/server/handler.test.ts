@@ -1,4 +1,4 @@
-import { describe, expect, expectTypeOf, it } from "vitest";
+import { describe, expect, expectTypeOf, it, vi } from "vitest";
 import type { z } from "zod";
 import { cellsQuerySchema, harassmentCellSchema, reportBodySchema } from "@/lib/schemas/harassment";
 import { BackendError } from "@/lib/server/backend";
@@ -72,5 +72,20 @@ describe("cellsQuerySchema", () => {
     expectTypeOf<Query["bounds"]>().toEqualTypeOf<MapBounds | null>();
     expectTypeOf<Query["filters"]>().toEqualTypeOf<HarassmentFilters>();
     expectTypeOf<z.infer<typeof harassmentCellSchema>>().toMatchTypeOf<HarassmentCell>();
+  });
+});
+
+vi.mock("@/lib/server/cells", () => ({ loadCells: vi.fn(async () => []) }));
+
+describe("cells route", () => {
+  it("lets shared caches keep successful answers only", async () => {
+    const { GET } = await import("@/app/api/backend/harassment/cells/route");
+    const res = await GET(new Request("http://local/api/backend/harassment/cells"), segment);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Cache-Control")).toBe("public, s-maxage=30, stale-while-revalidate=60");
+
+    const invalid = await GET(new Request("http://local/api/backend/harassment/cells?category=x"), segment);
+    expect(invalid.status).toBe(422);
+    expect(invalid.headers.get("Cache-Control")).toBeNull();
   });
 });

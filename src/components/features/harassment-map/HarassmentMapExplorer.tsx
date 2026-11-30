@@ -2,7 +2,7 @@
 
 import { List, Map as MapIcon, SlidersHorizontal, X } from "lucide-react";
 import { animate, useReducedMotion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { useRouter } from "@/components/i18n/navigation";
 import { AreaDetail } from "@/components/features/harassment-map/AreaDetail";
@@ -18,7 +18,15 @@ import { PillFilter } from "@/components/ui/PillFilter";
 import { Select } from "@/components/ui/Select";
 import { ViewToggle } from "@/components/ui/ViewToggle";
 import { useFullscreen } from "@/hooks/useFullscreen";
-import { ALL_FILTERS, getCells } from "@/lib/api/harassment";
+import { toApiError } from "@/lib/api/errors";
+import {
+  ALL_FILTERS,
+  cellsInBounds,
+  cellsPath,
+  getCells,
+  needsViewRequest,
+  snapBounds,
+} from "@/lib/api/harassment";
 import type { Messages } from "@/lib/i18n";
 import { cn, pad2 } from "@/lib/utils";
 import type {
@@ -33,6 +41,25 @@ import type {
 
 type View = "map" | "list";
 type Status = "ready" | "loading" | "error";
+type LoadError = { kind: "rateLimited" | "connection" | "generic"; retryAfter?: number };
+
+/** Waits for the map to settle before asking for a zoomed-in view. */
+const VIEW_DEBOUNCE_MS = 300;
+const MAX_RETRY_WAIT_S = 60;
+
+function describeLoadError(error: unknown): LoadError {
+  const { kind, retryAfter } = toApiError(error);
+  if (kind === "rateLimited") {
+    return {
+      kind,
+      retryAfter: retryAfter && Math.min(retryAfter, MAX_RETRY_WAIT_S),
+    };
+  }
+  if (kind === "unavailable" || kind === "timeout" || kind === "network") {
+    return { kind: "connection" };
+  }
+  return { kind: "generic" };
+}
 
 interface HarassmentMapExplorerProps {
   initialCells: HarassmentCell[];
@@ -58,22 +85,40 @@ export function HarassmentMapExplorer({
   const router = useRouter();
   const locale = useLocale();
   const [filters, setFilters] = useState<HarassmentFilters>(ALL_FILTERS);
-  // Every published cell for the filters: drives the list and count.
+  // Every published cell for the filters: drives the list, the count and (filtered by the view) the map.
   const [cells, setCells] = useState(initialCells);
-  // Only the cells inside the current map view, re-requested after each pan/zoom.
-  const [visibleCells, setVisibleCells] = useState(initialCells);
+  // The national list only covers boxes around known cities, so a zoomed-in view is also requested
+  // on its own (debounced, snapped); its extra cells are merged into the map.
+  const [viewCells, setViewCells] = useState<HarassmentCell[]>([]);
+  const [mapBounds, setMapBounds] = useState<MapBounds | null>(null);
   const [status, setStatus] = useState<Status>("ready");
+  const [loadError, setLoadError] = useState<LoadError | null>(null);
+  const [retryBlocked, setRetryBlocked] = useState(false);
+  const [viewNotice, setViewNotice] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [view, setView] = useState<View>("map");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [placing, setPlacing] = useState(false);
-  // Ignore responses from superseded requests when filters change or the map moves quickly.
-  const requestId = useRef(0);
-  const viewRequestId = useRef(0);
-  const bounds = useRef<MapBounds | null>(null);
+  // Only the latest request of each kind counts: starting a new one aborts the previous one.
+  const listRequest = useRef<AbortController | null>(null);
+  const viewRequest = useRef<AbortController | null>(null);
+  const viewTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const retryTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // Path of the view request in flight or last answered, so an unchanged snapped view is skipped.
+  const lastViewPath = useRef<string | null>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
   const fsT = t.live.fullscreen;
+
+  useEffect(
+    () => () => {
+      listRequest.current?.abort();
+      viewRequest.current?.abort();
+      clearTimeout(viewTimer.current);
+      clearTimeout(retryTimer.current);
+    },
+    [],
+  );
 
   const {
     isFullscreen,
@@ -131,44 +176,92 @@ export function HarassmentMapExplorer({
     );
   }
 
-  async function loadView(next: HarassmentFilters) {
-    const id = ++viewRequestId.current;
-    try {
-      const result = await getCells(bounds.current, next, { locale });
-      if (id === viewRequestId.current) setVisibleCells(result);
-    } catch {
-      // The full list still loaded; the map keeps its last view rather than flashing an error.
-    }
-  }
-
   async function load(next: HarassmentFilters) {
-    const id = ++requestId.current;
+    listRequest.current?.abort();
+    const controller = new AbortController();
+    listRequest.current = controller;
+    clearTimeout(retryTimer.current);
+    setRetryBlocked(false);
     setStatus("loading");
     try {
       const result = await getCells(null, next, {
         simulateLatency: true,
         locale,
+        signal: controller.signal,
       });
-      if (id !== requestId.current) return;
+      if (controller.signal.aborted) return;
       setCells(result);
       setSelectedId((current) =>
         result.some((cell) => cell.cellId === current) ? current : null,
       );
+      setLoadError(null);
       setStatus("ready");
-      void loadView(next);
-    } catch {
-      if (id === requestId.current) setStatus("error");
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      const info = describeLoadError(error);
+      setLoadError(info);
+      setStatus("error");
+      if (info.retryAfter) {
+        setRetryBlocked(true);
+        retryTimer.current = setTimeout(
+          () => setRetryBlocked(false),
+          info.retryAfter * 1000,
+        );
+      }
     }
+  }
+
+  async function loadView(
+    snapped: MapBounds,
+    next: HarassmentFilters,
+    path: string,
+  ) {
+    viewRequest.current?.abort();
+    const controller = new AbortController();
+    viewRequest.current = controller;
+    lastViewPath.current = path;
+    try {
+      const result = await getCells(snapped, next, {
+        locale,
+        signal: controller.signal,
+      });
+      if (controller.signal.aborted) return;
+      setViewCells(result);
+      setViewNotice(false);
+    } catch {
+      if (controller.signal.aborted) return;
+      // Keep the last cells; a small notice replaces the full error state.
+      lastViewPath.current = null;
+      setViewNotice(true);
+    }
+  }
+
+  function scheduleView(next: MapBounds, nextFilters: HarassmentFilters) {
+    clearTimeout(viewTimer.current);
+    const snapped = snapBounds(next);
+    if (!needsViewRequest(snapped)) return;
+    const path = cellsPath(snapped, nextFilters);
+    if (path === lastViewPath.current) return;
+    viewTimer.current = setTimeout(
+      () => void loadView(snapped, nextFilters, path),
+      VIEW_DEBOUNCE_MS,
+    );
   }
 
   function applyFilters(next: HarassmentFilters) {
     setFilters(next);
+    // Cells of the previous filters must not linger on the map.
+    viewRequest.current?.abort();
+    clearTimeout(viewTimer.current);
+    lastViewPath.current = null;
+    setViewCells([]);
     void load(next);
+    if (mapBounds) scheduleView(mapBounds, next);
   }
 
   function handleBoundsChange(next: MapBounds) {
-    bounds.current = next;
-    void loadView(filters);
+    setMapBounds(next);
+    scheduleView(next, filters);
   }
 
   function handlePlacingChange(next: boolean) {
@@ -183,9 +276,23 @@ export function HarassmentMapExplorer({
     router.push("/map/report");
   }
 
+  const visibleCells = useMemo(() => {
+    if (!mapBounds) return cells;
+    const merged = new Map(
+      cellsInBounds(cells, mapBounds).map((cell) => [cell.cellId, cell]),
+    );
+    for (const cell of cellsInBounds(viewCells, mapBounds)) {
+      if (!merged.has(cell.cellId)) merged.set(cell.cellId, cell);
+    }
+    return [...merged.values()];
+  }, [cells, viewCells, mapBounds]);
+
   const describe = (cell: HarassmentCell) =>
     `${cell.label ?? t.detail.unnamed}: ${t.legend.bands[cell.band]}`;
-  const selected = cells.find((cell) => cell.cellId === selectedId) ?? null;
+  const selected =
+    cells.find((cell) => cell.cellId === selectedId) ??
+    visibleCells.find((cell) => cell.cellId === selectedId) ??
+    null;
   const toggleSelect = (cellId: string) =>
     setSelectedId((current) => (current === cellId ? null : cellId));
   const reportHere = (cell: HarassmentCell) =>
@@ -207,6 +314,12 @@ export function HarassmentMapExplorer({
 
   let body;
   if (status === "error") {
+    const copy =
+      loadError?.kind === "rateLimited"
+        ? { title: t.states.rateLimitedTitle, body: t.states.rateLimitedBody }
+        : loadError?.kind === "connection"
+          ? { title: t.states.connectionTitle, body: t.states.connectionBody }
+          : { title: t.states.errorTitle, body: t.states.errorBody };
     body = (
       <Card
         className="flex flex-col items-center gap-3 py-12 text-center"
@@ -217,13 +330,22 @@ export function HarassmentMapExplorer({
           role="alert"
           className="text-lg font-bold text-navy"
         >
-          {t.states.errorTitle}
+          {copy.title}
         </p>
-        <p className="text-sm">{t.states.errorBody}</p>
+        <p className="text-sm">{copy.body}</p>
+        {loadError?.retryAfter ? (
+          <p className="text-sm">
+            {t.states.rateLimitedWait.replace(
+              "{seconds}",
+              String(loadError.retryAfter),
+            )}
+          </p>
+        ) : null}
         <button
           type="button"
           onClick={() => void load(filters)}
-          className="min-h-11 text-sm font-bold text-navy underline underline-offset-4"
+          disabled={retryBlocked}
+          className="min-h-11 text-sm font-bold text-navy underline underline-offset-4 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {t.states.retry}
         </button>
@@ -262,6 +384,28 @@ export function HarassmentMapExplorer({
             status === "loading" && "pointer-events-none opacity-50",
           )}
         >
+          {view === "map" && viewNotice ? (
+            <div
+              role="status"
+              className={cn(
+                "flex items-center gap-3 rounded-card bg-peach px-4 py-2 text-sm text-navy",
+                isFullscreen
+                  ? "absolute inset-x-3 top-3 z-10 shadow-soft lg:inset-x-auto lg:start-4 lg:max-w-md"
+                  : "mb-3",
+              )}
+            >
+              <p className="flex-1">{t.states.viewNotice}</p>
+              <button
+                type="button"
+                onClick={() => setViewNotice(false)}
+                aria-label={t.states.dismissNotice}
+                title={t.states.dismissNotice}
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full hover:bg-white/60"
+              >
+                <X aria-hidden="true" size={16} />
+              </button>
+            </div>
+          ) : null}
           {view === "map" ? (
             <InteractiveHarassmentMap
               cells={visibleCells}

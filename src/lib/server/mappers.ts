@@ -1,5 +1,5 @@
 import { harassmentCities } from "@/data/harassment";
-import { bandFor, citiesFor, locate } from "@/lib/api/harassment/logic";
+import { bandFor, citiesFor, locate, MAX_VIEW_DEGREES } from "@/lib/api/harassment/logic";
 import { localize } from "@/lib/i18n";
 import { categoryIds, periodIds } from "@/lib/schemas/common";
 import type { SupportCenter, ZoneFeature } from "@/lib/schemas/backend";
@@ -82,7 +82,7 @@ export function occurredAtFor(period: HarassmentPeriodId, now = new Date()): str
 /* ------------------------------------- cells ------------------------------------- */
 
 /** The backend rejects boxes wider than 0.5° on a side. */
-const MAX_BOX_DEGREES = 0.49;
+const MAX_BOX_DEGREES = MAX_VIEW_DEGREES;
 const CITY_BOX_HALF_DEGREES = MAX_BOX_DEGREES / 2;
 
 type Box = MapBounds;
