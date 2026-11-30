@@ -6,11 +6,10 @@ import type {
   HarassmentFilters,
   HarassmentReport,
   HarassmentReportResult,
-  Locale,
   MapBounds,
 } from "@/types";
 import { ApiError } from "../errors";
-import { selectCells, type PreparedReport } from "./logic";
+import { type GetCellsOptions, type HarassmentImpl, selectCells, type PreparedReport } from "./logic";
 
 /*
  * Demo data layer: synthetic seed reports plus whatever is submitted in this tab. In memory only
@@ -33,17 +32,16 @@ export function resetHarassmentSession() {
   flaggedCells = new Set();
 }
 
-export async function getCells(
+async function getCells(
   bounds: MapBounds | null,
   filters: HarassmentFilters,
-  locale: Locale,
-  simulateLatency = false,
+  { locale, simulateLatency = false }: GetCellsOptions,
 ): Promise<HarassmentCell[]> {
   if (simulateLatency) await wait(SIMULATED_LATENCY_MS);
   return selectCells([...seedHarassmentReports, ...sessionReports], filters, bounds, locale);
 }
 
-export async function submitReport({ position, category, period }: PreparedReport): Promise<HarassmentReportResult> {
+async function submitReport({ position, category, period }: PreparedReport): Promise<HarassmentReportResult> {
   const now = Date.now();
   submissionTimes = submissionTimes.filter((time) => now - time < REPORT_RATE_WINDOW_MS);
   if (submissionTimes.length >= REPORT_RATE_LIMIT) throw new ApiError("rate-limited", 429);
@@ -63,9 +61,11 @@ export async function submitReport({ position, category, period }: PreparedRepor
   return { status: "pending" };
 }
 
-export async function flagCell(cellId: string): Promise<FlagCellResult> {
+async function flagCell(cellId: string): Promise<FlagCellResult> {
   await wait(SIMULATED_LATENCY_MS);
   if (flaggedCells.has(cellId)) return { status: "already-flagged" };
   flaggedCells.add(cellId);
   return { status: "received" };
 }
+
+export const mock = { getCells, submitReport, flagCell } satisfies HarassmentImpl;

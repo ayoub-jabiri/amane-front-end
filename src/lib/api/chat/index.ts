@@ -1,13 +1,22 @@
 import { USE_API } from "@/lib/constants";
+import { chatAnswerSchema } from "@/lib/schemas/chat";
 import type { ChatMessage, Locale } from "@/types";
+import { apiRequest } from "../client";
 import { ApiError } from "../errors";
-import { createId, type SendMessageOptions, validateChatMessage } from "./logic";
-import * as mock from "./mock";
-import * as remote from "./remote";
+import { type ChatImpl, createId, type SendMessageOptions, validateChatMessage } from "./logic";
+import { mock } from "./mock";
 
 export * from "./logic";
 
-const impl = USE_API ? remote : mock;
+/** Stateless `POST /chat` through the same-origin proxy. */
+const remote: ChatImpl = {
+  async answer(message, _locale, signal) {
+    const data = await apiRequest("/chat", { method: "POST", body: { message }, schema: chatAnswerSchema, signal });
+    return data.answer;
+  },
+};
+
+const impl: ChatImpl = USE_API ? remote : mock;
 
 /**
  * Client-safe. Sends one message (anonymous: no token, no cookies) and returns the assistant's

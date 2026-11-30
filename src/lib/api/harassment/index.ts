@@ -1,6 +1,7 @@
 import { harassmentCategories, reportBands } from "@/data/harassment";
 import { MIN_PUBLISH_REPORTS, USE_API } from "@/lib/constants";
 import { defaultLocale } from "@/lib/i18n";
+import { flagResultSchema, harassmentCellsSchema, reportResultSchema } from "@/lib/schemas/harassment";
 import type {
   FlagCellResult,
   HarassmentCell,
@@ -12,14 +13,16 @@ import type {
   Locale,
   MapBounds,
 } from "@/types";
-import { ALL_FILTERS, groupCellsByCity, prepareReport } from "./logic";
-import * as mock from "./mock";
-import * as remote from "./remote";
+import { apiRequest } from "../client";
+import { ALL_FILTERS, cellsPath, groupCellsByCity, type HarassmentImpl, prepareReport } from "./logic";
+import { mock } from "./mock";
 
 /*
  * Client-safe data layer of the anonymous street-level harassment map. Static synthetic data
- * (./mock) unless NEXT_PUBLIC_USE_API is "true", then the same-origin proxy (./remote).
- * Server-rendered pages read the backend through lib/server/cells.ts instead.
+ * (./mock) unless NEXT_PUBLIC_USE_API is "true", then the same-origin proxy (src/app/api/backend),
+ * which re-snaps positions and only returns cells with enough reports (never a report, a count,
+ * an exact position or a timestamp). Server-rendered pages read the backend through
+ * lib/server/cells.ts instead.
  * Failures are `ApiError`s: `kind === "rateLimited"` for too many reports, `"invalid"` for a
  * report that fails validation (its message is "consent-required", "position", "category" or "period").
  */
@@ -27,14 +30,27 @@ import * as remote from "./remote";
 export * from "./logic";
 export { resetHarassmentSession } from "./mock";
 
-const impl = USE_API ? remote : mock;
+const remote: HarassmentImpl = {
+  // Only cell labels are translated, so this is the one request that sends the locale.
+  getCells: (bounds, filters, { locale }) => apiRequest(cellsPath(bounds, filters), { schema: harassmentCellsSchema, locale }),
+  submitReport: ({ position, category, period }) =>
+    apiRequest("/harassment/reports", {
+      method: "POST",
+      body: { lat: position.lat, lng: position.lng, category, period, consent: true },
+      schema: reportResultSchema,
+    }),
+  flagCell: (cellId) =>
+    apiRequest(`/harassment/cells/${encodeURIComponent(cellId)}/flag`, { method: "POST", schema: flagResultSchema }),
+};
+
+const impl: HarassmentImpl = USE_API ? remote : mock;
 
 export function getCells(
   bounds: MapBounds | null = null,
   filters: HarassmentFilters = ALL_FILTERS,
   { simulateLatency = false, locale = defaultLocale }: { simulateLatency?: boolean; locale?: Locale } = {},
 ): Promise<HarassmentCell[]> {
-  return USE_API ? remote.getCells(bounds, filters, locale) : mock.getCells(bounds, filters, locale, simulateLatency);
+  return impl.getCells(bounds, filters, { locale, simulateLatency });
 }
 
 export async function getCityAreas(locale: Locale = defaultLocale): Promise<HarassmentCityArea[]> {

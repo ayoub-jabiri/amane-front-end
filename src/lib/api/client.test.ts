@@ -1,9 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { ApiError, apiRequest, toApiError } from "@/lib/api/client";
-import { endpoints } from "@/lib/api/endpoints";
-import * as harassmentMock from "@/lib/api/harassment/mock";
-import * as harassmentRemote from "@/lib/api/harassment/remote";
+import { cellsPath, flagCell, getCells, submitReport } from "@/lib/api/harassment";
+import { snapToCell } from "@/lib/geo/snapToCell";
+
+vi.mock("@/lib/constants", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/constants")>()),
+  USE_API: true,
+  API_URL: "/api/backend",
+}));
 
 const fetchMock = vi.fn<typeof fetch>();
 const json = (status: number, body: unknown) =>
@@ -65,21 +70,35 @@ describe("toApiError", () => {
   });
 });
 
-describe("endpoints", () => {
-  it("encodes path segments and builds the cells query", () => {
-    expect(endpoints.harassmentCellFlag("a/b?c")).toBe("/harassment/cells/a%2Fb%3Fc/flag");
-    expect(endpoints.harassmentCells(null, { category: "all", period: "all" })).toBe("/harassment/cells");
+describe("cellsPath", () => {
+  it("builds the cells query, omitting 'all' filters", () => {
+    expect(cellsPath(null, { category: "all", period: "all" })).toBe("/harassment/cells");
     expect(
-      endpoints.harassmentCells({ south: 33.5, west: -7.7, north: 33.6, east: -7.5 }, { category: "verbal", period: "night" }),
+      cellsPath({ south: 33.5, west: -7.7, north: 33.6, east: -7.5 }, { category: "verbal", period: "night" }),
     ).toBe("/harassment/cells?south=33.5000&west=-7.7000&north=33.6000&east=-7.5000&category=verbal&period=night");
   });
 });
 
-describe("harassment implementations", () => {
-  it("mock and remote share the data functions", () => {
-    for (const name of ["getCells", "submitReport", "flagCell"] as const) {
-      expect(typeof harassmentMock[name]).toBe("function");
-      expect(typeof harassmentRemote[name]).toBe("function");
-    }
+describe("harassment API mode", () => {
+  const ok = (data: unknown) => json(200, { success: true, message: "OK", data });
+
+  it("requests cells with the locale, posts reports and encodes the flagged cell id", async () => {
+    fetchMock.mockImplementationOnce(async () => ok([]));
+    await expect(getCells(null, { category: "verbal", period: "all" }, { locale: "fr", simulateLatency: true })).resolves.toEqual([]);
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/backend/harassment/cells?category=verbal&locale=fr");
+
+    fetchMock.mockImplementationOnce(async () => ok({ status: "received" }));
+    await expect(flagCell("a/b?c")).resolves.toEqual({ status: "received" });
+    expect(fetchMock.mock.calls[1][0]).toBe("/api/backend/harassment/cells/a%2Fb%3Fc/flag");
+    expect(fetchMock.mock.calls[1][1]?.method).toBe("POST");
+
+    fetchMock.mockImplementationOnce(async () => ok({ status: "pending" }));
+    await expect(
+      submitReport({ position: snapToCell(33.5731, -7.5898), category: "verbal", period: "night", consent: true }),
+    ).resolves.toEqual({ status: "pending" });
+    const [url, init] = fetchMock.mock.calls[2];
+    expect(url).toBe("/api/backend/harassment/reports");
+    expect(JSON.parse(String(init?.body))).toMatchObject({ category: "verbal", period: "night", consent: true });
+    expect(Object.keys(JSON.parse(String(init?.body))).sort()).toEqual(["category", "consent", "lat", "lng", "period"]);
   });
 });

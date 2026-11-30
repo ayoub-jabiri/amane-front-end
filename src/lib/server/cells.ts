@@ -1,7 +1,7 @@
 import "server-only";
 import { cacheLife } from "next/cache";
 import { ALL_FILTERS, groupCellsByCity } from "@/lib/api/harassment/logic";
-import { getCells as demoCells } from "@/lib/api/harassment/mock";
+import { mock as demo } from "@/lib/api/harassment/mock";
 import { MIN_PUBLISH_REPORTS, USE_API } from "@/lib/constants";
 import { backendZoneCollectionSchema, backendZoneFeatureSchema } from "@/lib/schemas/backend";
 import { backendRequest } from "@/lib/server/backend";
@@ -66,7 +66,7 @@ async function overviewCells(locale: Locale): Promise<HarassmentCell[]> {
  * component has no base URL), so they read the backend directly; the client keeps using the proxy.
  */
 export async function getOverviewCells(locale: Locale): Promise<HarassmentCell[]> {
-  if (!USE_API) return demoCells(null, ALL_FILTERS, locale);
+  if (!USE_API) return demo.getCells(null, ALL_FILTERS, { locale });
   return overviewCells(locale);
 }
 

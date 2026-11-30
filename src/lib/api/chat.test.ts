@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { mockAnswer } from "@/data/chat";
 import { ApiError } from "@/lib/api/client";
 import { describeChatError, sendMessage, validateChatMessage } from "@/lib/api/chat";
-import * as chatMock from "@/lib/api/chat/mock";
-import * as chatRemote from "@/lib/api/chat/remote";
+import { mock as chatMock } from "@/lib/api/chat/mock";
 import { CHAT_MAX_LENGTH, CHAT_RATE_LIMIT_COOLDOWN_S } from "@/lib/constants";
 
 vi.mock("@/lib/constants", async (importOriginal) => ({
@@ -125,9 +125,20 @@ describe("sendMessage (API mode)", () => {
   });
 });
 
-describe("chat implementations", () => {
-  it("mock and remote expose the same functions", () => {
-    expect(Object.keys(chatMock).sort()).toEqual(Object.keys(chatRemote).sort());
+describe("chat demo implementation", () => {
+  it("answers in the page's language and honours an abort, like the real call", async () => {
+    vi.useFakeTimers();
+    try {
+      const pending = chatMock.answer("hi", "fr");
+      await vi.runAllTimersAsync();
+      await expect(pending).resolves.toBe(mockAnswer.fr);
+    } finally {
+      vi.useRealTimers();
+    }
+    const controller = new AbortController();
+    controller.abort();
+    await expect(chatMock.answer("hi", "fr", controller.signal)).rejects.toMatchObject({ name: "AbortError" });
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
 

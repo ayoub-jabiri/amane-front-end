@@ -1,6 +1,12 @@
 import { CHAT_MAX_COOLDOWN_S, CHAT_MAX_LENGTH, CHAT_RATE_LIMIT_COOLDOWN_S } from "@/lib/constants";
-import type { ChatMessage } from "@/types";
+import type { ChatMessage, Locale } from "@/types";
 import { toApiError } from "../errors";
+
+/** What the demo (./mock) and the real proxy calls (./index) both implement. */
+export interface ChatImpl {
+  /** `locale` only picks the demo answer; the model answers in the language the user writes in. */
+  answer(message: string, locale: Locale, signal?: AbortSignal): Promise<string>;
+}
 
 export interface SendMessageOptions {
   /** Aborts the request (e.g. on unmount or "New conversation"); rejects with an `AbortError`. */

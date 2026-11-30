@@ -11,6 +11,7 @@ import { defaultLocale, localize } from "@/lib/i18n";
 import { categoryIds, periodIds, reportBandIds } from "@/lib/schemas/common";
 import { reportInputSchema } from "@/lib/schemas/harassment";
 import type {
+  FlagCellResult,
   GuidanceLink,
   HarassmentCategory,
   HarassmentCategoryId,
@@ -22,6 +23,7 @@ import type {
   HarassmentPeriodId,
   HarassmentReport,
   HarassmentReportInput,
+  HarassmentReportResult,
   Locale,
   MapBounds,
   ReportBand,
@@ -29,7 +31,7 @@ import type {
 } from "@/types";
 import { ApiError } from "../errors";
 
-/* Pure helpers of the harassment map, shared by the mock, the remote client and the server mappers. */
+/* Pure helpers of the harassment map, shared by the mock, the real proxy calls and the server mappers. */
 
 /** Landmark labels are only attached to cells within ~600 m of the landmark. */
 const LABEL_RADIUS_DEG = 0.006;
@@ -39,6 +41,29 @@ export const ALL_FILTERS: HarassmentFilters = {
   category: "all",
   period: "all",
 };
+
+export interface GetCellsOptions {
+  locale: Locale;
+  /** Demo only: waits a little, like a request would. Ignored by the real calls. */
+  simulateLatency?: boolean;
+}
+
+/** What the demo (./mock) and the real proxy calls (./index) both implement. */
+export interface HarassmentImpl {
+  getCells(bounds: MapBounds | null, filters: HarassmentFilters, options: GetCellsOptions): Promise<HarassmentCell[]>;
+  submitReport(report: PreparedReport): Promise<HarassmentReportResult>;
+  flagCell(cellId: string): Promise<FlagCellResult>;
+}
+
+/** Proxy path of the cells request: bounds to 4 decimals, filters only when not "all". */
+export function cellsPath(bounds: MapBounds | null, filters: HarassmentFilters): string {
+  const params = new URLSearchParams();
+  if (bounds) for (const [key, value] of Object.entries(bounds)) params.set(key, value.toFixed(4));
+  if (filters.category !== "all") params.set("category", filters.category);
+  if (filters.period !== "all") params.set("period", filters.period);
+  const query = params.toString();
+  return query ? `/harassment/cells?${query}` : "/harassment/cells";
+}
 
 export function bandFor(count: number): ReportBand | null {
   if (count < MIN_PUBLISH_REPORTS) return null;

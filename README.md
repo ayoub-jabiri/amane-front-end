@@ -10,6 +10,8 @@ With `NEXT_PUBLIC_USE_API=true` the chat, the harassment map (cells, reports, fl
 
 `NEXT_PUBLIC_USE_API=true` switches chat, the harassment map (cells, reports, flags) and the support centers on the services page to the backend; with `false` they use static demo data. Rights, violence types, the pathway and stats are always static: the backend has no endpoints for them.
 
+A browser call goes `src/lib/api/<feature>/index.ts` → `apiRequest` (`src/lib/api/client.ts`: timeout, abort, envelope, Zod validation, `ApiError`) → the proxy route in `src/app/api/backend` → `src/lib/server` → the backend. Each feature's `index.ts` holds the public functions and the real calls (paths inline) and picks them or the demo `mock.ts` once with `USE_API`; both satisfy the interface in `logic.ts`, which also holds the pure helpers. A new endpoint touches its schema (`src/lib/schemas`), the feature's `logic.ts` interface, `index.ts`, `mock.ts` and the proxy route. The services data is server-only and cached (`src/lib/api/services`).
+
 ### Environment variables
 
 | Variable | Where | Example | Notes |
