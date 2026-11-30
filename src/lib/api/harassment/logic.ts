@@ -132,12 +132,12 @@ export function snapBounds(bounds: MapBounds): MapBounds {
 }
 
 /**
- * Largest view (in degrees, per side) the backend answers with the view itself. Wider views are
- * answered with the known-city boxes the national overview already covers, so they need no request.
+ * Largest view (in degrees, per side) asked for as its own box (the backend refuses boxes over 0.5°).
+ * Wider views are cut from the national overview, which needs no extra request.
  */
 export const MAX_VIEW_DEGREES = 0.49;
 
-/** Whether a (snapped) view can contain cells the national overview (`bounds: null`) lacks. */
+/** Whether a (snapped) view gets its own request: the national overview is capped by the backend. */
 export const needsViewRequest = (bounds: MapBounds) =>
   bounds.north - bounds.south <= MAX_VIEW_DEGREES && bounds.east - bounds.west <= MAX_VIEW_DEGREES;
 

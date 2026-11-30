@@ -8,7 +8,7 @@ export const maxDuration = 30;
 
 /**
  * Published cells are public aggregates (no user data) and depend only on the URL, so shared
- * caches may keep them as long as the server-side zone cache. Errors are never cached.
+ * caches may keep them as long as the backend does (30 s, then stale for 60 s). Errors are never cached.
  */
 const CACHE_CONTROL = "public, s-maxage=30, stale-while-revalidate=60";
 
@@ -16,6 +16,6 @@ const CACHE_CONTROL = "public, s-maxage=30, stale-while-revalidate=60";
 export const GET = route({
   source: "query",
   schema: cellsQuerySchema,
-  run: async ({ bounds, filters, locale }, { slot }) =>
-    ok(await loadCells(bounds, filters, locale, slot), 200, { "Cache-Control": CACHE_CONTROL }),
+  run: async ({ bounds, filters, locale }, { ip }) =>
+    ok(await loadCells(bounds, filters, locale, ip), 200, { "Cache-Control": CACHE_CONTROL }),
 });

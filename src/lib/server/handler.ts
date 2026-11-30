@@ -2,17 +2,15 @@ import "server-only";
 import { unstable_rethrow } from "next/navigation";
 import type { z } from "zod";
 import { defaultLocale, isLocale } from "@/lib/i18n";
-import { clientIp, pickSlot } from "@/lib/server/backend";
+import { clientIp } from "@/lib/server/backend";
 import { fail, invalid, ok } from "@/lib/server/respond";
 import type { Locale } from "@/types";
 
 /** Request details a handler may need, computed only when read. */
 export interface RouteContext {
   request: Request;
-  /** The visitor's IP, only for endpoints the backend rate-limits per IP. */
+  /** The visitor's IP (single, validated), forwarded so the backend can rate-limit per visitor. */
   readonly ip: string | undefined;
-  /** Stable technical-account slot for this visitor (see `pickSlot`). */
-  readonly slot: number;
   /** `?locale=`, or the default locale. */
   readonly locale: Locale;
 }
@@ -52,9 +50,6 @@ function context(request: Request): RouteContext {
     request,
     get ip() {
       return clientIp(request.headers);
-    },
-    get slot() {
-      return pickSlot(request.headers);
     },
     get locale() {
       const locale = new URL(request.url).searchParams.get("locale");

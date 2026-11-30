@@ -222,8 +222,15 @@ export function ReportWizard({
       setStatus("done");
     } catch (submitError) {
       setStatus("editing");
+      const kind = submitError instanceof ApiError ? submitError.kind : undefined;
       setError(
-        submitError instanceof ApiError && submitError.kind === "rateLimited" ? t.rateLimited : t.submitError,
+        kind === "rateLimited"
+          ? t.rateLimited
+          : kind === "invalid"
+            ? t.invalid
+            : kind === "unavailable"
+              ? t.unavailable
+              : t.submitError,
       );
     }
   }

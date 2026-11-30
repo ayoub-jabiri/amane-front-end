@@ -447,6 +447,8 @@ export const fr: Messages = {
       flagged: "Merci. Cette zone sera examinée.",
       alreadyFlagged: "Vous avez déjà signalé cette zone.",
       flagError: "L'envoi a échoué. Veuillez réessayer.",
+      flagRateLimited: "Vous avez envoyé plusieurs signalements en peu de temps. Veuillez réessayer plus tard.",
+      flagUnavailable: "Le service est momentanément indisponible. Veuillez réessayer dans un instant.",
     },
     listTitle: "Liste des zones",
     states: {
@@ -564,6 +566,10 @@ export const fr: Messages = {
       "L'envoi a échoué. Rien n'a été enregistré. Veuillez réessayer.",
     rateLimited:
       "Vous avez envoyé plusieurs témoignages en peu de temps. Celui-ci n'a pas été enregistré ; veuillez réessayer dans un moment.",
+    invalid:
+      "Ce témoignage n'a pas pu être accepté. Vérifiez le lieu (au Maroc), le type et le moment, puis réessayez.",
+    unavailable:
+      "Le service est momentanément indisponible. Rien n'a été enregistré. Veuillez réessayer dans un instant.",
     cancelled: "Vos réponses ont été effacées. Rien n'a été envoyé.",
     confirmation: {
       title: "Votre témoignage a bien été reçu.",

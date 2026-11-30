@@ -8,16 +8,12 @@ function json(status: number, body: unknown, headers: Record<string, string> = {
   return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", ...headers } });
 }
 
-const tokenReply = (token: string) => json(200, { success: true, data: { token } });
 const pathOf = (call: Parameters<typeof fetch>) => new URL(String(call[0])).pathname;
 const paths = () => fetchMock.mock.calls.map(pathOf);
 
-/** Fresh module state (token cache, login pause) for every test. */
+/** Fresh module state for every test. */
 async function load() {
   vi.resetModules();
-  const g = globalThis as { __amaneTokens?: unknown; __amaneAuth?: unknown };
-  delete g.__amaneTokens;
-  delete g.__amaneAuth;
   return {
     ...(await import("@/lib/server/backend")),
     ...(await import("@/lib/server/respond")),
@@ -36,7 +32,7 @@ async function rejection(promise: Promise<unknown>) {
 beforeEach(() => {
   vi.stubGlobal("fetch", fetchMock);
   vi.stubEnv("BACKEND_URL", `https://${HOST}//api/v1/`);
-  vi.stubEnv("BACKEND_ACCOUNT_SECRET", "test-secret");
+  vi.stubEnv("BACKEND_PROXY_KEY", "");
 });
 
 afterEach(() => {
@@ -110,17 +106,16 @@ describe("backend transport", () => {
     vi.useFakeTimers();
     const { backendRequest, backendPublicPost } = await load();
     fetchMock
-      .mockResolvedValueOnce(tokenReply("t"))
       .mockResolvedValueOnce(json(503, { message: "waking up" }))
       .mockResolvedValueOnce(json(200, { data: [] }));
-    const centers = backendRequest("/centers/nearest", 0);
+    const cells = backendRequest("/public/harassment/cells");
     await vi.advanceTimersByTimeAsync(1_000);
-    await expect(centers).resolves.toEqual({ data: [] });
-    expect(paths()).toEqual(["/api/v1/login", "/api/v1/centers/nearest", "/api/v1/centers/nearest"]);
+    await expect(cells).resolves.toEqual({ data: [] });
+    expect(paths()).toEqual(["/api/v1/public/harassment/cells", "/api/v1/public/harassment/cells"]);
 
     fetchMock.mockReset();
     fetchMock.mockRejectedValueOnce(new TypeError("fetch failed")).mockResolvedValueOnce(json(200, { data: [] }));
-    const again = backendRequest("/map/zones", 0);
+    const again = backendRequest("/public/harassment/cells");
     await vi.advanceTimersByTimeAsync(1_000);
     await expect(again).resolves.toEqual({ data: [] });
     expect(fetchMock).toHaveBeenCalledTimes(2);
@@ -128,9 +123,12 @@ describe("backend transport", () => {
     fetchMock.mockReset();
     fetchMock.mockResolvedValue(json(503, { message: "Assistant unavailable" }, { "Retry-After": "20" }));
     await expect(backendPublicPost("/chat", { message: "hi" })).rejects.toMatchObject({ status: 503, retryAfter: "20" });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
     fetchMock.mockReset();
     fetchMock.mockRejectedValue(new TypeError(`connect ECONNREFUSED ${HOST}`));
-    await expect(backendRequest("/incidents", 0, { method: "POST", body: {} })).rejects.toMatchObject({ status: 503 });
+    await expect(
+      backendRequest("/public/harassment/reports", { method: "POST", body: {} }),
+    ).rejects.toMatchObject({ status: 503 });
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
@@ -151,56 +149,48 @@ describe("backend transport", () => {
   });
 });
 
-describe("technical accounts", () => {
-  it("logs in existing accounts without registering, and never forwards the visitor IP", async () => {
-    const { backendRequest } = await load();
-    fetchMock.mockResolvedValueOnce(tokenReply("t1")).mockImplementation(async () => json(200, { data: [] }));
-    await backendRequest("/map/zones", 1);
-    await backendRequest("/map/zones", 1);
-    expect(paths()).toEqual(["/api/v1/login", "/api/v1/map/zones", "/api/v1/map/zones"]);
-    const loginHeaders = new Headers(fetchMock.mock.calls[0][1]?.headers);
-    expect(loginHeaders.has("X-Forwarded-For")).toBe(false);
-    expect(new Headers(fetchMock.mock.calls[1][1]?.headers).get("Authorization")).toBe("Bearer t1");
+describe("anonymous public transport", () => {
+  const headersOf = (i = 0) => new Headers(fetchMock.mock.calls[i][1]?.headers);
+
+  it("forwards only a single valid visitor IP and never sends credentials", async () => {
+    const { backendRequest, clientIp } = await load();
+    expect(clientIp(new Headers({ "x-forwarded-for": "203.0.113.9, 10.0.0.1" }))).toBe("203.0.113.9");
+    expect(clientIp(new Headers({ "x-real-ip": "2001:db8::1" }))).toBe("2001:db8::1");
+    expect(clientIp(new Headers({ "x-forwarded-for": "evil" }))).toBeUndefined();
+
+    fetchMock.mockImplementation(async () => json(200, { data: [] }));
+    await backendRequest("/public/harassment/cells", { ip: "203.0.113.9", query: new URLSearchParams({ south: "33.5000" }) });
+    await backendRequest("/public/harassment/cells");
+    expect(headersOf(0).get("X-Forwarded-For")).toBe("203.0.113.9");
+    expect(new URL(String(fetchMock.mock.calls[0][0])).searchParams.get("south")).toBe("33.5000");
+    expect(headersOf(1).has("X-Forwarded-For")).toBe(false);
+    expect(headersOf(0).has("Authorization")).toBe(false);
+    expect(headersOf(1).has("X-Amane-Proxy-Key")).toBe(false);
   });
 
-  it("registers an unknown account once per slot and uses the token it returns", async () => {
+  it("sends the shared proxy key only when it is configured", async () => {
+    vi.stubEnv("BACKEND_PROXY_KEY", "shared-key");
     const { backendRequest } = await load();
-    fetchMock
-      .mockResolvedValueOnce(json(422, { message: "Invalid credentials" }))
-      .mockResolvedValueOnce(tokenReply("fresh"))
-      .mockResolvedValueOnce(json(200, { data: [] }));
-    await backendRequest("/map/zones", 2);
-    expect(paths()).toEqual(["/api/v1/login", "/api/v1/register", "/api/v1/map/zones"]);
-    expect(new Headers(fetchMock.mock.calls[2][1]?.headers).get("Authorization")).toBe("Bearer fresh");
-
-    // The token is revoked and the login is now refused (e.g. the secret changed): no second register.
-    fetchMock.mockReset();
-    fetchMock.mockResolvedValueOnce(json(401, {})).mockResolvedValueOnce(json(422, { message: "Invalid credentials" }));
-    await expect(backendRequest("/map/zones", 2)).rejects.toMatchObject({ status: 502 });
-    expect(paths()).toEqual(["/api/v1/map/zones", "/api/v1/login"]);
+    fetchMock.mockImplementation(async () => json(201, { data: { status: "pending" } }));
+    await backendRequest("/public/harassment/reports", { method: "POST", body: { consent: true } });
+    expect(headersOf().get("X-Amane-Proxy-Key")).toBe("shared-key");
   });
 
-  it("turns a 429 on login into a 503 with a capped Retry-After, pauses logins and does not cache it", async () => {
-    vi.useFakeTimers();
+  it("passes 429 and 503 on with their Retry-After", async () => {
     const { backendRequest, fail } = await load();
     vi.spyOn(console, "warn").mockImplementation(() => {});
-    fetchMock.mockResolvedValueOnce(json(429, { message: "Too Many Attempts." }, { "Retry-After": "600" }));
-    const error = await rejection(backendRequest("/map/zones", 3));
-    expect(error).toMatchObject({ status: 503, retryAfter: "60" });
-    const response = fail(error);
-    expect(response.status).toBe(503);
-    expect(response.headers.get("Retry-After")).toBe("60");
+    fetchMock.mockResolvedValue(json(429, { message: "Too Many Attempts." }, { "Retry-After": "120" }));
+    const limited = fail(await rejection(backendRequest("/public/harassment/reports", { method: "POST", body: {} })));
+    expect(limited.status).toBe(429);
+    expect(limited.headers.get("Retry-After")).toBe("120");
 
-    await expect(backendRequest("/map/zones", 4)).rejects.toMatchObject({ status: 503 });
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-
-    await vi.advanceTimersByTimeAsync(60_000);
-    fetchMock.mockResolvedValueOnce(tokenReply("t3")).mockResolvedValueOnce(json(200, { data: [] }));
-    await expect(backendRequest("/map/zones", 3)).resolves.toEqual({ data: [] });
-    expect(paths().slice(1)).toEqual(["/api/v1/login", "/api/v1/map/zones"]);
+    fetchMock.mockReset();
+    fetchMock.mockResolvedValue(json(503, { message: "down" }, { "Retry-After": "30" }));
+    const down = fail(await rejection(backendRequest("/public/harassment/cells/x/flag", { method: "POST", body: {} })));
+    expect(down.status).toBe(503);
+    expect(down.headers.get("Retry-After")).toBe("30");
   });
 });
-
 describe("backendHealthy", () => {
   it("checks /up at the backend root, outside /api/v1", async () => {
     const { backendHealthy } = await load();

@@ -430,6 +430,8 @@ export const en: Messages = {
       flagged: "Thank you. This area will be reviewed.",
       alreadyFlagged: "You have already reported this area.",
       flagError: "Sending failed. Please try again.",
+      flagRateLimited: "You've sent several flags in a short time. Please try again later.",
+      flagUnavailable: "The service is temporarily unavailable. Please try again shortly.",
     },
     listTitle: "List of areas",
     states: {
@@ -542,6 +544,8 @@ export const en: Messages = {
     submitError: "Sending failed. Nothing was saved. Please try again.",
     rateLimited:
       "You have sent several reports in a short time. This report was not saved; please try again in a little while.",
+    invalid: "This report couldn't be accepted. Check the place (inside Morocco), the type and the time, then try again.",
+    unavailable: "The service is temporarily unavailable. Nothing was saved. Please try again shortly.",
     cancelled: "Your answers have been cleared. Nothing was sent.",
     confirmation: {
       title: "Your report has been received.",

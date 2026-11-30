@@ -11,7 +11,7 @@ The Darija and Standard Moroccan Amazigh translations were written without nativ
 
 | File | What | Notes |
 | --- | --- | --- |
-| `src/messages/ary.ts`, `src/messages/zgh.ts` | Whole UI | Priority: `common.quickExit*`, `chat` (empty state, errors, `languageNotice`, emergency box), `privacy`, `mapReport` (consent, anonymity), `harassmentMap.states` (map connection, rate-limit and partial-update messages), `rights` |
+| `src/messages/ary.ts`, `src/messages/zgh.ts` | Whole UI | Priority: `common.quickExit*`, `chat` (empty state, errors, `languageNotice`, emergency box), `privacy`, `mapReport` (consent, anonymity), `harassmentMap.states` (map connection, rate-limit and partial-update messages), `harassmentMap.detail.flagRateLimited`/`flagUnavailable`, `mapReport` `invalid`/`unavailable` (report errors), `rights` |
 | `src/data/violence.ts` | Forms of violence guides | Signs, examples, legal references |
 | `src/data/rights.ts` | Law 103.13 summaries | Legal accuracy first: official terms kept next to the translation |
 | `src/data/pathway.ts` | Support pathway steps | |

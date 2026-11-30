@@ -10,6 +10,7 @@ import {
 import { easeOutSoft } from "@/components/motion/variants";
 import { Button } from "@/components/ui/Button";
 import { flagCell } from "@/lib/api/harassment";
+import { ApiError } from "@/lib/api/errors";
 import type { Messages } from "@/lib/i18n";
 import type {
   HarassmentCategory,
@@ -27,7 +28,7 @@ interface AreaDetailProps {
   t: Messages["harassmentMap"];
 }
 
-type FlagStatus = "idle" | "sending" | "received" | "already-flagged" | "error";
+type FlagStatus = "idle" | "sending" | "received" | "already-flagged" | "error" | "rateLimited" | "unavailable";
 
 function FlagCellButton({
   cellId,
@@ -42,8 +43,9 @@ function FlagCellButton({
     setStatus("sending");
     try {
       setStatus((await flagCell(cellId)).status);
-    } catch {
-      setStatus("error");
+    } catch (error) {
+      const kind = error instanceof ApiError ? error.kind : undefined;
+      setStatus(kind === "rateLimited" || kind === "unavailable" ? kind : "error");
     }
   }
 
@@ -52,9 +54,13 @@ function FlagCellButton({
       ? t.flagged
       : status === "already-flagged"
         ? t.alreadyFlagged
-        : status === "error"
-          ? t.flagError
-          : null;
+        : status === "rateLimited"
+          ? t.flagRateLimited
+          : status === "unavailable"
+            ? t.flagUnavailable
+            : status === "error"
+              ? t.flagError
+              : null;
 
   return (
     <div>

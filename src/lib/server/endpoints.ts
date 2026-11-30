@@ -1,10 +1,11 @@
 /** Himaya paths, relative to the normalized `BACKEND_URL` (`…/api/v1`), except `health`. */
 export const backendEndpoints = {
-  login: "/login",
-  register: "/register",
   chat: "/chat",
-  incidents: "/incidents",
-  mapZones: "/map/zones",
+  publicCells: "/public/harassment/cells",
+  publicReports: "/public/harassment/reports",
+  /** `cellId` must already be validated (geohash-7). */
+  publicFlag: (cellId: string) => `/public/harassment/cells/${encodeURIComponent(cellId)}/flag`,
+  /** Still needs a login token on the backend, so it is not called for now (see services/remote.ts). */
   nearestCenters: "/centers/nearest",
   /** Lives at the backend root, outside `/api/v1`. */
   health: "/up",
