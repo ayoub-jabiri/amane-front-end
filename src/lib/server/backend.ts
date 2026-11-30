@@ -1,5 +1,10 @@
+import "server-only";
 import { createHash, createHmac } from "node:crypto";
-import { parseRetryAfter } from "@/lib/api/client";
+import type { z } from "zod";
+import { parseRetryAfter } from "@/lib/api/errors";
+import { BACKEND_TIMEOUT_MS } from "@/lib/constants";
+import { backendTokenSchema } from "@/lib/schemas/backend";
+import { backendEndpoints } from "@/lib/server/endpoints";
 
 /*
  * Server-only client for the Himaya (Laravel) API. The browser never talks to the backend: it calls
@@ -15,8 +20,8 @@ import { parseRetryAfter } from "@/lib/api/client";
 
 /** Login and register share the backend's 10/min per-IP limit, so keep the pool well under it. */
 const DEFAULT_POOL_SIZE = 5;
-/** Per backend call, including reading the body. Below the chat UI's own timeout. */
-export const BACKEND_TIMEOUT_MS = 20_000;
+/** Per backend call, including reading the body. Below the browser's own timeout (see constants). */
+export { BACKEND_TIMEOUT_MS };
 const HEALTH_TIMEOUT_MS = 5_000;
 /** Pause before the single retry of an idempotent GET (a host waking up from scale-to-zero). */
 const RETRY_DELAY_MS = 1_000;
@@ -136,12 +141,6 @@ export function credentialsFor(slot: number, secret = process.env.BACKEND_ACCOUN
   };
 }
 
-interface Envelope<T> {
-  success?: boolean;
-  message?: string;
-  data?: T;
-}
-
 /** A backend answer whose body was read within the timeout. */
 interface Reply {
   ok: boolean;
@@ -247,9 +246,9 @@ function throttled(reply: Reply): BackendError {
 }
 
 function tokenOf(reply: Reply) {
-  const token = (reply.body as Envelope<{ token?: unknown }> | undefined)?.data?.token;
-  if (typeof token !== "string" || !token) throw new BackendError("The backend returned no token", 502);
-  return token;
+  const parsed = backendTokenSchema.safeParse(reply.body);
+  if (!parsed.success) throw new BackendError("The backend returned no token", 502);
+  return parsed.data.data.token;
 }
 
 /** Account problems are ours, not the visitor's: never pass a 422 from login/register to the browser. */
@@ -267,7 +266,10 @@ async function authenticate(slot: number): Promise<string> {
   if (wait > 0) throw authBusy(wait);
   const credentials = credentialsFor(slot);
   const login = () =>
-    send("/login", { method: "POST", body: JSON.stringify({ phone: credentials.phone, password: credentials.password }) });
+    send(backendEndpoints.login, {
+      method: "POST",
+      body: JSON.stringify({ phone: credentials.phone, password: credentials.password }),
+    });
 
   const first = await login();
   if (first.ok) return tokenOf(first);
@@ -278,7 +280,7 @@ async function authenticate(slot: number): Promise<string> {
     throw authFailure(first, "The service account was rejected by the backend");
   }
 
-  const register = await send("/register", { method: "POST", body: JSON.stringify(credentials) });
+  const register = await send(backendEndpoints.register, { method: "POST", body: JSON.stringify(credentials) });
   if (register.status === 429) throw throttled(register);
   if (register.ok) {
     auth.registered.add(slot);
@@ -312,14 +314,29 @@ function tokenFor(slot: number) {
   return token;
 }
 
-export interface BackendRequestInit {
+export interface BackendRequestInit<S extends z.ZodType = z.ZodType> {
   method?: "GET" | "POST";
   body?: unknown;
   query?: URLSearchParams;
+  /** Validates the response body; a mismatch is a 502 (the details only go to the server logs). */
+  schema?: S;
+}
+
+function validated(path: string, body: unknown, schema: z.ZodType | undefined) {
+  if (!schema) return body;
+  const parsed = schema.safeParse(body);
+  if (parsed.success) return parsed.data;
+  throw new BackendError(`Unexpected response from ${path}`, 502, undefined, { cause: parsed.error });
 }
 
 /** Authenticated call to the backend; logs in again once if the cached token was revoked. */
-export async function backendRequest<T>(path: string, slot: number, init: BackendRequestInit = {}): Promise<T> {
+export async function backendRequest<S extends z.ZodType>(
+  path: string,
+  slot: number,
+  init: BackendRequestInit<S> & { schema: S },
+): Promise<z.infer<S>>;
+export async function backendRequest(path: string, slot: number, init?: BackendRequestInit): Promise<unknown>;
+export async function backendRequest(path: string, slot: number, init: BackendRequestInit = {}): Promise<unknown> {
   const url = init.query && [...init.query].length ? path + "?" + init.query : path;
   for (let attempt = 0; ; attempt++) {
     const pending = tokenFor(slot);
@@ -334,28 +351,30 @@ export async function backendRequest<T>(path: string, slot: number, init: Backen
       continue;
     }
     if (!reply.ok) throw failure(reply, "Backend request to " + path + " failed");
-    return reply.body as T;
+    return validated(path, reply.body, init.schema);
   }
 }
 
 /** Anonymous POST (no token). `ip` is forwarded only so the backend can rate-limit per visitor. */
-export async function backendPublicPost<T>(path: string, body: unknown, ip?: string): Promise<T> {
+export async function backendPublicPost<S extends z.ZodType>(
+  path: string,
+  body: unknown,
+  ip: string | undefined,
+  schema: S,
+): Promise<z.infer<S>>;
+export async function backendPublicPost(path: string, body: unknown, ip?: string): Promise<unknown>;
+export async function backendPublicPost(path: string, body: unknown, ip?: string, schema?: z.ZodType): Promise<unknown> {
   const reply = await send(path, { method: "POST", body: JSON.stringify(body), ip });
   if (!reply.ok) throw failure(reply, "Backend request to " + path + " failed");
-  return reply.body as T;
+  return validated(path, reply.body, schema);
 }
 
 /** Whether the backend's root `/up` check answers 200. Never throws, never retries. */
 export async function backendHealthy(): Promise<boolean> {
   try {
-    const reply = await exchange(backendOrigin() + "/up", { method: "GET" }, HEALTH_TIMEOUT_MS);
+    const reply = await exchange(backendOrigin() + backendEndpoints.health, { method: "GET" }, HEALTH_TIMEOUT_MS);
     return reply.ok;
   } catch {
     return false;
   }
-}
-
-/** Unwraps the `{ success, message, data }` envelope of a Himaya response. */
-export function unwrap<T>(response: Envelope<T>): T {
-  return response.data as T;
 }

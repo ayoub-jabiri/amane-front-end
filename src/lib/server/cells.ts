@@ -1,13 +1,13 @@
+import "server-only";
 import { cacheLife } from "next/cache";
-import { ALL_FILTERS, getCells, groupCellsByCity } from "@/lib/api/harassment";
+import { ALL_FILTERS, groupCellsByCity } from "@/lib/api/harassment/logic";
+import { getCells as demoCells } from "@/lib/api/harassment/mock";
 import { MIN_PUBLISH_REPORTS, USE_API } from "@/lib/constants";
+import { backendZoneCollectionSchema, backendZoneFeatureSchema } from "@/lib/schemas/backend";
 import { backendRequest } from "@/lib/server/backend";
-import {
-  backendCategoriesFor,
-  zoneBoxes,
-  zonesToCells,
-  type ZoneCollection,
-} from "@/lib/server/mappers";
+import { backendEndpoints } from "@/lib/server/endpoints";
+import { backendCategoriesFor, zoneBoxes, zonesToCells, type ZoneCollection } from "@/lib/server/mappers";
+import { validItems } from "@/lib/server/validate";
 import type { HarassmentCell, HarassmentCityArea, HarassmentFilters, Locale, MapBounds } from "@/types";
 
 /** Zones answer for ~30 s on the backend too; this keeps a busy map from exhausting its per-account limit. */
@@ -19,7 +19,8 @@ async function fetchZones(query: URLSearchParams, slot: number): Promise<ZoneCol
   const key = `${slot}?${query}`;
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < CACHE_TTL_MS) return hit.zones;
-  const zones = await backendRequest<ZoneCollection>("/map/zones", slot, { query });
+  const collection = await backendRequest(backendEndpoints.mapZones, slot, { query, schema: backendZoneCollectionSchema });
+  const zones = { features: validItems(collection.features, backendZoneFeatureSchema, "map zones") };
   if (cache.size >= CACHE_MAX_ENTRIES) cache.delete(cache.keys().next().value!);
   cache.set(key, { at: Date.now(), zones });
   return zones;
@@ -65,7 +66,7 @@ async function overviewCells(locale: Locale): Promise<HarassmentCell[]> {
  * component has no base URL), so they read the backend directly; the client keeps using the proxy.
  */
 export async function getOverviewCells(locale: Locale): Promise<HarassmentCell[]> {
-  if (!USE_API) return getCells(null, undefined, { locale });
+  if (!USE_API) return demoCells(null, ALL_FILTERS, locale);
   return overviewCells(locale);
 }
 

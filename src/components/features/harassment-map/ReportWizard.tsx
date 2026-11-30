@@ -26,7 +26,8 @@ import {
 import { easeOutSoft } from "@/components/motion/variants";
 import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
-import { RateLimitedError, submitReport } from "@/lib/api/harassment";
+import { ApiError } from "@/lib/api/errors";
+import { submitReport } from "@/lib/api/harassment";
 import { isInsideMorocco } from "@/lib/geo/morocco";
 import { snapToCell } from "@/lib/geo/snapToCell";
 import type { Messages } from "@/lib/i18n";
@@ -222,7 +223,7 @@ export function ReportWizard({
     } catch (submitError) {
       setStatus("editing");
       setError(
-        submitError instanceof RateLimitedError ? t.rateLimited : t.submitError,
+        submitError instanceof ApiError && submitError.kind === "rateLimited" ? t.rateLimited : t.submitError,
       );
     }
   }

@@ -1,6 +1,8 @@
 import { harassmentCities } from "@/data/harassment";
-import { bandFor, citiesFor, locate } from "@/lib/api/harassment";
+import { bandFor, citiesFor, locate } from "@/lib/api/harassment/logic";
 import { localize } from "@/lib/i18n";
+import { categoryIds, periodIds } from "@/lib/schemas/common";
+import type { SupportCenter, ZoneFeature } from "@/lib/schemas/backend";
 import type {
   HarassmentCategoryId,
   HarassmentCell,
@@ -37,11 +39,11 @@ const BACKEND_CATEGORIES_OF: Record<HarassmentCategoryId, readonly string[]> = {
   "work-study": ["work_study"],
 };
 
-export const CATEGORY_IDS = Object.keys(BACKEND_CATEGORY) as HarassmentCategoryId[];
-export const PERIOD_IDS: readonly HarassmentPeriodId[] = ["morning", "afternoon", "evening", "night"];
+export const CATEGORY_IDS: readonly HarassmentCategoryId[] = categoryIds;
+export const PERIOD_IDS: readonly HarassmentPeriodId[] = periodIds;
 
 export const isCategoryId = (value: unknown): value is HarassmentCategoryId =>
-  typeof value === "string" && (CATEGORY_IDS as string[]).includes(value);
+  typeof value === "string" && (CATEGORY_IDS as readonly string[]).includes(value);
 export const isPeriodId = (value: unknown): value is HarassmentPeriodId =>
   typeof value === "string" && (PERIOD_IDS as readonly string[]).includes(value);
 
@@ -112,15 +114,7 @@ export function zoneBoxes(bounds: Box | null): Box[] {
   return bounds ? boxes.flatMap((box) => intersect(box, bounds) ?? []) : boxes;
 }
 
-export interface ZoneFeature {
-  properties: {
-    cell_id: string;
-    report_count: number;
-    top_categories?: string[];
-    periods?: string[];
-  };
-  geometry: { type: "Point"; coordinates: [number, number] };
-}
+export type { SupportCenter, ZoneFeature };
 
 export interface ZoneCollection {
   features: ZoneFeature[];
@@ -151,15 +145,6 @@ export function zonesToCells(zones: ZoneCollection[], minReports: number, locale
 }
 
 /* ------------------------------------ services ----------------------------------- */
-
-export interface SupportCenter {
-  id: number;
-  name: string;
-  type: string;
-  phone: string;
-  latitude: number;
-  longitude: number;
-}
 
 const CENTER_TYPES: Record<string, { type: ServiceType; label: Record<Locale, string> }> = {
   police: {

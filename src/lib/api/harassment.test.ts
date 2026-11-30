@@ -6,11 +6,11 @@ import {
   flagCell,
   getCells,
   getHarassmentSummary,
-  RateLimitedError,
   resetHarassmentSession,
   selectCells,
   submitReport,
 } from "@/lib/api/harassment";
+import { ApiError } from "@/lib/api/errors";
 import { MIN_PUBLISH_REPORTS, REPORT_RATE_LIMIT } from "@/lib/constants";
 import { snapToCell } from "@/lib/geo/snapToCell";
 import type { HarassmentReport, HarassmentReportInput } from "@/types";
@@ -153,10 +153,20 @@ describe("submitReport", { timeout: 10_000 }, () => {
     ).rejects.toThrow("position");
   });
 
+  it("reports the first invalid field as an `invalid` ApiError", async () => {
+    const error = await submitReport({
+      ...validInput(),
+      category: "unknown" as never,
+      period: "unknown" as never,
+    }).catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({ kind: "invalid", status: 422, message: "category" });
+  });
+
   it("rate-limits bursts of submissions", async () => {
     const input = validInput();
     for (let i = 0; i < REPORT_RATE_LIMIT; i++) await submitReport(input);
-    await expect(submitReport(input)).rejects.toBeInstanceOf(RateLimitedError);
+    await expect(submitReport(input)).rejects.toMatchObject({ kind: "rateLimited", status: 429 });
   });
 });
 

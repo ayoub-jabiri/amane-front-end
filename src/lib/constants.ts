@@ -9,12 +9,19 @@ export const QUICK_EXIT_WINDOW_MS = 1200;
 /**
  * Chat, harassment map and support services come from the Himaya backend (through the same-origin
  * `/api/backend` proxy) when NEXT_PUBLIC_USE_API is "true"; otherwise static demo data is used.
+ * Every other section (rights, violence types, pathway, stats) is always static.
  */
 export const USE_API = process.env.NEXT_PUBLIC_USE_API === "true";
-/** Rights, topics, pathway and stats have no backend endpoints yet: they stay static unless this is "true". */
-export const USE_CONTENT_API = process.env.NEXT_PUBLIC_USE_CONTENT_API === "true";
 /** Same-origin proxy by default (see src/app/api/backend); the Laravel URL itself stays server-side. */
 export const API_URL = process.env.NEXT_PUBLIC_API_URL || "/api/backend";
+
+/**
+ * Timeouts, ordered so the innermost one fires first: the proxy gives up on the backend after
+ * BACKEND_TIMEOUT_MS and answers a clean 504 ("unavailable"), which reaches the browser before
+ * its own API_CLIENT_TIMEOUT_MS abort (shown as a connection error) would.
+ */
+export const BACKEND_TIMEOUT_MS = 20_000;
+export const API_CLIENT_TIMEOUT_MS = 25_000;
 
 /** Simulated latency for the mocked chat endpoint. */
 export const MOCK_CHAT_DELAY_MS = 900;
@@ -22,9 +29,6 @@ export const MOCK_CHAT_DELAY_MS = 900;
 export const CHAT_MAX_LENGTH = 2000;
 /** The character counter appears once a message gets this close to the limit. */
 export const CHAT_COUNTER_THRESHOLD = 200;
-/** A chat request is aborted (and shown as a connection error) after this long. Kept above the
- * proxy's own backend timeout (20 s) so a slow backend shows "unavailable" rather than a network error. */
-export const CHAT_TIMEOUT_MS = 25_000;
 /** Cooldown after a 429 when the server doesn't send `Retry-After` (the API allows 10 messages/min). */
 export const CHAT_RATE_LIMIT_COOLDOWN_S = 30;
 /** Upper bound for any `Retry-After` cooldown shown to the user. */

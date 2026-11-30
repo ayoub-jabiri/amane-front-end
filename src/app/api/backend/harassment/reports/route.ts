@@ -1,26 +1,24 @@
-import { isInsideMorocco } from "@/lib/geo/morocco";
-import { backendRequest, pickSlot } from "@/lib/server/backend";
-import { BACKEND_CATEGORY, isCategoryId, isPeriodId, occurredAtFor } from "@/lib/server/mappers";
-import { fail, invalid, ok } from "@/lib/server/respond";
+import { reportBodySchema } from "@/lib/schemas/harassment";
+import { backendRequest } from "@/lib/server/backend";
+import { backendEndpoints } from "@/lib/server/endpoints";
+import { route } from "@/lib/server/handler";
+import { BACKEND_CATEGORY, occurredAtFor } from "@/lib/server/mappers";
 import type { HarassmentReportResult } from "@/types";
 
-/** POST /api/backend/harassment/reports  { lat, lng, category, period, consent } */
-export async function POST(request: Request) {
-  const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
-  if (!body || body.consent !== true) return invalid("Consent is required");
-  const { lat, lng, category, period } = body;
-  if (typeof lat !== "number" || typeof lng !== "number" || !isInsideMorocco(lat, lng)) {
-    return invalid("The position must be inside Morocco");
-  }
-  if (!isCategoryId(category)) return invalid("Unknown category");
-  if (!isPeriodId(period)) return invalid("Unknown period");
+/** Above BACKEND_TIMEOUT_MS plus a possible login. */
+export const maxDuration = 30;
 
-  try {
-    await backendRequest("/incidents", pickSlot(request.headers), {
+/** POST /api/backend/harassment/reports  { lat, lng, category, period, consent } */
+export const POST = route({
+  source: "json",
+  schema: reportBodySchema,
+  status: 201,
+  run: async ({ position, category, period }, { slot }): Promise<HarassmentReportResult> => {
+    await backendRequest(backendEndpoints.incidents, slot, {
       method: "POST",
       body: {
-        latitude: lat,
-        longitude: lng,
+        latitude: position.lat,
+        longitude: position.lng,
         category: BACKEND_CATEGORY[category],
         threat_level: 2,
         occurred_at: occurredAtFor(period),
@@ -28,8 +26,6 @@ export async function POST(request: Request) {
       },
     });
     // The backend publishes reports after its privacy delay; to the visitor this is always "pending".
-    return ok<HarassmentReportResult>({ status: "pending" }, 201);
-  } catch (error) {
-    return fail(error);
-  }
-}
+    return { status: "pending" };
+  },
+});

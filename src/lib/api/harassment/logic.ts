@@ -1,0 +1,191 @@
+import {
+  harassmentCategories,
+  harassmentCities,
+  harassmentGuidanceLinks,
+  harassmentPeriods,
+  reportBands,
+} from "@/data/harassment";
+import { MIN_PUBLISH_REPORTS } from "@/lib/constants";
+import { snapToCell } from "@/lib/geo/snapToCell";
+import { defaultLocale, localize } from "@/lib/i18n";
+import { categoryIds, periodIds, reportBandIds } from "@/lib/schemas/common";
+import { reportInputSchema } from "@/lib/schemas/harassment";
+import type {
+  GuidanceLink,
+  HarassmentCategory,
+  HarassmentCategoryId,
+  HarassmentCell,
+  HarassmentCity,
+  HarassmentCityArea,
+  HarassmentFilters,
+  HarassmentPeriod,
+  HarassmentPeriodId,
+  HarassmentReport,
+  HarassmentReportInput,
+  Locale,
+  MapBounds,
+  ReportBand,
+  SnappedPosition,
+} from "@/types";
+import { ApiError } from "../errors";
+
+/* Pure helpers of the harassment map, shared by the mock, the remote client and the server mappers. */
+
+/** Landmark labels are only attached to cells within ~600 m of the landmark. */
+const LABEL_RADIUS_DEG = 0.006;
+const MAX_TOP_CATEGORIES = 3;
+
+export const ALL_FILTERS: HarassmentFilters = {
+  category: "all",
+  period: "all",
+};
+
+export function bandFor(count: number): ReportBand | null {
+  if (count < MIN_PUBLISH_REPORTS) return null;
+  if (count <= 5) return "3-5";
+  if (count <= 10) return "6-10";
+  return "11+";
+}
+
+function rankBy<T extends string>(values: T[], order: readonly T[]): T[] {
+  const counts = new Map<T, number>();
+  for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1);
+  return [...counts.keys()].sort((a, b) => counts.get(b)! - counts.get(a)! || order.indexOf(a) - order.indexOf(b));
+}
+
+export const citiesFor = (locale: Locale) => localize<HarassmentCity[]>(harassmentCities, locale);
+
+export function locate(cities: readonly HarassmentCity[], lat: number, lng: number) {
+  let city = cities[0];
+  let cityDistance = Infinity;
+  let label: string | undefined;
+  let labelDistance = LABEL_RADIUS_DEG;
+  for (const candidate of cities) {
+    const distance = Math.hypot(candidate.lat - lat, candidate.lng - lng);
+    if (distance < cityDistance) {
+      city = candidate;
+      cityDistance = distance;
+    }
+    for (const area of candidate.areas) {
+      const d = Math.hypot(area.lat - lat, area.lng - lng);
+      if (d <= labelDistance) {
+        label = area.label;
+        labelDistance = d;
+      }
+    }
+  }
+  return { cityId: city.id, label };
+}
+
+const inBounds = (cell: HarassmentCell, bounds: MapBounds) =>
+  cell.centerLat >= bounds.south &&
+  cell.centerLat <= bounds.north &&
+  cell.centerLng >= bounds.west &&
+  cell.centerLng <= bounds.east;
+
+/**
+ * Pure aggregation: published reports only, filtered, grouped per cell, and suppressed below
+ * MIN_PUBLISH_REPORTS. Pending and hidden reports never influence the output.
+ * Landmark labels are in `locale`.
+ */
+export function selectCells(
+  reports: readonly HarassmentReport[],
+  filters: HarassmentFilters = ALL_FILTERS,
+  bounds?: MapBounds | null,
+  locale: Locale = defaultLocale,
+): HarassmentCell[] {
+  const cities = citiesFor(locale);
+  const groups = new Map<string, HarassmentReport[]>();
+  for (const report of reports) {
+    if (report.status !== "published") continue;
+    if (filters.category !== "all" && report.category !== filters.category) continue;
+    if (filters.period !== "all" && report.period !== filters.period) continue;
+    groups.set(report.cellId, [...(groups.get(report.cellId) ?? []), report]);
+  }
+
+  const cells: HarassmentCell[] = [];
+  for (const [cellId, members] of groups) {
+    const band = bandFor(members.length);
+    if (!band) continue;
+    const { lat, lng } = members[0];
+    const cell: HarassmentCell = {
+      cellId,
+      centerLat: lat,
+      centerLng: lng,
+      band,
+      topCategories: rankBy<HarassmentCategoryId>(
+        members.map((report) => report.category),
+        categoryIds,
+      ).slice(0, MAX_TOP_CATEGORIES),
+      periods: rankBy<HarassmentPeriodId>(
+        members.map((report) => report.period),
+        periodIds,
+      ),
+      ...locate(cities, lat, lng),
+    };
+    if (!bounds || inBounds(cell, bounds)) cells.push(cell);
+  }
+  return cells;
+}
+
+/** City roll-up for the overview: one entry per city with at least one published cell. */
+export function groupCellsByCity(
+  cells: readonly HarassmentCell[],
+  locale: Locale = defaultLocale,
+): HarassmentCityArea[] {
+  const byCity = new Map<string, HarassmentCell[]>();
+  for (const cell of cells) byCity.set(cell.cityId, [...(byCity.get(cell.cityId) ?? []), cell]);
+
+  return citiesFor(locale).flatMap((city) => {
+    const members = byCity.get(city.id);
+    if (!members) return [];
+    const band = members.reduce<ReportBand>(
+      (max, cell) => (reportBandIds.indexOf(cell.band) > reportBandIds.indexOf(max) ? cell.band : max),
+      reportBandIds[0],
+    );
+    return [{ cityId: city.id, name: city.name, x: city.x, y: city.y, band, cellCount: members.length }];
+  });
+}
+
+/* --------------------------------- static content --------------------------------- */
+
+export async function getHarassmentCategories(locale: Locale): Promise<HarassmentCategory[]> {
+  return localize<HarassmentCategory[]>(harassmentCategories, locale);
+}
+
+export async function getHarassmentPeriods(locale: Locale): Promise<HarassmentPeriod[]> {
+  return localize<HarassmentPeriod[]>(harassmentPeriods, locale);
+}
+
+export async function getReportBands(): Promise<ReportBand[]> {
+  return reportBands;
+}
+
+/** Cities and broad public areas for the no-map position picker. */
+export async function getHarassmentCities(locale: Locale): Promise<HarassmentCity[]> {
+  return citiesFor(locale);
+}
+
+export async function getHarassmentGuidanceLinks(locale: Locale): Promise<GuidanceLink[]> {
+  return localize<GuidanceLink[]>(harassmentGuidanceLinks, locale);
+}
+
+/* ------------------------------------- reports ------------------------------------- */
+
+/** A validated report, re-snapped: whatever the client sent, only the cell centre is kept. */
+export interface PreparedReport {
+  position: SnappedPosition;
+  category: HarassmentCategoryId;
+  period: HarassmentPeriodId;
+}
+
+/**
+ * Throws an `invalid` `ApiError` whose message is the first problem, in this order:
+ * "consent-required", "position", "category", "period".
+ */
+export function prepareReport(input: HarassmentReportInput): PreparedReport {
+  const parsed = reportInputSchema.safeParse(input);
+  if (!parsed.success) throw new ApiError(parsed.error.issues[0].message, 422, undefined, "invalid");
+  const { position, category, period } = parsed.data;
+  return { position: snapToCell(position.lat, position.lng), category, period };
+}

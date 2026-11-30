@@ -1,13 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/api/client";
-import { ChatTimeoutError, describeChatError, sendMessage, validateChatMessage } from "@/lib/api/chat";
+import { describeChatError, sendMessage, validateChatMessage } from "@/lib/api/chat";
+import * as chatMock from "@/lib/api/chat/mock";
+import * as chatRemote from "@/lib/api/chat/remote";
 import { CHAT_MAX_LENGTH, CHAT_RATE_LIMIT_COOLDOWN_S } from "@/lib/constants";
 
 vi.mock("@/lib/constants", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/constants")>()),
   USE_API: true,
   API_URL: "/api/backend",
-  CHAT_TIMEOUT_MS: 50,
+  API_CLIENT_TIMEOUT_MS: 50,
 }));
 
 const fetchMock = vi.fn<typeof fetch>();
@@ -42,12 +44,13 @@ describe("sendMessage (API mode)", () => {
 
     expect(reply).toEqual({ id: expect.any(String), role: "assistant", content: "Line 1\n- point" });
     const [url, init] = fetchMock.mock.calls[0];
-    expect(url).toBe("/api/backend/chat?locale=fr");
+    expect(url).toBe("/api/backend/chat");
     expect(init?.method).toBe("POST");
     expect(JSON.parse(String(init?.body))).toEqual({ message: "Hello" });
     expect(init?.credentials).toBe("omit");
     const headers = new Headers(init?.headers);
     expect(headers.has("Authorization")).toBe(false);
+    expect(headers.has("Accept-Language")).toBe(false);
   });
 
   it("rejects empty and too-long messages without calling the API", async () => {
@@ -96,7 +99,8 @@ describe("sendMessage (API mode)", () => {
         ),
     );
     const timeout = await failure(sendMessage("hi", "en"));
-    expect(timeout).toBeInstanceOf(ChatTimeoutError);
+    expect(timeout).toBeInstanceOf(ApiError);
+    expect(timeout).toMatchObject({ kind: "timeout" });
     expect(describeChatError(timeout)).toEqual({ kind: "network" });
   });
 
@@ -115,6 +119,26 @@ describe("sendMessage (API mode)", () => {
 
   it("treats a response without an answer as an error", async () => {
     fetchMock.mockResolvedValueOnce(json(200, { success: true, message: "OK", data: {} }));
-    expect(describeChatError(await failure(sendMessage("hi", "en")))).toEqual({ kind: "generic" });
+    const error = await failure(sendMessage("hi", "en"));
+    expect(error).toMatchObject({ kind: "invalid-response" });
+    expect(describeChatError(error)).toEqual({ kind: "generic" });
+  });
+});
+
+describe("chat implementations", () => {
+  it("mock and remote expose the same functions", () => {
+    expect(Object.keys(chatMock).sort()).toEqual(Object.keys(chatRemote).sort());
+  });
+});
+
+describe("describeChatError", () => {
+  it("maps every error kind to what the chat shows", () => {
+    expect(describeChatError(new ApiError("x", 0, undefined, "timeout"))).toEqual({ kind: "network" });
+    expect(describeChatError(new TypeError("Failed to fetch"))).toEqual({ kind: "network" });
+    expect(describeChatError(new ApiError("x", 422))).toEqual({ kind: "invalid" });
+    expect(describeChatError(new ApiError("x", 429, 500))).toEqual({ kind: "rateLimited", cooldown: 120 });
+    expect(describeChatError(new ApiError("x", 504))).toEqual({ kind: "unavailable" });
+    expect(describeChatError(new ApiError("x", 502, undefined, "invalid-response"))).toEqual({ kind: "generic" });
+    expect(describeChatError(new Error("boom"))).toEqual({ kind: "generic" });
   });
 });

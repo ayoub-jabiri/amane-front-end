@@ -1,6 +1,9 @@
+import "server-only";
 import { harassmentCities } from "@/data/harassment";
+import { backendCentersSchema, backendSupportCenterSchema, type SupportCenter } from "@/lib/schemas/backend";
 import { backendRequest } from "@/lib/server/backend";
-import type { SupportCenter } from "@/lib/server/mappers";
+import { backendEndpoints } from "@/lib/server/endpoints";
+import { validItems } from "@/lib/server/validate";
 
 const NEAREST_LIMIT = 50;
 /** Centers are shared, public listings: one technical account is enough for all of them. */
@@ -13,7 +16,8 @@ const CENTERS_SLOT = 0;
 export async function fetchSupportCenters(): Promise<SupportCenter[]> {
   const lists = await Promise.all(
     harassmentCities.map((city) =>
-      backendRequest<{ data: SupportCenter[] }>("/centers/nearest", CENTERS_SLOT, {
+      backendRequest(backendEndpoints.nearestCenters, CENTERS_SLOT, {
+        schema: backendCentersSchema,
         query: new URLSearchParams({
           latitude: String(city.lat),
           longitude: String(city.lng),
@@ -22,5 +26,10 @@ export async function fetchSupportCenters(): Promise<SupportCenter[]> {
       }),
     ),
   );
-  return [...new Map(lists.flatMap((list) => list.data).map((center) => [center.id, center])).values()];
+  const centers = validItems(
+    lists.flatMap((list) => list.data),
+    backendSupportCenterSchema,
+    "support centers",
+  );
+  return [...new Map(centers.map((center) => [center.id, center])).values()];
 }

@@ -8,14 +8,13 @@ With `NEXT_PUBLIC_USE_API=true` the chat, the harassment map (cells, reports, fl
 2. Set `NEXT_PUBLIC_USE_API=true`, `BACKEND_URL` (the hosted API, `https://<your-backend-host>/api/v1`, or a local Laravel such as `http://localhost:8000/api/v1`) and a random `BACKEND_ACCOUNT_SECRET`.
 3. `npm run dev`, then check `GET /api/backend/health`.
 
-Rights, topics, pathway and stats have no backend endpoints yet and stay static (`NEXT_PUBLIC_USE_CONTENT_API`).
+`NEXT_PUBLIC_USE_API=true` switches chat, the harassment map (cells, reports, flags) and the support centers on the services page to the backend; with `false` they use static demo data. Rights, violence types, the pathway and stats are always static: the backend has no endpoints for them.
 
 ### Environment variables
 
 | Variable | Where | Example | Notes |
 | --- | --- | --- | --- |
 | `NEXT_PUBLIC_USE_API` | public, build time | `true` | Changing it needs a rebuild. |
-| `NEXT_PUBLIC_USE_CONTENT_API` | public, build time | `false` | The backend has no content endpoints. |
 | `NEXT_PUBLIC_API_URL` | public, build time | *(empty)* | Keep empty so the browser uses `/api/backend`. Never the backend URL. |
 | `NEXT_PUBLIC_SITE_URL` | public, build time | `https://<your-site-host>` | Absolute metadata URLs. |
 | `NEXT_PUBLIC_MAP_STYLE_URL`, `NEXT_PUBLIC_MAP_ATTRIBUTION` | public, build time | *(empty)* | Map style overrides. |
