@@ -243,6 +243,7 @@ export function ChatWindow({ helplines, t, servicesT }: ChatWindowProps) {
           sendLabel={t.send}
           hint={t.inputHint}
           counter={t.counter}
+          voice={t.voice}
           disabled={pending}
           sendBlocked={cooldown > 0}
           onSend={handleSend}

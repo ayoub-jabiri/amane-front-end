@@ -11,13 +11,13 @@ The Darija and Standard Moroccan Amazigh translations were written without nativ
 
 | File | What | Notes |
 | --- | --- | --- |
-| `src/messages/ary.ts`, `src/messages/zgh.ts` | Whole UI | Priority: `common.quickExit*`, `chat` (empty state, errors, `languageNotice`, emergency box), `privacy`, `mapReport` (consent, anonymity), `harassmentMap.states` (map connection, rate-limit and partial-update messages), `harassmentMap.detail.flagRateLimited`/`flagUnavailable`, `mapReport` `invalid`/`unavailable` (report errors), `rights` |
+| `src/messages/ary.ts`, `src/messages/zgh.ts` | Whole UI | Priority: `common.quickExit*`, `chat` (empty state, errors, `languageNotice`, emergency box, `voice`: microphone labels, privacy line and recording errors), `privacy`, `mapReport` (consent, anonymity), `harassmentMap.states` (map connection, rate-limit and partial-update messages), `harassmentMap.detail.flagRateLimited`/`flagUnavailable`, `mapReport` `invalid`/`unavailable` (report errors), `rights` |
 | `src/data/violence.ts` | Forms of violence guides | Signs, examples, legal references |
 | `src/data/rights.ts` | Law 103.13 summaries | Legal accuracy first: official terms kept next to the translation |
 | `src/data/pathway.ts` | Support pathway steps | |
 | `src/data/services.ts` | Service descriptions, regions | Official names kept as is (French form in `zgh`) |
 | `src/data/harassment.ts` | Map categories, periods, cities, landmarks | City names in Tifinagh |
-| `src/data/navigation.ts`, `stats.ts`, `chat.ts` | Navigation labels, stats, local test answer | Navigation labels must stay short |
+| `src/data/navigation.ts`, `stats.ts`, `chat.ts` | Navigation labels, stats, local test answer and sample voice transcript | Navigation labels must stay short |
 | `src/lib/server/mappers.ts` | `CENTER_TYPES` labels for backend centers | |
 
 Never change phone numbers, legal references, URLs or institution names while reviewing. `npm run test` checks that keys match `ar.ts`, that `zgh` contains no Arabic script, and that every data record has all five languages.

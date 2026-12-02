@@ -38,6 +38,16 @@ A browser call goes `src/lib/api/<feature>/index.ts` → `apiRequest` (`src/lib/
 The public endpoints are rate limited per visitor IP by the backend (cells 60/min, reports 5/hour and 15/day, flags 10/hour). Every call therefore forwards the visitor's IP in `X-Forwarded-For`: only the first hop set by the hosting proxy, and only if it is a well-formed IP (`clientIp` in `src/lib/server/backend.ts`); a client-supplied chain is never passed on. Nothing else about the visitor is sent, and reports carry only `lat`, `lng`, `category`, `period` and `consent`.
 
 For the backend to use that header it must trust this server: either through its `TRUSTED_PROXIES` setting, or by checking the shared `X-Amane-Proxy-Key` header (`BACKEND_PROXY_KEY`). Otherwise every visitor shares this server's IP and its limits. The front end's hosting proxy should overwrite (not append to) any `X-Forwarded-For` sent by clients.
+
+### Voice messages
+
+The chat's microphone button records up to 60 s (`VOICE_MAX_SECONDS`; recordings under 1 s are refused) with the browser's `MediaRecorder`, then posts it as `multipart/form-data` (`audio`, optional `language` `ar`|`fr`|`en`) to `POST /api/backend/chat/transcribe`. The returned text is put in the message box for the user to check and edit: it is never sent automatically. The button is hidden when the browser cannot record.
+
+- Limits: 2 MB (`VOICE_MAX_BYTES`); `audio/webm`, `audio/ogg`, `audio/mp4`, `audio/mpeg`, `audio/wav`. The browser and the proxy route both check them (413/415/422) before anything reaches the backend.
+- Privacy: the audio is kept in memory only for the upload, never stored or logged, and the microphone is released as soon as recording stops, is cancelled or the page is left. Transcripts are not logged either.
+- With `NEXT_PUBLIC_USE_API=false` a local sample transcript is returned.
+- **Backend dependency:** the proxy forwards to the backend's `POST /chat/transcribe` (anonymous, throttled per IP like `/chat`, same fields and limits, answering `{ "data": { "text": "..." } }` with an empty text when no speech is heard, and 413/415/422/429/503 errors). Until the backend provides it, its 404 is shown as "voice input is temporarily unavailable".
+
 ## Languages
 
 Every page lives under a locale prefix: `/ar` (Arabic, default, RTL), `/ary` (Moroccan Darija in Arabic script, RTL), `/zgh` (Standard Moroccan Amazigh in Tifinagh, LTR), `/fr` and `/en`. `ary` and `zgh` are the ISO 639-3 codes the browsers and `Accept-Language` use for these languages; other Amazigh tags (`tzm`, `ber`, `shi`, `kab`, `rif`) are served by `zgh`.

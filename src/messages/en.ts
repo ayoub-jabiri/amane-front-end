@@ -304,6 +304,29 @@ export const en: Messages = {
         "Amane is temporarily unavailable. Please try again shortly. Meanwhile, you can find a support service or call a helpline.",
       generic: "Something went wrong. Please try again.",
     },
+    voice: {
+      start: "Record a voice message",
+      stop: "Stop recording",
+      cancel: "Cancel",
+      requesting: "Allow the microphone to start recording…",
+      recording: "Recording {time}",
+      remaining: "{seconds} s left",
+      transcribing: "Turning your voice into text…",
+      ready: "Your message is in the text box. Check it, then send.",
+      privacy: "Your voice is only used to write your message and is not stored.",
+      errors: {
+        permissionDenied:
+          "Microphone access is blocked. Allow it from the lock icon next to the address bar (or in your browser settings), then try again.",
+        noMicrophone: "No microphone was found. Connect one, or type your question.",
+        unsupported: "This browser doesn't support voice messages. Please type your question.",
+        tooShort: "The recording was too short. Start speaking once the timer runs, and talk a little longer.",
+        tooLarge: "The recording is too long. Please keep it under {max} seconds.",
+        failed: "We couldn't turn your recording into text. Try again somewhere quieter, or type your question.",
+        rateLimited: "You've sent many voice messages in a short time. Please wait a moment, or type your question.",
+        unavailable: "Voice messages are temporarily unavailable. You can type your question instead.",
+        network: "Voice messages need an internet connection. Check your connection and try again.",
+      },
+    },
     disclaimer:
       "Amane can make mistakes. Check the sources and seek specialist guidance when needed. This is not an emergency service or legal advice.",
     languageNotice:

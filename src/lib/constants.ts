@@ -39,6 +39,19 @@ export const CHAT_MAX_COOLDOWN_S = 120;
  */
 export const CHAT_LOW_ACCURACY_LOCALES: readonly Locale[] = ["zgh"];
 
+/** Voice messages are recorded, turned into text, then edited and sent like typed questions. */
+export const VOICE_MAX_SECONDS = 60;
+/** Shorter recordings are ignored (an accidental tap). */
+export const VOICE_MIN_SECONDS = 1;
+/** The remaining time is shown once a recording gets this close to the limit. */
+export const VOICE_WARNING_SECONDS = 10;
+/** Upload limit of `POST /api/backend/chat/transcribe`; 60 s of Opus is well under it. */
+export const VOICE_MAX_BYTES = 2 * 1024 * 1024;
+/** Container types accepted by the proxy (codec parameters such as `;codecs=opus` are ignored). */
+export const VOICE_MIME_TYPES = ["audio/webm", "audio/ogg", "audio/mp4", "audio/mpeg", "audio/wav"] as const;
+/** Simulated latency for the mocked transcription. */
+export const MOCK_TRANSCRIBE_DELAY_MS = 1200;
+
 /** A harassment-map cell is only shown once it has this many published reports. */
 export const MIN_PUBLISH_REPORTS = 3;
 /**

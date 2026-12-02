@@ -3,8 +3,10 @@ import { afterEach } from "vitest";
 
 afterEach(() => cleanup());
 
-// jsdom lacks these browser APIs used by motion.
-if (!window.matchMedia) {
+// jsdom lacks these browser APIs used by motion. Node-environment tests have no window.
+const hasWindow = typeof window !== "undefined";
+
+if (hasWindow && !window.matchMedia) {
   window.matchMedia = (query: string) =>
     ({
       matches: false,
@@ -18,7 +20,7 @@ if (!window.matchMedia) {
     }) as MediaQueryList;
 }
 
-if (!("IntersectionObserver" in window)) {
+if (hasWindow && !("IntersectionObserver" in window)) {
   class IntersectionObserverStub {
     observe() {}
     unobserve() {}

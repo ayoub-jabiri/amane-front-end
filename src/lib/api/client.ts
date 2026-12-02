@@ -11,7 +11,7 @@ export interface ApiRequestOptions<T extends z.ZodType> {
   /** Validates the envelope's `data`; a mismatch is an `invalid-response` error. */
   schema: T;
   method?: "GET" | "POST";
-  /** Sent as JSON. */
+  /** Sent as JSON, or as multipart when it is `FormData` (the browser sets the boundary). */
   body?: unknown;
   /** Aborting it rejects with the original `AbortError` (not an `ApiError`). */
   signal?: AbortSignal;
@@ -37,16 +37,18 @@ export async function apiRequest<T extends z.ZodType>(
   const forwardAbort = () => controller.abort(signal?.reason);
   if (signal?.aborted) forwardAbort();
   signal?.addEventListener("abort", forwardAbort, { once: true });
+  const isForm = typeof FormData !== "undefined" && body instanceof FormData;
+  const isJson = body !== undefined && !isForm;
 
   try {
     const res = await fetch(url, {
       method,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: isForm ? (body as FormData) : isJson ? JSON.stringify(body) : undefined,
       credentials: "omit",
       signal: controller.signal,
       headers: {
         Accept: "application/json",
-        ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+        ...(isJson ? { "Content-Type": "application/json" } : {}),
         ...(locale ? { "Accept-Language": localeConfig[locale].htmlLang } : {}),
       },
     });

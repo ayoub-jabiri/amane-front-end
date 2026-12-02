@@ -11,3 +11,12 @@ export const mockAnswer: Localized = {
   en: "This is a local test answer, because the assistant isn't connected right now.\n\nIn the meantime, you can:\n- explore the guides on forms of violence and the My rights page\n- find a support service in the services directory",
   fr: "Ceci est une réponse de test locale, car l'assistant n'est pas connecté pour le moment.\n\nEn attendant, vous pouvez :\n- consulter les guides sur les formes de violence et la page Mes droits\n- trouver une structure de soutien dans l'annuaire des services",
 };
+
+/** What the local mock "hears" in a voice message, placed in the input like a real transcript. */
+export const mockTranscript: Localized = {
+  ar: "ماذا يمكنني فعله إذا تعرضت للتحرش في الشارع؟",
+  ary: "شنو نقدر ندير إلا تحرشو بيا فالزنقة؟",
+  zgh: "ⵎⴰⴷ ⵣⵎⵔⵖ ⴰⴷ ⴳⵖ ⵎⴽ ⵉⵢⵉ ⵉⵙⵙⵓⵇⵙ ⴽⵔⴰ ⵢⴰⵏ ⴳ ⵓⴱⵔⵉⴷ?",
+  en: "What can I do if I'm harassed in the street?",
+  fr: "Que faire si je subis du harcèlement dans la rue ?",
+};

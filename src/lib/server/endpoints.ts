@@ -1,6 +1,8 @@
 /** Himaya paths, relative to the normalized `BACKEND_URL` (`…/api/v1`), except `health`. */
 export const backendEndpoints = {
   chat: "/chat",
+  /** Not on the backend yet: multipart `audio` (+ optional `language`) -> `{ data: { text } }`. */
+  chatTranscribe: "/chat/transcribe",
   publicCells: "/public/harassment/cells",
   publicReports: "/public/harassment/reports",
   /** `cellId` must already be validated (geohash-7). */

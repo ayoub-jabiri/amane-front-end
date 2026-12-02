@@ -3,8 +3,11 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { ChatWindow } from "@/components/features/chat/ChatWindow";
 import { LocaleProvider } from "@/components/i18n/LocaleProvider";
+import { installFakeMicrophone, removeFakeMicrophone } from "@/hooks/fakeMediaRecorder";
 import { ApiError } from "@/lib/api/client";
 import { en } from "@/messages/en";
+import { fr } from "@/messages/fr";
+import type { Messages } from "@/lib/i18n";
 import type { ChatMessage, Locale, SupportService } from "@/types";
 
 vi.mock("next/navigation", () => ({
@@ -13,9 +16,11 @@ vi.mock("next/navigation", () => ({
 }));
 
 const sendMessage = vi.hoisted(() => vi.fn());
+const transcribe = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/api/chat", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/api/chat")>()),
   sendMessage,
+  transcribe,
 }));
 
 const t = en.chat;
@@ -39,10 +44,10 @@ function reply(content: string): ChatMessage {
   return { id: Math.random().toString(36), role: "assistant", content };
 }
 
-function renderChat(locale: Locale = "en") {
+function renderChat(locale: Locale = "en", messages: Messages = en) {
   render(
-    <LocaleProvider locale={locale} messages={{ states: en.states }}>
-      <ChatWindow helplines={[helpline]} t={t} servicesT={en.services} />
+    <LocaleProvider locale={locale} messages={{ states: messages.states }}>
+      <ChatWindow helplines={[helpline]} t={messages.chat} servicesT={messages.services} />
     </LocaleProvider>,
   );
   return userEvent.setup();
@@ -54,6 +59,9 @@ const input = () => screen.getByRole("textbox", { name: t.inputLabel });
 
 afterEach(() => {
   sendMessage.mockReset();
+  transcribe.mockReset();
+  removeFakeMicrophone();
+  vi.restoreAllMocks();
 });
 
 beforeAll(() => {
@@ -161,5 +169,47 @@ describe("ChatWindow", () => {
 
     expect((await screen.findByRole("alert")).textContent).toBe(t.errors.unavailable);
     expect(screen.getByRole("link", { name: t.servicesLink }).getAttribute("href")).toBe("/en/services");
+  });
+});
+
+describe("ChatWindow voice messages", () => {
+  /** Records for two (mocked) seconds, then stops. */
+  async function recordVoice(user: ReturnType<typeof userEvent.setup>, voice = t.voice) {
+    let now = 0;
+    vi.spyOn(Date, "now").mockImplementation(() => now);
+    await user.click(screen.getByRole("button", { name: voice.start }));
+    const stop = await screen.findByRole("button", { name: voice.stop });
+    expect(screen.getByText(voice.privacy)).toBeTruthy();
+    now = 2_000;
+    await user.click(stop);
+  }
+
+  it("hides the microphone where recording is unsupported", () => {
+    renderChat();
+    expect(screen.queryByRole("button", { name: t.voice.start })).toBeNull();
+  });
+
+  it("puts the transcript in the input without sending it", async () => {
+    const { track } = installFakeMicrophone();
+    transcribe.mockResolvedValue("How do I file a complaint?");
+    const user = renderChat();
+    await user.type(input(), "Hello.");
+    await recordVoice(user);
+
+    await waitFor(() => expect((input() as HTMLTextAreaElement).value).toBe("Hello. How do I file a complaint?"));
+    expect(transcribe).toHaveBeenCalledWith(expect.any(Blob), expect.objectContaining({ locale: "en" }));
+    expect(track.stop).toHaveBeenCalled();
+    expect(sendMessage).not.toHaveBeenCalled();
+    expect(bubbles()).toHaveLength(0);
+    expect(screen.getByText(t.voice.ready)).toBeTruthy();
+  });
+
+  it("shows localized voice errors", async () => {
+    installFakeMicrophone();
+    transcribe.mockRejectedValue(new ApiError("Too Many Attempts.", 429));
+    const user = renderChat("fr", fr);
+    await recordVoice(user, fr.chat.voice);
+    expect((await screen.findByRole("alert")).textContent).toBe(fr.chat.voice.errors.rateLimited);
+    expect(transcribe).toHaveBeenCalledWith(expect.any(Blob), expect.objectContaining({ locale: "fr" }));
   });
 });

@@ -145,7 +145,8 @@ async function exchange(url: string, init: RequestInit, timeoutMs: number): Prom
 
 interface SendInit {
   method: "GET" | "POST";
-  body?: string;
+  /** JSON text, or multipart `FormData` (fetch sets its own `Content-Type` with the boundary). */
+  body?: string | FormData;
   ip?: string;
 }
 
@@ -158,7 +159,7 @@ async function send(path: string, { method, body, ip }: SendInit): Promise<Reply
     body,
     headers: {
       Accept: "application/json",
-      ...(body ? { "Content-Type": "application/json" } : {}),
+      ...(typeof body === "string" ? { "Content-Type": "application/json" } : {}),
       ...(ip ? { "X-Forwarded-For": ip } : {}),
       ...(proxyKey ? { [PROXY_KEY_HEADER]: proxyKey } : {}),
     },
@@ -185,6 +186,7 @@ async function send(path: string, { method, body, ip }: SendInit): Promise<Reply
 
 export interface BackendRequestInit<S extends z.ZodType = z.ZodType> {
   method?: "GET" | "POST";
+  /** Sent as JSON, or as multipart when it is `FormData`. */
   body?: unknown;
   query?: URLSearchParams;
   /** The visitor's IP (see `clientIp`), for the backend's per-IP rate limits. */
@@ -211,9 +213,10 @@ export async function backendRequest<S extends z.ZodType>(
 export async function backendRequest(path: string, init?: BackendRequestInit): Promise<unknown>;
 export async function backendRequest(path: string, init: BackendRequestInit = {}): Promise<unknown> {
   const url = init.query && [...init.query].length ? path + "?" + init.query : path;
+  const body = init.body;
   const reply = await send(url, {
     method: init.method ?? "GET",
-    body: init.body === undefined ? undefined : JSON.stringify(init.body),
+    body: body === undefined ? undefined : body instanceof FormData ? body : JSON.stringify(body),
     ip: init.ip,
   });
   if (!reply.ok) throw failure(reply, "Backend request to " + path + " failed");

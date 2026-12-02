@@ -318,6 +318,29 @@ export const fr: Messages = {
         "Amane est momentanément indisponible. Réessayez dans un instant. En attendant, vous pouvez trouver une structure de soutien ou appeler une ligne d'écoute.",
       generic: "Une erreur inattendue s'est produite. Veuillez réessayer.",
     },
+    voice: {
+      start: "Enregistrer un message vocal",
+      stop: "Arrêter l'enregistrement",
+      cancel: "Annuler",
+      requesting: "Autorisez le micro pour commencer l'enregistrement…",
+      recording: "Enregistrement {time}",
+      remaining: "Encore {seconds} s",
+      transcribing: "Transcription de votre voix…",
+      ready: "Votre message est dans la zone de saisie. Relisez-le, puis envoyez-le.",
+      privacy: "Votre voix sert uniquement à écrire votre message et n'est pas conservée.",
+      errors: {
+        permissionDenied:
+          "L'accès au micro est bloqué. Autorisez-le via l'icône de cadenas près de la barre d'adresse (ou dans les réglages du navigateur), puis réessayez.",
+        noMicrophone: "Aucun micro n'a été détecté. Branchez-en un, ou écrivez votre question.",
+        unsupported: "Ce navigateur ne permet pas les messages vocaux. Veuillez écrire votre question.",
+        tooShort: "L'enregistrement est trop court. Parlez une fois le minuteur lancé, un peu plus longtemps.",
+        tooLarge: "L'enregistrement est trop long. Limitez-le à {max} secondes.",
+        failed: "Impossible de transcrire l'enregistrement. Réessayez dans un endroit plus calme, ou écrivez votre question.",
+        rateLimited: "Vous avez envoyé beaucoup de messages vocaux en peu de temps. Patientez un instant, ou écrivez votre question.",
+        unavailable: "Les messages vocaux sont momentanément indisponibles. Vous pouvez écrire votre question.",
+        network: "Les messages vocaux nécessitent une connexion internet. Vérifiez votre connexion puis réessayez.",
+      },
+    },
     disclaimer:
       "Amane peut se tromper. Vérifiez les sources et demandez l'avis de spécialistes si nécessaire. Ce n'est ni un service d'urgence ni un conseil juridique.",
     languageNotice:
