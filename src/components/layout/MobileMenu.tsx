@@ -2,7 +2,8 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { Menu, X } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { useDirection } from "@/components/i18n/LocaleProvider";
 import { Link, usePathname } from "@/components/i18n/navigation";
 import { easeOutSoft } from "@/components/motion/variants";
@@ -18,6 +19,8 @@ interface MobileMenuProps {
     /** Extra content at the bottom of the drawer (language switcher, notices). */
     footer?: ReactNode;
 }
+
+const noopSubscribe = () => () => {};
 
 /** Slide-in navigation drawer for screens below `lg`. */
 export function MobileMenu({
@@ -60,8 +63,10 @@ export function MobileMenu({
         };
     }, [open]);
 
-    // The drawer sits on the inline-start edge and slides in from it.
-    const offscreen = useDirection() === "rtl" ? "100%" : "-100%";
+    // The drawer sits on the inline-end edge, next to its trigger, and slides in from it.
+    const offscreen = useDirection() === "rtl" ? "-100%" : "100%";
+    // The header's backdrop-filter would trap `fixed` children inside it, so the drawer is portalled to <body>.
+    const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
 
     return (
         <div className="lg:hidden">
@@ -77,12 +82,13 @@ export function MobileMenu({
                 <Menu aria-hidden="true" size={24} strokeWidth={1.75} />
             </button>
 
+            {mounted ? createPortal(
             <AnimatePresence>
                 {open ? (
                     <>
                         <motion.div
                             key="backdrop"
-                            className="fixed inset-0 z-40 bg-navy-deep/40"
+                            className="fixed inset-0 z-40 bg-navy-deep/40 lg:hidden"
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
@@ -97,7 +103,7 @@ export function MobileMenu({
                             role="dialog"
                             aria-modal="true"
                             aria-label={label}
-                            className="fixed inset-y-0 start-0 z-50 flex w-[min(86vw,22rem)] flex-col bg-white p-6 shadow-soft"
+                            className="fixed inset-y-0 end-0 z-50 flex w-[min(86vw,22rem)] flex-col bg-white p-6 shadow-soft lg:hidden"
                             initial={{ x: offscreen, opacity: 0.6 }}
                             animate={{ x: 0, opacity: 1 }}
                             exit={{ x: offscreen, opacity: 0.6 }}
@@ -167,7 +173,9 @@ export function MobileMenu({
                         </motion.div>
                     </>
                 ) : null}
-            </AnimatePresence>
+            </AnimatePresence>,
+            document.body
+            ) : null}
         </div>
     );
 }
