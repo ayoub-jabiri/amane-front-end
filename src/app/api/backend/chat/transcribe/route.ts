@@ -104,7 +104,7 @@ export const POST = route({
     } catch (error) {
       if (error instanceof BackendError) {
         if (error.status === 413 || error.status === 415) return reject(error.status, error.message);
-        // Until the backend ships the endpoint, voice input reads as "temporarily unavailable".
+        // Safety net: an older backend deployment without this route should read as "temporarily unavailable", not a raw 404.
         if (error.status === 404 || error.status === 405) {
           throw new BackendError("Voice transcription is not available on the backend", 503);
         }

@@ -12,7 +12,7 @@ const numeric = z.union([z.number(), z.string().trim().min(1).transform(Number)]
 /** `POST /chat`. */
 export const backendChatSchema = z.object({ data: chatAnswerSchema });
 
-/** `POST /chat/transcribe` (to be added on the backend): `{ data: { text } }`. */
+/** `POST /chat/transcribe`: `{ data: { text } }`. */
 export const backendTranscriptSchema = z.object({ data: transcriptSchema });
 
 /** `GET /public/harassment/cells`: `{ data: Cell[] }`. Cells are checked one by one. */

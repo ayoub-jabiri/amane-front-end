@@ -46,7 +46,7 @@ The chat's microphone button records up to 60 s (`VOICE_MAX_SECONDS`; recordings
 - Limits: 2 MB (`VOICE_MAX_BYTES`); `audio/webm`, `audio/ogg`, `audio/mp4`, `audio/mpeg`, `audio/wav`. The browser and the proxy route both check them (413/415/422) before anything reaches the backend.
 - Privacy: the audio is kept in memory only for the upload, never stored or logged, and the microphone is released as soon as recording stops, is cancelled or the page is left. Transcripts are not logged either.
 - With `NEXT_PUBLIC_USE_API=false` a local sample transcript is returned.
-- **Backend dependency:** the proxy forwards to the backend's `POST /chat/transcribe` (anonymous, throttled per IP like `/chat`, same fields and limits, answering `{ "data": { "text": "..." } }` with an empty text when no speech is heard, and 413/415/422/429/503 errors). Until the backend provides it, its 404 is shown as "voice input is temporarily unavailable".
+- **Backend:** the proxy forwards to the backend's `POST /chat/transcribe` (anonymous, rate-limited per IP like `/chat`, same fields and limits, answering `{ "data": { "text": "..." } }` with an empty text when no speech is heard, and 413/415/422/429/503 errors). An older backend deployment without that route answers 404, which is shown as "voice input is temporarily unavailable".
 
 ## Languages
 

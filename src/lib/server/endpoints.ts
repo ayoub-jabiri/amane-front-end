@@ -1,7 +1,7 @@
 /** Himaya paths, relative to the normalized `BACKEND_URL` (`…/api/v1`), except `health`. */
 export const backendEndpoints = {
   chat: "/chat",
-  /** Not on the backend yet: multipart `audio` (+ optional `language`) -> `{ data: { text } }`. */
+  /** Multipart `audio` (+ optional `language`) -> `{ data: { text } }`. Anonymous, rate-limited per IP by the backend. */
   chatTranscribe: "/chat/transcribe",
   publicCells: "/public/harassment/cells",
   publicReports: "/public/harassment/reports",

@@ -96,7 +96,7 @@ describe("transcribe route", () => {
     }
   });
 
-  it("answers 503 while the backend has no transcription endpoint", async () => {
+  it("answers 503 when an older backend has no transcription endpoint", async () => {
     fetchMock.mockResolvedValue(json(404, { message: "Not Found" }));
     expect((await post(voiceForm())).status).toBe(503);
   });
