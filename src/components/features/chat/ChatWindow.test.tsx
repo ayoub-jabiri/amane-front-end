@@ -221,6 +221,20 @@ describe("ChatWindow", () => {
     expect(screen.getByText(t.languageNotice)).toBeTruthy();
   });
 
+  it("renders the answer's line breaks with CSS, as one text node, without <br> or HTML", async () => {
+    const answer = "Salam, 19 = Lbulis\n\n1. Chahada n udbib\n2. Chikaya dar Lwakil n Ugllid";
+    sendMessage.mockResolvedValue(reply(answer));
+    const user = renderChat();
+
+    await user.type(input(), "Salam{Enter}");
+    await screen.findByText((_, element) => element?.tagName === "P" && element.textContent === answer);
+
+    const paragraph = within(log()).getByText((_, element) => element?.tagName === "P" && element.textContent === answer);
+    expect(paragraph.className).toContain("whitespace-pre-wrap");
+    expect(paragraph.childNodes).toHaveLength(1);
+    expect(log().querySelector("br")).toBeNull();
+  });
+
   it("sends with Enter, shows the user then the assistant bubble, and refocuses the input", async () => {
     sendMessage.mockResolvedValue(reply("Here is some information."));
     const user = renderChat();
