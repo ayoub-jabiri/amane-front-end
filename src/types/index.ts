@@ -143,7 +143,7 @@ export interface ApiResponse<T> {
  * ------------------------------------------------------------------------- */
 
 /** Coarse report band. Cells below the minimum (3 published reports) are never returned. */
-export type ReportBand = "3-5" | "6-10" | "11+";
+export type ReportBand = "1-2" | "3-5" | "6-10" | "11+";
 
 export type HarassmentCategoryId =
     | "verbal"

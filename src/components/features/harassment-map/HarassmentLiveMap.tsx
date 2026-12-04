@@ -52,11 +52,13 @@ const CELL_LAYER = "amane-cells";
  * zoom, so deep zoom never implies a precise spot.
  */
 const BAND_RADIUS: Record<ReportBand, number> = {
+  "1-2": 7,
   "3-5": 10,
   "6-10": 14,
   "11+": 18,
 };
 const BAND_OPACITY: Record<ReportBand, number> = {
+  "1-2": 0.2,
   "3-5": 0.35,
   "6-10": 0.6,
   "11+": 0.9,
@@ -409,7 +411,9 @@ export default function HarassmentLiveMap({
                   BAND_RADIUS["11+"],
                   "6-10",
                   BAND_RADIUS["6-10"],
+                  "3-5",
                   BAND_RADIUS["3-5"],
+                  BAND_RADIUS["1-2"],
                 ],
                 "circle-color": "#34566b",
                 "circle-opacity": [
@@ -419,7 +423,9 @@ export default function HarassmentLiveMap({
                   BAND_OPACITY["11+"],
                   "6-10",
                   BAND_OPACITY["6-10"],
+                  "3-5",
                   BAND_OPACITY["3-5"],
+                  BAND_OPACITY["1-2"],
                 ],
                 "circle-stroke-width": ["case", ["get", "selected"], 4, 2],
                 "circle-stroke-color": [

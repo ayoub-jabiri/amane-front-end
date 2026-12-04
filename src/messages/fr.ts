@@ -35,7 +35,7 @@ export const fr: Messages = {
     map: {
       title: "Carte du harcèlement",
       description:
-        "Une carte anonyme qui présente les témoignages de harcèlement par zones approximatives (environ 150 m) au Maroc, sans noms ni positions exactes. Aucune zone n'apparaît avant au moins 3 signalements.",
+        "Une carte anonyme qui présente les témoignages de harcèlement par zones approximatives (environ 150 m) au Maroc, sans noms ni positions exactes. Les zones sont affichées par tranches approximatives, jamais par chiffres exacts.",
     },
     mapReport: {
       title: "Témoignage anonyme",
@@ -389,8 +389,8 @@ export const fr: Messages = {
     privacyTitle: "Comment protégeons-nous la vie privée ?",
     privacyPoints: [
       "Chaque lieu est arrondi sur votre appareil à une zone d'environ 150 m, et la position exacte est supprimée immédiatement.",
-      "Aucune zone n'apparaît avant au moins 3 signalements publiés, et les signalements en cours d'examen ne sont pas affichés.",
-      "Nous affichons des tranches approximatives (de 3 à 5, de 6 à 10, et 11 ou plus) au lieu de chiffres exacts.",
+      "Les zones sont affichées uniquement par tranches approximatives, jamais avec des chiffres ou des positions exacts.",
+      "Nous affichons des tranches approximatives (de 1 à 2, de 3 à 5, de 6 à 10, et 11 ou plus) au lieu de chiffres exacts.",
       "Ni noms, ni données personnelles, ni dates, ni texte libre, et aucune position n'est enregistrée dans le lien ou le navigateur.",
     ],
     limitationsTitle: "Ce que la carte ne vous dit pas",
@@ -461,12 +461,13 @@ export const fr: Messages = {
     legend: {
       title: "Légende des tranches",
       bands: {
+        "1-2": "1 à 2 signalements",
         "3-5": "3 à 5 signalements",
         "6-10": "6 à 10 signalements",
         "11+": "11 signalements ou plus",
       },
       hidden:
-        "Les zones comptant moins de 3 signalements publiés n'apparaissent pas, et les nouveaux témoignages ne sont comptabilisés qu'après vérification.",
+        "Les zones sont affichées par tranches approximatives, et les nouveaux témoignages apparaissent sur la carte dès leur publication.",
     },
     detail: {
       emptyTitle: "Choisissez une zone",
@@ -492,7 +493,7 @@ export const fr: Messages = {
       loading: "Mise à jour de la carte…",
       emptyTitle: "Pas assez de données pour ce filtre",
       emptyBody:
-        "Nous n'affichons aucune zone comptant moins de 3 signalements publiés. Essayez un autre type ou un autre moment.",
+        "Aucune zone ne correspond encore à ce filtre. Essayez un autre type ou un autre moment.",
       reset: "Réinitialiser les filtres",
       errorTitle: "Impossible de charger la carte",
       errorBody:
@@ -585,11 +586,11 @@ export const fr: Messages = {
       notSpecified: "Non précisé",
       points: [
         "Le lieu est arrondi à une zone d'environ 150 m, et la position exacte n'est pas enregistrée.",
-        "Votre témoignage reste en cours d'examen, et aucune zone n'apparaît avant au moins 3 signalements publiés.",
+        "Votre témoignage est ajouté automatiquement à la carte sous forme de zone approximative, affichée uniquement par tranche.",
         "Ceci n'est pas une plainte officielle, et aucune autorité n'est informée.",
       ],
       checkbox:
-        "Je comprends que ce témoignage est anonyme et ne constitue pas une plainte officielle, et j'accepte qu'il soit ajouté à la carte agrégée après vérification.",
+        "Je comprends que ce témoignage est anonyme et ne constitue pas une plainte officielle, et j'accepte qu'il soit ajouté à la carte agrégée.",
     },
     next: "Suivant",
     back: "Précédent",
@@ -610,7 +611,7 @@ export const fr: Messages = {
     cancelled: "Vos réponses ont été effacées. Rien n'a été envoyé.",
     confirmation: {
       title: "Votre témoignage a bien été reçu.",
-      body: "Il apparaîtra après vérification, et uniquement lorsque la zone comptera au moins 3 signalements publiés.",
+      body: "Il apparaîtra sur la carte, sous forme de zone approximative, dès sa publication.",
       facts: [
         "La position exacte a été supprimée ; seule la zone approximative a été conservée.",
         "Aucune autorité ni aucun organisme officiel n'a été contacté, et aucun appel d'urgence n'est déclenché.",
@@ -659,7 +660,7 @@ export const fr: Messages = {
       },
       {
         title: "Carte anonyme du harcèlement",
-        body: "Le témoignage demande uniquement un lieu approximatif, le type de harcèlement et le moment, sans nom, téléphone ni texte libre. Le lieu est arrondi sur votre appareil à une zone d'environ 150 m et la position exacte est supprimée immédiatement ; aucune zone n'apparaît avant 3 signalements publiés. La version actuelle est une démonstration et n'envoie rien. La carte interactive envoie votre adresse IP à OpenFreeMap (images de la carte) et à OpenStreetMap (recherche). La recherche et la géolocalisation sont facultatives et ne sont pas enregistrées.",
+        body: "Le témoignage demande uniquement un lieu approximatif, le type de harcèlement et le moment, sans nom, téléphone ni texte libre. Le lieu est arrondi sur votre appareil à une zone d'environ 150 m et la position exacte est supprimée immédiatement ; les zones ne sont affichées que par tranches approximatives. La version actuelle est une démonstration et n'envoie rien. La carte interactive envoie votre adresse IP à OpenFreeMap (images de la carte) et à OpenStreetMap (recherche). La recherche et la géolocalisation sont facultatives et ne sont pas enregistrées.",
       },
     ],
   },

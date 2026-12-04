@@ -3,7 +3,7 @@ import type { HarassmentCell, ReportBand } from "@/types";
 /** At this zoom and above every published cell is drawn on its own. */
 export const CLUSTER_MAX_ZOOM = 14;
 
-const BAND_ORDER: ReportBand[] = ["3-5", "6-10", "11+"];
+const BAND_ORDER: ReportBand[] = ["1-2", "3-5", "6-10", "11+"];
 
 export interface CellCluster {
   id: string;
@@ -51,7 +51,7 @@ export function clusterCells(
         BAND_ORDER.indexOf(cell.band) > BAND_ORDER.indexOf(max)
           ? cell.band
           : max,
-      "3-5",
+      "1-2",
     ),
     cells: members,
   }));

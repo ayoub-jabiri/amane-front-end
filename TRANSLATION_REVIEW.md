@@ -12,6 +12,7 @@ The Darija and Standard Moroccan Amazigh translations were written without nativ
 | File | What | Notes |
 | --- | --- | --- |
 | `src/messages/ary.ts`, `src/messages/zgh.ts` | Whole UI | Priority: `common.quickExit*`, `chat` (empty state, errors, `languageNotice`, emergency box, `voice`: microphone labels, privacy line and recording errors), `privacy`, `mapReport` (consent, anonymity), `harassmentMap.states` (map connection, rate-limit and partial-update messages), `harassmentMap.detail.flagRateLimited`/`flagUnavailable`, `mapReport` `invalid`/`unavailable` (report errors), `rights` |
+| `src/messages/*.ts` (all locales; `zgh` priority) | Map threshold copy (2026-12-04) | Reports now appear immediately and areas show from 1 report, so the "at least 3 reports" and "after verification" wording was replaced: `map.description`, `privacyPoints`, `harassmentMap.legend` (`bands["1-2"]`, `hidden`), `harassmentMap.states` empty body, `mapReport` (`points`, `checkbox`, `confirmation.body`) and the privacy policy map paragraph. The `zgh` sentences were rebuilt from existing vocabulary and need a native check |
 | `src/data/violence.ts` | Forms of violence guides | Signs, examples, legal references |
 | `src/data/rights.ts` | Law 103.13 summaries | Legal accuracy first: official terms kept next to the translation |
 | `src/data/pathway.ts` | Support pathway steps | |

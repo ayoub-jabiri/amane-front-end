@@ -7,7 +7,7 @@ export const envelope = <T extends z.ZodType>(data: T) =>
 
 export const categoryIds = ["verbal", "following", "unwanted-contact", "work-study"] as const satisfies readonly HarassmentCategoryId[];
 export const periodIds = ["morning", "afternoon", "evening", "night"] as const satisfies readonly HarassmentPeriodId[];
-export const reportBandIds = ["3-5", "6-10", "11+"] as const satisfies readonly ReportBand[];
+export const reportBandIds = ["1-2", "3-5", "6-10", "11+"] as const satisfies readonly ReportBand[];
 
 export const categoryIdSchema = z.enum(categoryIds);
 export const periodIdSchema = z.enum(periodIds);

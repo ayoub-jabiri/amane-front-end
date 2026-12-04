@@ -34,7 +34,7 @@ export const en: Messages = {
     map: {
       title: "Harassment map",
       description:
-        "An anonymous map showing harassment reports in approximate areas (about 150 m) across Morocco, with no names or exact locations. No area is shown until it has at least 3 reports.",
+        "An anonymous map showing harassment reports in approximate areas (about 150 m) across Morocco, with no names or exact locations. Areas are shown as approximate ranges, never as exact numbers.",
     },
     mapReport: {
       title: "Anonymous report",
@@ -374,8 +374,8 @@ export const en: Messages = {
     privacyTitle: "How do we protect privacy?",
     privacyPoints: [
       "Every place is rounded on your device to an area of about 150 m, and the exact location is deleted immediately.",
-      "No area is shown until it has at least 3 published reports, and reports under review are never displayed.",
-      "We show approximate ranges (3 to 5, 6 to 10, and 11 or more) instead of exact numbers.",
+      "Areas are shown only as approximate ranges, never as exact counts or exact positions.",
+      "We show approximate ranges (1 to 2, 3 to 5, 6 to 10, and 11 or more) instead of exact numbers.",
       "No names, personal data, dates or free text, and no location is stored in the link or the browser.",
     ],
     limitationsTitle: "What the map doesn't tell you",
@@ -443,12 +443,13 @@ export const en: Messages = {
     legend: {
       title: "Range key",
       bands: {
+        "1-2": "1 to 2 reports",
         "3-5": "3 to 5 reports",
         "6-10": "6 to 10 reports",
         "11+": "11 or more reports",
       },
       hidden:
-        "Areas with fewer than 3 published reports are not shown, and new reports are not counted until they have been verified.",
+        "Areas are shown as approximate ranges, and new reports appear on the map as soon as they are published.",
     },
     detail: {
       emptyTitle: "Choose an area",
@@ -474,7 +475,7 @@ export const en: Messages = {
       loading: "Updating the map…",
       emptyTitle: "Not enough data for this filter",
       emptyBody:
-        "We don't show any area with fewer than 3 published reports. Try another type or time.",
+        "No area matches this filter yet. Try another type or time.",
       reset: "Reset filters",
       errorTitle: "The map couldn't be loaded",
       errorBody:
@@ -563,11 +564,11 @@ export const en: Messages = {
       notSpecified: "Not specified",
       points: [
         "The place is rounded to an area of about 150 m, and the exact location is not stored.",
-        "Your report stays under review, and no area is shown until it has at least 3 published reports.",
+        "Your report is added to the map automatically as an approximate area, shown only as a range.",
         "This is not an official complaint, and no authority or organisation is notified.",
       ],
       checkbox:
-        "I understand that this report is anonymous and is not an official complaint, and I agree to it being added to the aggregated map once it has been verified.",
+        "I understand that this report is anonymous and is not an official complaint, and I agree to it being added to the aggregated map.",
     },
     next: "Next",
     back: "Back",
@@ -585,7 +586,7 @@ export const en: Messages = {
     cancelled: "Your answers have been cleared. Nothing was sent.",
     confirmation: {
       title: "Your report has been received.",
-      body: "It will appear after it has been verified, and only once the area reaches at least 3 published reports.",
+      body: "It will appear on the map as an approximate area as soon as it is published.",
       facts: [
         "The exact location was deleted; only the approximate area was kept.",
         "No authority or official body has been contacted, and no emergency alert has been triggered.",
@@ -633,7 +634,7 @@ export const en: Messages = {
       },
       {
         title: "The anonymous harassment map",
-        body: "A report only asks for an approximate place, the type of harassment and when it happened — no name, phone number or free text. The place is rounded on your device to an area of about 150 m and the exact location is deleted immediately, and no area is shown until it has 3 published reports. The current version is a demo and sends nothing. The interactive map sends your IP address to OpenFreeMap (map images) and OpenStreetMap (search). Search and location are optional and are never stored.",
+        body: "A report only asks for an approximate place, the type of harassment and when it happened — no name, phone number or free text. The place is rounded on your device to an area of about 150 m and the exact location is deleted immediately, and areas are only shown as approximate ranges. The current version is a demo and sends nothing. The interactive map sends your IP address to OpenFreeMap (map images) and OpenStreetMap (search). Search and location are optional and are never stored.",
       },
     ],
   },

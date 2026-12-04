@@ -61,7 +61,7 @@ const validInput = (): HarassmentReportInput => ({
 beforeEach(() => resetHarassmentSession());
 
 describe("getCells — privacy invariants", () => {
-  it("never returns a cell with fewer than 3 published reports", async () => {
+  it("never returns a cell with fewer published reports than the minimum", async () => {
     const cells = await getCells();
     expect(cells.length).toBeGreaterThan(0);
     for (const cell of cells)
@@ -90,8 +90,6 @@ describe("getCells — privacy invariants", () => {
   it("ignores pending and hidden reports when applying the threshold", () => {
     const cellId = "1_1";
     const reports = [
-      report({ cellId }),
-      report({ cellId }),
       report({ cellId, status: "pending" }),
       report({ cellId, status: "hidden" }),
     ];
@@ -99,17 +97,20 @@ describe("getCells — privacy invariants", () => {
     expect(selectCells([...reports, report({ cellId })])).toHaveLength(1);
   });
 
-  it("applies the threshold after filtering", () => {
+  it("applies the filters before the threshold", () => {
     const cellId = "1_1";
-    const reports = [
-      report({ cellId }),
-      report({ cellId }),
-      report({ cellId, category: "following" }),
-    ];
+    const reports = [report({ cellId, category: "following" })];
     expect(selectCells(reports, ALL_FILTERS)).toHaveLength(1);
     expect(
       selectCells(reports, { ...ALL_FILTERS, category: "verbal" }),
     ).toEqual([]);
+  });
+
+  it("labels a cell with one or two reports with the lowest band", () => {
+    const cellId = "1_1";
+    expect(selectCells([report({ cellId })])[0].band).toBe("1-2");
+    expect(selectCells([report({ cellId }), report({ cellId })])[0].band).toBe("1-2");
+    expect(selectCells([1, 2, 3].map(() => report({ cellId })))[0].band).toBe("3-5");
   });
 
   it("limits results to the requested bounds", async () => {

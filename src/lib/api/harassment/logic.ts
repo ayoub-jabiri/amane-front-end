@@ -69,6 +69,7 @@ export function cellsPath(bounds: MapBounds | null, filters: HarassmentFilters):
 
 export function bandFor(count: number): ReportBand | null {
   if (count < MIN_PUBLISH_REPORTS) return null;
+  if (count <= 2) return "1-2";
   if (count <= 5) return "3-5";
   if (count <= 10) return "6-10";
   return "11+";

@@ -54,14 +54,14 @@ export const VOICE_MIME_TYPES = ["audio/webm", "audio/ogg", "audio/mp4", "audio/
 /** Simulated latency for the mocked transcription. */
 export const MOCK_TRANSCRIBE_DELAY_MS = 1200;
 
-/** A harassment-map cell is only shown once it has this many published reports. */
-export const MIN_PUBLISH_REPORTS = 3;
+/** A harassment-map cell is shown as soon as it has this many published reports (the API decides in practice). */
+export const MIN_PUBLISH_REPORTS = 1;
 /**
- * New reports wait at least this long before they can count towards a cell, so a fresh
- * report can't be linked to a recent visit. Enforced by the API (not the static demo).
+ * Minimum delay before a new report counts towards a cell. Reports are published immediately
+ * (the API's SAFETY_PUBLISH_DELAY_MINUTES defaults to 0); raise both together if the API delays them.
  */
-export const MIN_REPORT_AGE_HOURS = 24;
-/** Simulated per-session limit for anonymous reports (the API enforces the real one). */
+export const MIN_REPORT_AGE_HOURS = 0;
+/** Simulated per-session limit for anonymous reports in the offline demo only (the API enforces the real one). */
 export const REPORT_RATE_LIMIT = 3;
 export const REPORT_RATE_WINDOW_MS = 10 * 60 * 1000;
 

@@ -20,7 +20,7 @@ import type { Translatable } from "@/lib/i18n";
 // - Reports carry a time of day and an ISO week only — never a date, hour or free text.
 // - This file is read by the data layer only. UI components must never import it.
 
-export const reportBands: ReportBand[] = ["3-5", "6-10", "11+"];
+export const reportBands: ReportBand[] = ["1-2", "3-5", "6-10", "11+"];
 
 export const harassmentCategories: Translatable<HarassmentCategory>[] = [
   {
