@@ -6,7 +6,7 @@ export const ADMIN_LANG_STORAGE_KEY = "amane-admin-lang";
 const fr = {
   brand: "Amane · Administration",
   lang: { fr: "Français", ar: "العربية", switch: "Langue" },
-  nav: { overview: "Vue d'ensemble", reports: "Signalements", flags: "Cellules signalées", centers: "Centres d'aide", logout: "Se déconnecter", menu: "Menu", signedInAs: "Connecté en tant que" },
+  nav: { overview: "Vue d'ensemble", reports: "Signalements", flags: "Cellules signalées", centers: "Centres d'aide", community: "Communauté", logout: "Se déconnecter", menu: "Menu", signedInAs: "Connecté en tant que" },
   common: {
     loading: "Chargement…",
     retry: "Réessayer",
@@ -58,6 +58,7 @@ const fr = {
     quickLinks: "À traiter",
     reviewPending: (count: number) => `${count} signalement(s) à valider`,
     reviewFlags: (count: number) => `${count} cellule(s) signalée(s) par le public`,
+    reviewCommunity: (count: number) => `${count} message(s) de la communauté signalé(s)`,
     nothingToDo: "Rien à traiter pour le moment.",
     open: "Ouvrir",
   },
@@ -128,6 +129,27 @@ const fr = {
     deleted: "Centre supprimé.",
     adminEdited: "Modifié",
   },
+  community: {
+    title: "Communauté",
+    subtitle: "Modérez les histoires et les messages partagés anonymement dans l'espace communauté.",
+    tabs: { posts: "Histoires", comments: "Messages" },
+    filters: { status: "Statut", flagged: "Signalés uniquement", search: "Rechercher dans les histoires" },
+    columns: { content: "Contenu", status: "Statut", flags: "Signalements", activity: "Activité", actions: "Actions" },
+    flagCount: (count: number) => `${count} signalement(s)`,
+    activity: (comments: number, reactions: number) => `${comments} message(s) · ${reactions} réaction(s)`,
+    onPost: "Sous l'histoire :",
+    reply: "Réponse",
+    publish: "Publier",
+    hide: "Masquer",
+    deleteTitle: "Supprimer ce contenu ?",
+    deleteBody: "Cette action est définitive. Les messages et réactions liés à une histoire sont supprimés avec elle. Pour seulement le retirer du public, utilisez « Masquer ».",
+    deleteComment: "Supprimer ce message ?",
+    demo: "Démo",
+    updated: "Contenu mis à jour.",
+    deleted: "Contenu supprimé.",
+    empty: "Aucun contenu à modérer.",
+    anonymous: "Anonyme",
+  },
   enums: {
     status: { published: "Publié", pending: "En attente", hidden: "Masqué", visible: "Visible", restored: "Restauré" },
     category: {
@@ -142,6 +164,7 @@ const fr = {
     },
     period: { morning: "Matin", afternoon: "Après-midi", evening: "Soir", night: "Nuit" },
     source: { app: "Application", web: "Web", demo: "Démo" },
+    communityCategory: { experience: "Témoignage", advice: "Conseil", healing: "Guérison", question: "Question", encouragement: "Encouragement" },
   },
 };
 
@@ -150,7 +173,7 @@ type Dictionary = typeof fr;
 const ar: Dictionary = {
   brand: "أمان · الإدارة",
   lang: { fr: "Français", ar: "العربية", switch: "اللغة" },
-  nav: { overview: "نظرة عامة", reports: "البلاغات", flags: "المناطق المبلَّغ عنها", centers: "مراكز المساعدة", logout: "تسجيل الخروج", menu: "القائمة", signedInAs: "مسجَّل الدخول باسم" },
+  nav: { overview: "نظرة عامة", reports: "البلاغات", flags: "المناطق المبلَّغ عنها", centers: "مراكز المساعدة", community: "فضاء الدعم", logout: "تسجيل الخروج", menu: "القائمة", signedInAs: "مسجَّل الدخول باسم" },
   common: {
     loading: "جارٍ التحميل…",
     retry: "إعادة المحاولة",
@@ -202,6 +225,7 @@ const ar: Dictionary = {
     quickLinks: "للمعالجة",
     reviewPending: (count) => `${count} بلاغ في انتظار الموافقة`,
     reviewFlags: (count) => `${count} منطقة أبلغ عنها الزوار`,
+    reviewCommunity: (count) => `${count} محتوى مبلَّغ عنه في فضاء الدعم`,
     nothingToDo: "لا شيء للمعالجة حاليًا.",
     open: "فتح",
   },
@@ -272,6 +296,27 @@ const ar: Dictionary = {
     deleted: "تم حذف المركز.",
     adminEdited: "معدَّل",
   },
+  community: {
+    title: "فضاء الدعم",
+    subtitle: "راجعي القصص والرسائل التي تُشارك دون كشف الهوية في فضاء الدعم والتضامن.",
+    tabs: { posts: "القصص", comments: "الرسائل" },
+    filters: { status: "الحالة", flagged: "المبلَّغ عنها فقط", search: "البحث في القصص" },
+    columns: { content: "المحتوى", status: "الحالة", flags: "البلاغات", activity: "التفاعل", actions: "إجراءات" },
+    flagCount: (count) => `${count} بلاغ`,
+    activity: (comments, reactions) => `${comments} رسالة · ${reactions} تفاعل`,
+    onPost: "تحت القصة:",
+    reply: "ردّ",
+    publish: "نشر",
+    hide: "إخفاء",
+    deleteTitle: "حذف هذا المحتوى؟",
+    deleteBody: "هذا الإجراء نهائي. تُحذف الرسائل والتفاعلات المرتبطة بالقصة معها. لإخفائه عن العموم فقط استعمل «إخفاء».",
+    deleteComment: "حذف هذه الرسالة؟",
+    demo: "تجريبي",
+    updated: "تم تحديث المحتوى.",
+    deleted: "تم حذف المحتوى.",
+    empty: "لا محتوى للمراجعة.",
+    anonymous: "متضامنة",
+  },
   enums: {
     status: { published: "منشور", pending: "قيد الانتظار", hidden: "مخفي", visible: "ظاهر", restored: "مستعاد" },
     category: {
@@ -286,6 +331,7 @@ const ar: Dictionary = {
     },
     period: { morning: "الصباح", afternoon: "بعد الظهر", evening: "المساء", night: "الليل" },
     source: { app: "التطبيق", web: "الويب", demo: "تجريبي" },
+    communityCategory: { experience: "تجربة", advice: "نصيحة", healing: "تعافٍ", question: "سؤال", encouragement: "تشجيع" },
   },
 };
 

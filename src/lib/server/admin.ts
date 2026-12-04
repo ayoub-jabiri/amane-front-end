@@ -13,7 +13,7 @@ import { backendUrl, BackendError, PROXY_KEY_HEADER } from "@/lib/server/backend
 const PASS_THROUGH = new Set([200, 201, 401, 403, 404, 405, 409, 422, 429]);
 
 /** Backend admin areas reachable through the catch-all proxy; `login` and `logout` have their own handlers. */
-const ALLOWED_ROOTS = new Set(["me", "stats", "incidents", "flags", "cells", "centers"]);
+const ALLOWED_ROOTS = new Set(["me", "stats", "incidents", "flags", "cells", "centers", "community"]);
 const SEGMENT = /^[A-Za-z0-9_-]{1,64}$/;
 const MAX_BODY_BYTES = 64 * 1024;
 const MAX_QUERY_LENGTH = 1024;
@@ -34,7 +34,7 @@ export function isAdminMethod(method: string): method is AdminMethod {
 
 /** `["incidents", "12", "status"]` -> `/incidents/12/status`, or `null` when the path may not be proxied. */
 export function adminBackendPath(segments: readonly string[]): string | null {
-  if (segments.length === 0 || segments.length > 3) return null;
+  if (segments.length === 0 || segments.length > 4) return null;
   if (!segments.every((segment) => SEGMENT.test(segment))) return null;
   if (!ALLOWED_ROOTS.has(segments[0])) return null;
   return "/admin/" + segments.join("/");

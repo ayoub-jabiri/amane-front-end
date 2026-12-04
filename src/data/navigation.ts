@@ -63,6 +63,16 @@ export const mainNav: Translatable<NavItem>[] = [
     },
   },
   {
+    href: "/community",
+    label: {
+      ar: "فضاء الدعم",
+      ary: "فضاء الدعم",
+      zgh: "ⵜⴰⵎⵓⵏⵜ ⵏ ⵜⵡⵉⵙⵉ",
+      en: "Community",
+      fr: "Communauté",
+    },
+  },
+  {
     href: "/chat",
     label: {
       ar: "اسألي أمان",

@@ -1,4 +1,5 @@
 import { ChatPreview } from "@/components/features/home/ChatPreview";
+import { CommunityHomeCta } from "@/components/features/community/CommunityHomeCta";
 import { FeatureTiles } from "@/components/features/home/FeatureTiles";
 import { HomeHero } from "@/components/features/home/HomeHero";
 import { HomeMapSection } from "@/components/features/home/HomeMapSection";
@@ -45,6 +46,7 @@ export default async function HomePage() {
         note={t.home.statsNote}
       />
       <StepsShowcase t={t.home.showcase} />
+      <CommunityHomeCta t={t.community.homeCta} />
       <FeatureTiles
         title={t.home.start.title}
         lead={t.home.start.lead}

@@ -32,6 +32,11 @@ export interface AdminStats {
   byPeriod: Record<PeriodName, number>;
   cells: { flagged: number; hidden: number };
   centers: { total: number };
+  community: {
+    posts: { total: number; published: number; pending: number; hidden: number };
+    flaggedPosts: number;
+    flaggedComments: number;
+  };
   trend: { date: string; total: number }[];
 }
 
@@ -102,4 +107,33 @@ export interface CenterInput {
   notes: string | null;
   latitude: number | null;
   longitude: number | null;
+}
+
+export type CommunityStatus = "published" | "pending" | "hidden";
+export type CommunityCategory = "experience" | "advice" | "healing" | "question" | "encouragement";
+
+export interface AdminCommunityPost {
+  id: number;
+  category: CommunityCategory;
+  title: string | null;
+  body: string;
+  authorAlias: string | null;
+  status: CommunityStatus;
+  flagCount: number;
+  isDemo: boolean;
+  commentsCount: number;
+  reactionsCount: number;
+  createdAt: string | null;
+}
+
+export interface AdminCommunityComment {
+  id: number;
+  postId: number;
+  postTitle: string;
+  parentId: number | null;
+  body: string;
+  authorAlias: string | null;
+  status: "published" | "hidden";
+  flagCount: number;
+  createdAt: string | null;
 }

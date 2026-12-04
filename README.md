@@ -48,6 +48,15 @@ The chat's microphone button records up to 60 s (`VOICE_MAX_SECONDS`; recordings
 - With `NEXT_PUBLIC_USE_API=false` a local sample transcript is returned.
 - **Backend:** the proxy forwards to the backend's `POST /chat/transcribe` (anonymous, rate-limited per IP like `/chat`, same fields and limits, answering `{ "data": { "text": "..." } }` with an empty text when no speech is heard, and 413/415/422/429/503 errors). An older backend deployment without that route answers 404, which is shown as "voice input is temporarily unavailable".
 
+## Community space
+
+Anonymous peer-support space at `/[locale]/community` (feed) and `/[locale]/community/[id]` (story, messages and replies); no account, nothing stored in the browser. It always needs the backend (`BACKEND_URL`, community API `/api/v1/public/community/*`): in static demo mode (`NEXT_PUBLIC_USE_API` off) it shows its "unavailable" state.
+
+- **Proxy:** `/api/backend/community/*` (`posts`, `posts/[id]`, `posts/[id]/comments`, `posts/[id]/reactions`, `flag`) forwards the visitor IP (`X-Forwarded-For`) and `X-Amane-Proxy-Key`, so reactions, flags and rate limits are scoped per visitor. Answers are `private, no-store` because they contain the visitor's own reactions. Same `BACKEND_PROXY_KEY` as the rest of the site; without it every visitor shares one reaction identity and one rate limit.
+- **Privacy:** the browser sends only the text and the optional nickname; the backend keeps an HMAC of the IP and never returns it. Phone numbers and e-mail addresses are refused by the backend (`contact-details`) and the form explains why.
+- **Safety:** the banner reminds visitors not to share real names, numbers or addresses, links the emergency numbers 19 / 177 and shows the quick-exit button; Escape ×3 leaves the site on every community page.
+- **Moderation:** from the admin dashboard (`/admin/community`).
+
 ## Admin dashboard
 
 Moderation portal for the team, at `/admin` (no locale prefix, `noindex`, **not linked from the public header or footer**). It needs the same `BACKEND_URL` / `BACKEND_PROXY_KEY` as the public site and a backend with the admin API (`/api/v1/admin/*`, see the backend's `API_DOCS.md`).

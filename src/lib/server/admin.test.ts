@@ -196,7 +196,7 @@ describe("/api/admin/[...path] proxy", () => {
   });
 
   it("only proxies the documented admin areas", async () => {
-    for (const path of [["login"], ["logout"], ["..", "me"], ["stats", "x", "y", "z"], ["incidents%2F..%2Flogin"], ["users"]]) {
+    for (const path of [["login"], ["logout"], ["..", "me"], ["stats", "x", "y", "z", "w"], ["incidents%2F..%2Flogin"], ["users"]]) {
       const res = await GET(request("/api/admin/x", { headers: { cookie: COOKIE } }), withPath(...path));
       expect(res.status).toBe(404);
     }
@@ -226,6 +226,7 @@ describe("admin helpers", () => {
   it("validates proxied paths", () => {
     expect(adminBackendPath(["incidents", "12", "status"])).toBe("/admin/incidents/12/status");
     expect(adminBackendPath(["cells", "ezs42e7", "hide"])).toBe("/admin/cells/ezs42e7/hide");
+    expect(adminBackendPath(["community", "posts", "7", "status"])).toBe("/admin/community/posts/7/status");
     expect(adminBackendPath([])).toBeNull();
     expect(adminBackendPath(["login"])).toBeNull();
     expect(adminBackendPath(["centers", "."])).toBeNull();

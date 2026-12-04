@@ -84,6 +84,7 @@ export function OverviewPage() {
 function Overview({ stats }: { stats: AdminStats }) {
   const { t } = useAdminI18n();
   const { incidents, cells, centers } = stats;
+  const flaggedCommunity = stats.community.flaggedPosts + stats.community.flaggedComments;
 
   const categories = Object.entries(stats.byCategory)
     .map(([key, value]) => ({ key, value, label: t.enums.category[key as keyof typeof t.enums.category] ?? key }))
@@ -101,7 +102,7 @@ function Overview({ stats }: { stats: AdminStats }) {
 
       <Panel>
         <h2 className="mb-3 text-base font-bold text-navy">{t.overview.quickLinks}</h2>
-        {incidents.pending === 0 && cells.flagged === 0 ? (
+        {incidents.pending === 0 && cells.flagged === 0 && flaggedCommunity === 0 ? (
           <p className="text-sm text-muted">{t.overview.nothingToDo}</p>
         ) : (
           <ul className="flex flex-col gap-2">
@@ -117,6 +118,14 @@ function Overview({ stats }: { stats: AdminStats }) {
               <li>
                 <Link href="/admin/flags" className="flex items-center justify-between rounded-xl bg-amber-50 px-4 py-3 text-sm font-bold text-amber-900 hover:bg-amber-100">
                   {t.overview.reviewFlags(cells.flagged)}
+                  <ArrowRight size={16} aria-hidden="true" className="rtl:rotate-180" />
+                </Link>
+              </li>
+            ) : null}
+            {flaggedCommunity > 0 ? (
+              <li>
+                <Link href="/admin/community" className="flex items-center justify-between rounded-xl bg-amber-50 px-4 py-3 text-sm font-bold text-amber-900 hover:bg-amber-100">
+                  {t.overview.reviewCommunity(flaggedCommunity)}
                   <ArrowRight size={16} aria-hidden="true" className="rtl:rotate-180" />
                 </Link>
               </li>

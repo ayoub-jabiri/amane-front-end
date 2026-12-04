@@ -9,6 +9,12 @@ export const backendEndpoints = {
   publicFlag: (cellId: string) => `/public/harassment/cells/${encodeURIComponent(cellId)}/flag`,
   /** Official support directory (read-only, anonymous): optional province, city, category, q, latitude, longitude. */
   publicCenters: "/public/centers",
+  /** Anonymous community space: list/create posts, one post with its thread, comments, reactions, flags. */
+  communityPosts: "/public/community/posts",
+  communityPost: (id: number | string) => `/public/community/posts/${encodeURIComponent(String(id))}`,
+  communityComments: (id: number | string) => `/public/community/posts/${encodeURIComponent(String(id))}/comments`,
+  communityReactions: (id: number | string) => `/public/community/posts/${encodeURIComponent(String(id))}/reactions`,
+  communityFlag: "/public/community/flag",
   /** Lives at the backend root, outside `/api/v1`. */
   health: "/up",
 } as const;

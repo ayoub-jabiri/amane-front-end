@@ -13,6 +13,8 @@ export interface RouteContext {
   readonly ip: string | undefined;
   /** `?locale=`, or the default locale. */
   readonly locale: Locale;
+  /** The dynamic route segments (`/posts/[id]`), also available when the input comes from the JSON body. */
+  readonly params: Promise<Record<string, string>>;
 }
 
 type Source = "json" | "query" | "params" | "none";
@@ -45,9 +47,10 @@ async function readInput(source: Source, request: Request, segment?: Segment) {
   }
 }
 
-function context(request: Request): RouteContext {
+function context(request: Request, segment?: Segment): RouteContext {
   return {
     request,
+    params: (segment?.params ?? Promise.resolve({})) as Promise<Record<string, string>>,
     get ip() {
       return clientIp(request.headers);
     },
@@ -73,7 +76,7 @@ export function route<S extends z.ZodType, R>({ source, schema, status = 200, ru
         if (!parsed.success) return invalid(parsed.error.issues[0]?.message ?? "Invalid request");
         input = parsed.data;
       }
-      const result = await run(input, context(request));
+      const result = await run(input, context(request, segment));
       return result instanceof Response ? result : ok(result, status);
     } catch (error) {
       // Next.js signals (e.g. bailing out of prerendering at build time) are not failures.
