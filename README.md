@@ -48,6 +48,17 @@ The chat's microphone button records up to 60 s (`VOICE_MAX_SECONDS`; recordings
 - With `NEXT_PUBLIC_USE_API=false` a local sample transcript is returned.
 - **Backend:** the proxy forwards to the backend's `POST /chat/transcribe` (anonymous, rate-limited per IP like `/chat`, same fields and limits, answering `{ "data": { "text": "..." } }` with an empty text when no speech is heard, and 413/415/422/429/503 errors). An older backend deployment without that route answers 404, which is shown as "voice input is temporarily unavailable".
 
+## Admin dashboard
+
+Moderation portal for the team, at `/admin` (no locale prefix, `noindex`, **not linked from the public header or footer**). It needs the same `BACKEND_URL` / `BACKEND_PROXY_KEY` as the public site and a backend with the admin API (`/api/v1/admin/*`, see the backend's `API_DOCS.md`).
+
+- **Account:** the backend's seeded admin (`php artisan db:seed --class=AdminSeeder`; phone `ADMIN_PHONE`, password `ADMIN_PASSWORD`, defaults `+212600009999` / `Admin@Himaya2026!` for local use only: change the password in every real environment).
+- **Session:** `POST /api/admin/login` signs in on the backend and stores the Sanctum token in an `HttpOnly`, `SameSite=Lax` cookie (`Secure` in production); the browser never sees the token. `POST /api/admin/logout` revokes it and clears the cookie.
+- **Proxy:** `/api/admin/[...path]` forwards `GET/POST/PUT/PATCH/DELETE` to `/api/v1/admin/<path>` with `Authorization: Bearer <token>`, `X-Amane-Proxy-Key` and the visitor IP. Only `me`, `stats`, `incidents`, `flags`, `cells` and `centers` are reachable, and cross-origin writes are refused.
+- **Protection:** `src/proxy.ts` redirects visitors without the session cookie to `/admin/login`; the backend validates the token on every call (a 401 clears the cookie).
+- **Pages:** `/admin` (overview), `/admin/incidents` (reports moderation), `/admin/flags` (flagged map cells: hide / restore with a reason), `/admin/centers` (support directory CRUD). The UI is in French and Arabic (RTL), chosen with the switch in the sidebar and kept in `localStorage`.
+- **Local testing:** `next start` refuses an `http://` `BACKEND_URL`; use `next dev` or an https backend. In `next dev`, open the site as `http://localhost:3000` (not `127.0.0.1`, which Next blocks for dev resources).
+
 ## Languages
 
 Every page lives under a locale prefix: `/ar` (Arabic, default, RTL), `/ary` (Moroccan Darija in Arabic script, RTL), `/zgh` (Standard Moroccan Amazigh in Tifinagh, LTR), `/fr` and `/en`. `ary` and `zgh` are the ISO 639-3 codes the browsers and `Accept-Language` use for these languages; other Amazigh tags (`tzm`, `ber`, `shi`, `kab`, `rif`) are served by `zgh`.
