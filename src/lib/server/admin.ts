@@ -13,7 +13,7 @@ import { backendUrl, BackendError, PROXY_KEY_HEADER } from "@/lib/server/backend
 const PASS_THROUGH = new Set([200, 201, 401, 403, 404, 405, 409, 422, 429]);
 
 /** Backend admin areas reachable through the catch-all proxy; `login` and `logout` have their own handlers. */
-const ALLOWED_ROOTS = new Set(["me", "stats", "incidents", "flags", "cells", "centers", "community"]);
+const ALLOWED_ROOTS = new Set(["me", "stats", "incidents", "flags", "cells", "centers", "community", "evidences"]);
 const SEGMENT = /^[A-Za-z0-9_-]{1,64}$/;
 const MAX_BODY_BYTES = 64 * 1024;
 const MAX_QUERY_LENGTH = 1024;
@@ -32,11 +32,11 @@ export function isAdminMethod(method: string): method is AdminMethod {
   return METHODS.has(method);
 }
 
-/** `["incidents", "12", "status"]` -> `/incidents/12/status`, or `null` when the path may not be proxied. */
+/** Only documented admin areas, and never the binary `stream` endpoint (it has its own handler). */
 export function adminBackendPath(segments: readonly string[]): string | null {
   if (segments.length === 0 || segments.length > 4) return null;
   if (!segments.every((segment) => SEGMENT.test(segment))) return null;
-  if (!ALLOWED_ROOTS.has(segments[0])) return null;
+  if (!ALLOWED_ROOTS.has(segments[0]) || segments[segments.length - 1] === "stream") return null;
   return "/admin/" + segments.join("/");
 }
 
@@ -158,6 +158,64 @@ export async function adminRequest(path: string, { method, token, query, body, i
   } finally {
     clearTimeout(timer);
   }
+}
+
+/** MIME types an evidence stream may carry to the browser; anything else is downgraded to a download. */
+const STREAMABLE = new Set(["image/jpeg", "image/png", "image/webp", "video/mp4", "video/quicktime"]);
+
+/**
+ * Streams a binary admin resource (an evidence file) to the browser, with range support so videos can seek.
+ * The backend only gives it to an authenticated admin; here it also gets browser-side hardening: the declared
+ * type must be an allowed image/video type, nothing may sniff or cache it, and it can run no script.
+ */
+export async function adminStream(path: string, { token, ip, range }: { token: string; ip?: string; range?: string | null }): Promise<Response> {
+  const proxyKey = process.env.BACKEND_PROXY_KEY?.trim();
+  const controller = new AbortController();
+  // Covers the wait for the headers only: the body then streams for as long as the browser reads it.
+  const timer = setTimeout(() => controller.abort(), BACKEND_TIMEOUT_MS);
+  let res: Response;
+  try {
+    res = await fetch(backendUrl() + path, {
+      cache: "no-store",
+      signal: controller.signal,
+      headers: {
+        Authorization: `Bearer ${token}`,
+        ...(range ? { Range: range } : {}),
+        ...(ip ? { "X-Forwarded-For": ip } : {}),
+        ...(proxyKey ? { [PROXY_KEY_HEADER]: proxyKey } : {}),
+      },
+    });
+  } catch (error) {
+    if (controller.signal.aborted) throw new BackendError("The backend did not answer in time", 504, undefined, { cause: error });
+    throw new BackendError("The backend could not be reached", 503, undefined, { cause: error });
+  } finally {
+    clearTimeout(timer);
+  }
+
+  if (res.status === 401) {
+    return Response.json({ success: false, message: "Unauthenticated." }, { status: 401, headers: { "Cache-Control": "no-store", "Set-Cookie": clearedSessionCookie() } });
+  }
+  if (res.status !== 200 && res.status !== 206) {
+    await res.body?.cancel();
+    const status = [403, 404, 416].includes(res.status) ? res.status : 502;
+    return Response.json({ success: false, message: status === 502 ? "The service is temporarily unavailable." : "Not available." }, { status, headers: { "Cache-Control": "no-store" } });
+  }
+
+  const type = (res.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
+  const headers = new Headers({
+    "Content-Type": STREAMABLE.has(type) ? type : "application/octet-stream",
+    "Content-Disposition": STREAMABLE.has(type) ? "inline" : "attachment",
+    "X-Content-Type-Options": "nosniff",
+    "Content-Security-Policy": "default-src 'none'; sandbox",
+    "Cache-Control": "private, no-store",
+    "Referrer-Policy": "no-referrer",
+    "Accept-Ranges": "bytes",
+  });
+  for (const name of ["content-length", "content-range"]) {
+    const value = res.headers.get(name);
+    if (value) headers.set(name, value);
+  }
+  return new Response(res.body, { status: res.status, headers });
 }
 
 /** Only the documented envelope fields cross to the browser. */

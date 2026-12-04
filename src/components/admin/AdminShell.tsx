@@ -1,6 +1,6 @@
 "use client";
 
-import { LayoutDashboard, FileWarning, Flag, HeartHandshake, LifeBuoy, LogOut, Menu, X } from "lucide-react";
+import { LayoutDashboard, FileWarning, Flag, FileLock2, HeartHandshake, LifeBuoy, LogOut, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
@@ -18,6 +18,7 @@ const NAV = [
   { href: "/admin/flags", key: "flags", icon: Flag },
   { href: "/admin/centers", key: "centers", icon: LifeBuoy },
   { href: "/admin/community", key: "community", icon: HeartHandshake },
+  { href: "/admin/evidences", key: "evidences", icon: FileLock2 },
 ] as const;
 
 /** Sidebar layout of every admin page except the login. The session is validated on mount through GET /me. */

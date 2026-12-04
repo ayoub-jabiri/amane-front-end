@@ -22,7 +22,7 @@ interface MobileMenuProps {
 
 const noopSubscribe = () => () => {};
 
-/** Slide-in navigation drawer for screens below `lg`. */
+/** Slide-in navigation drawer for screens below `xl` (nine links need the width). */
 export function MobileMenu({
     items,
     label,
@@ -69,7 +69,7 @@ export function MobileMenu({
     const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
 
     return (
-        <div className="lg:hidden">
+        <div className="xl:hidden">
             <button
                 ref={triggerRef}
                 type="button"
@@ -88,7 +88,7 @@ export function MobileMenu({
                     <>
                         <motion.div
                             key="backdrop"
-                            className="fixed inset-0 z-40 bg-navy-deep/40 lg:hidden"
+                            className="fixed inset-0 z-40 bg-navy-deep/40 xl:hidden"
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
@@ -103,7 +103,7 @@ export function MobileMenu({
                             role="dialog"
                             aria-modal="true"
                             aria-label={label}
-                            className="fixed inset-y-0 end-0 z-50 flex w-[min(86vw,22rem)] flex-col bg-white p-6 shadow-soft lg:hidden"
+                            className="fixed inset-y-0 end-0 z-50 flex w-[min(86vw,22rem)] flex-col bg-white p-6 shadow-soft xl:hidden"
                             initial={{ x: offscreen, opacity: 0.6 }}
                             animate={{ x: 0, opacity: 1 }}
                             exit={{ x: offscreen, opacity: 0.6 }}

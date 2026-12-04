@@ -23,11 +23,13 @@ import {
   peekReportDraft,
   type ReportDraft,
 } from "@/components/features/harassment-map/reportDraft";
+import { Link } from "@/components/i18n/navigation";
 import { easeOutSoft } from "@/components/motion/variants";
 import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
 import { ApiError } from "@/lib/api/errors";
 import { submitReport } from "@/lib/api/harassment";
+import { EVIDENCE_REFERENCE } from "@/lib/schemas/evidence";
 import { isInsideMorocco } from "@/lib/geo/morocco";
 import { snapToCell } from "@/lib/geo/snapToCell";
 import type { Messages } from "@/lib/i18n";
@@ -54,6 +56,8 @@ interface ReportWizardProps {
   guidanceLinks: GuidanceLink[];
   t: Messages["mapReport"];
   mapLabels: Messages["mapView"];
+  /** Optional step: link an evidence receipt (declared on /evidence) to the report. Hidden when not provided. */
+  evidence?: Messages["evidence"]["reportStep"];
 }
 
 type Status = "editing" | "submitting" | "done";
@@ -106,6 +110,7 @@ export function ReportWizard({
   guidanceLinks,
   t,
   mapLabels,
+  evidence,
 }: ReportWizardProps) {
   // Peek (not take) so StrictMode's double initialiser still sees the draft; it's cleared after mount.
   const [place, setPlace] = useState<ReportDraft | null>(peekReportDraft);
@@ -118,6 +123,7 @@ export function ReportWizard({
   const [categoryId, setCategoryId] = useState<HarassmentCategoryId | "">("");
   const [periodId, setPeriodId] = useState<HarassmentPeriodId | "">("");
   const [consent, setConsent] = useState(false);
+  const [evidenceRef, setEvidenceRef] = useState("");
   const [status, setStatus] = useState<Status>("editing");
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -181,6 +187,7 @@ export function ReportWizard({
     setCategoryId("");
     setPeriodId("");
     setConsent(false);
+    setEvidenceRef("");
     setError(null);
     setStep(0);
   }
@@ -205,6 +212,8 @@ export function ReportWizard({
     if (step === 1 && (!categoryId || !periodId)) return setError(t.required);
     if (step < LAST_STEP) return goTo(step + 1);
     if (!consent) return setError(t.consentRequired);
+    const reference = evidenceRef.trim().toUpperCase();
+    if (evidence && reference && !EVIDENCE_REFERENCE.test(reference)) return setError(evidence.invalid);
     if (!place) return goTo(0);
     if (!categoryId || !periodId) return goTo(1);
 
@@ -216,6 +225,7 @@ export function ReportWizard({
         category: categoryId,
         period: periodId,
         consent,
+        ...(evidence && reference ? { evidenceReference: reference } : {}),
       });
       hasInteracted.current = true;
       clearAnswers();
@@ -602,6 +612,33 @@ export function ReportWizard({
                 />
                 {t.consent.checkbox}
               </label>
+              {evidence ? (
+                <div className="mt-5 rounded-2xl border border-border bg-white p-4">
+                  <label htmlFor="evidence-reference" className="text-sm font-bold text-navy">
+                    {evidence.title}
+                  </label>
+                  <p className="mt-1 text-xs leading-6 text-muted">{evidence.help}</p>
+                  <input
+                    id="evidence-reference"
+                    type="text"
+                    dir="ltr"
+                    value={evidenceRef}
+                    maxLength={20}
+                    autoComplete="off"
+                    spellCheck={false}
+                    placeholder="EV-2026-XXXXXX"
+                    aria-label={evidence.label}
+                    onChange={(event) => {
+                      setEvidenceRef(event.target.value);
+                      setError(null);
+                    }}
+                    className="mt-3 min-h-12 w-full rounded-2xl border border-border bg-white px-4 font-mono text-sm uppercase text-navy hover:border-navy/40 focus:border-navy focus:ring-2 focus:ring-navy/15 focus:outline-none"
+                  />
+                  <Link href="/evidence" target="_blank" rel="noopener" className="mt-3 inline-block text-sm font-bold text-navy underline underline-offset-4">
+                    {evidence.record}
+                  </Link>
+                </div>
+              ) : null}
             </>
           ) : null}
         </motion.fieldset>

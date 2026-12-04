@@ -43,6 +43,8 @@ const badgeTones: Record<string, string> = {
   visible: "bg-emerald-100 text-emerald-800",
   restored: "bg-sky-100 text-sky-800",
   pending: "bg-amber-100 text-amber-800",
+  verified: "bg-emerald-100 text-emerald-800",
+  rejected: "bg-red-100 text-red-800",
   hidden: "bg-red-100 text-red-800",
   neutral: "bg-surface text-navy",
 };

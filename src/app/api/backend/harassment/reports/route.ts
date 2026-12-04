@@ -12,11 +12,11 @@ export const POST = route({
   source: "json",
   schema: reportBodySchema,
   status: 201,
-  run: async ({ position, category, period }, { ip }): Promise<HarassmentReportResult> => {
-    // Only the public fields the backend accepts (it rejects any other): no identifying data.
+  run: async ({ position, category, period, evidenceReference }, { ip }): Promise<HarassmentReportResult> => {
+    // Only the fields the backend accepts (it rejects any other): no identifying data. The optional evidence receipt code\n    // only links an earlier upload to the report; the answer stays the same whether or not it matched.
     await backendRequest(backendEndpoints.publicReports, {
       method: "POST",
-      body: { lat: position.lat, lng: position.lng, category, period, consent: true },
+      body: { lat: position.lat, lng: position.lng, category, period, consent: true, ...(evidenceReference ? { evidence_reference: evidenceReference } : {}) },
       ip,
     });
     // The backend answers "pending" even for duplicates; to the visitor this is always "pending".

@@ -236,6 +236,7 @@ export interface PreparedReport {
   position: SnappedPosition;
   category: HarassmentCategoryId;
   period: HarassmentPeriodId;
+  evidenceReference?: string;
 }
 
 /**
@@ -246,5 +247,5 @@ export function prepareReport(input: HarassmentReportInput): PreparedReport {
   const parsed = reportInputSchema.safeParse(input);
   if (!parsed.success) throw new ApiError(parsed.error.issues[0].message, 422, undefined, "invalid");
   const { position, category, period } = parsed.data;
-  return { position: snapToCell(position.lat, position.lng), category, period };
+  return { position: snapToCell(position.lat, position.lng), category, period, evidenceReference: parsed.data.evidenceReference };
 }

@@ -112,8 +112,38 @@ describe("ReportWizard", () => {
     ).toBeTruthy();
   });
 
-  it("starts from a place handed over by the map, without asking again", () => {
-    setReportDraft({ position: snapToCell(33.59, -7.61), label: area.label });
+  it("links an evidence receipt: optional, checked on the client, and only when the step is offered", async () => {
+    const user = userEvent.setup();
+    render(
+      <ReportWizard
+        cities={harassmentCities}
+        categories={harassmentCategories}
+        periods={harassmentPeriods}
+        guidanceLinks={harassmentGuidanceLinks}
+        t={t}
+        mapLabels={ar.mapView}
+        evidence={ar.evidence.reportStep}
+      />,
+    );
+    await pickArea(user);
+    await user.click(next());
+    await user.click(screen.getByRole("radio", { name: /ملاحقة/ }));
+    await user.click(screen.getByRole("radio", { name: harassmentPeriods[0].label }));
+    await user.click(next());
+    await user.click(screen.getByRole("checkbox", { name: t.consent.checkbox }));
+
+    const field = screen.getByLabelText(ar.evidence.reportStep.label);
+    await user.type(field, "EV-2026-NOPE00");
+    await user.click(screen.getByRole("button", { name: t.submit }));
+    expect(alertText()).toContain(ar.evidence.reportStep.invalid);
+
+    await user.clear(field);
+    await user.type(field, "ev-2026-k7m2qx");
+    await user.click(screen.getByRole("button", { name: t.submit }));
+    expect(await screen.findByText(t.confirmation.title, {}, { timeout: 3000 })).toBeTruthy();
+  });
+
+  it("starts from a place handed over by the map, without asking again", () => {    setReportDraft({ position: snapToCell(33.59, -7.61), label: area.label });
     renderWizard();
     expect(screen.getByText(area.label)).toBeTruthy();
     expect(screen.queryByLabelText(`${t.position.city}:`)).toBeNull();

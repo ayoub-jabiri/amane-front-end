@@ -32,6 +32,7 @@ export interface AdminStats {
   byPeriod: Record<PeriodName, number>;
   cells: { flagged: number; hidden: number };
   centers: { total: number };
+  evidences?: { total: number; pending: number };
   community: {
     posts: { total: number; published: number; pending: number; hidden: number };
     flaggedPosts: number;
@@ -136,4 +137,28 @@ export interface AdminCommunityComment {
   status: "published" | "hidden";
   flagCount: number;
   createdAt: string | null;
+}
+export type EvidenceStatus = "pending" | "verified" | "rejected";
+
+/** Metadata of a declared evidence file (snake_case, as the API sends it). Never carries the reporter's pseudonym. */
+export interface AdminEvidence {
+  id: number;
+  reference_code: string;
+  file_type: string;
+  file_size: number;
+  file_hash: string;
+  category: string | null;
+  description: string | null;
+  original_name: string | null;
+  incident_id: number | null;
+  source: "web" | "app";
+  status: EvidenceStatus;
+  created_at: string | null;
+}
+
+export interface EvidenceIntegrity {
+  id: number;
+  file_hash: string;
+  file_present: boolean;
+  matches: boolean;
 }

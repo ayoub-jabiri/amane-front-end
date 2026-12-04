@@ -31,7 +31,7 @@ export function Header({ locale, t }: { locale: Locale; t: Messages }) {
                     /> */}
                     <LanguageSwitcher
                         label={t.common.language}
-                        className="hidden lg:block"
+                        className="hidden xl:block"
                     />
                     {/* Burger on the inline-end edge: left in RTL, right in LTR (logo opposite). */}
                     <MobileMenu

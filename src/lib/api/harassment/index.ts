@@ -34,10 +34,10 @@ const remote: HarassmentImpl = {
   // Only cell labels are translated, so this is the one request that sends the locale.
   getCells: (bounds, filters, { locale, signal }) =>
     apiRequest(cellsPath(bounds, filters), { schema: harassmentCellsSchema, locale, signal }),
-  submitReport: ({ position, category, period }) =>
+  submitReport: ({ position, category, period, evidenceReference }) =>
     apiRequest("/harassment/reports", {
       method: "POST",
-      body: { lat: position.lat, lng: position.lng, category, period, consent: true },
+      body: { lat: position.lat, lng: position.lng, category, period, consent: true, ...(evidenceReference ? { evidence_reference: evidenceReference } : {}) },
       schema: reportResultSchema,
     }),
   flagCell: (cellId) =>

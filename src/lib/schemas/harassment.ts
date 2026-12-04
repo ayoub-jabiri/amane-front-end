@@ -2,6 +2,7 @@ import { z } from "zod";
 import { isInsideMorocco } from "@/lib/geo/morocco";
 import { defaultLocale, isLocale } from "@/lib/i18n";
 import type { Locale, MapBounds } from "@/types";
+import { EVIDENCE_REFERENCE } from "@/lib/schemas/evidence";
 import { CELL_ID, categoryIdSchema, categoryIds, periodIdSchema, periodIds, reportBandSchema } from "./common";
 
 /* ------------------------------------- reports ------------------------------------- */
@@ -11,6 +12,7 @@ interface ReportMessages {
   position: string;
   category: string;
   period: string;
+  evidence: string;
 }
 
 /**
@@ -26,6 +28,8 @@ const reportSchema = (m: ReportMessages) =>
         .refine((p) => isInsideMorocco(p.lat, p.lng), { error: m.position }),
       category: z.enum(categoryIds, { error: m.category }),
       period: z.enum(periodIds, { error: m.period }),
+      // Optional receipt code of evidence declared on /evidence (EV-2026-XXXXXX).
+      evidenceReference: z.string().regex(EVIDENCE_REFERENCE, { error: m.evidence }).optional(),
     },
     { error: m.consent },
   );
@@ -36,20 +40,22 @@ export const reportInputSchema = reportSchema({
   position: "position",
   category: "category",
   period: "period",
+  evidence: "evidence-reference",
 });
 
 /** Body of `POST /api/backend/harassment/reports`: `{ lat, lng, category, period, consent }`. */
 export const reportBodySchema = z.preprocess(
   (body) => {
     if (!body || typeof body !== "object") return body;
-    const { lat, lng, ...rest } = body as Record<string, unknown>;
-    return { ...rest, position: { lat, lng } };
+    const { lat, lng, evidence_reference: evidenceReference, ...rest } = body as Record<string, unknown>;
+    return { ...rest, position: { lat, lng }, ...(evidenceReference === undefined || evidenceReference === null ? {} : { evidenceReference }) };
   },
   reportSchema({
     consent: "Consent is required",
     position: "The position must be inside Morocco",
     category: "Unknown category",
     period: "Unknown period",
+    evidence: "Invalid evidence reference",
   }),
 );
 

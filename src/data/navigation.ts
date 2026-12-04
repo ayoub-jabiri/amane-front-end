@@ -73,6 +73,16 @@ export const mainNav: Translatable<NavItem>[] = [
     },
   },
   {
+    href: "/evidence",
+    label: {
+      ar: "توثيق دليل",
+      ary: "توثيق دليل",
+      zgh: "ⵙⵙⵏⵜⵍ ⴰⵙⵙⵉⵎⵍ",
+      en: "Declare a proof",
+      fr: "Déclarer une preuve",
+    },
+  },
+  {
     href: "/chat",
     label: {
       ar: "اسألي أمان",

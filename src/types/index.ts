@@ -263,6 +263,8 @@ export interface HarassmentReportInput {
     category: HarassmentCategoryId;
     period: HarassmentPeriodId;
     consent: boolean;
+    /** Receipt code (EV-2026-XXXXXX) of evidence declared earlier: linked to this report, never made public. */
+    evidenceReference?: string;
 }
 
 export interface HarassmentReportResult {

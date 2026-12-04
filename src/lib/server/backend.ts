@@ -148,10 +148,11 @@ interface SendInit {
   /** JSON text, or multipart `FormData` (fetch sets its own `Content-Type` with the boundary). */
   body?: string | FormData;
   ip?: string;
+  timeoutMs?: number;
 }
 
 /** Idempotent GETs are retried once on network errors and 502/503/504 (cold starts). POSTs never are. */
-async function send(path: string, { method, body, ip }: SendInit): Promise<Reply> {
+async function send(path: string, { method, body, ip, timeoutMs = BACKEND_TIMEOUT_MS }: SendInit): Promise<Reply> {
   const url = backendUrl() + path;
   const proxyKey = process.env.BACKEND_PROXY_KEY?.trim();
   const init: RequestInit = {
@@ -168,7 +169,7 @@ async function send(path: string, { method, body, ip }: SendInit): Promise<Reply
   for (let attempt = 1; ; attempt++) {
     let reply: Reply;
     try {
-      reply = await exchange(url, init, BACKEND_TIMEOUT_MS);
+      reply = await exchange(url, init, timeoutMs);
     } catch (error) {
       if (attempt < attempts) {
         await sleep(RETRY_DELAY_MS);
@@ -193,6 +194,8 @@ export interface BackendRequestInit<S extends z.ZodType = z.ZodType> {
   ip?: string;
   /** Validates the response body; a mismatch is a 502 (the details only go to the server logs). */
   schema?: S;
+  /** Longer than the default for uploads (the whole body is sent and answered within it). */
+  timeoutMs?: number;
 }
 
 function validated(path: string, body: unknown, schema: z.ZodType | undefined) {
@@ -218,6 +221,7 @@ export async function backendRequest(path: string, init: BackendRequestInit = {}
     method: init.method ?? "GET",
     body: body === undefined ? undefined : body instanceof FormData ? body : JSON.stringify(body),
     ip: init.ip,
+    timeoutMs: init.timeoutMs,
   });
   if (!reply.ok) throw failure(reply, "Backend request to " + path + " failed");
   return validated(path, reply.body, init.schema);

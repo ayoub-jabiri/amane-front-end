@@ -16,12 +16,12 @@ interface NavbarProps {
     label: string;
 }
 
-/** Desktop navigation (≥ lg). */
+/** Desktop navigation (≥ xl). */
 export function Navbar({ items, label }: NavbarProps) {
     const pathname = usePathname();
 
     return (
-        <nav aria-label={label} className="flex-1 hidden lg:block">
+        <nav aria-label={label} className="flex-1 hidden xl:block">
             <ul className="flex justify-center items-center gap-1">
                 {items.map((item) => {
                     const active = isActivePath(pathname, item.href);

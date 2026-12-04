@@ -52,6 +52,7 @@ export default async function AnonymousReportPage() {
           guidanceLinks={links}
           t={r}
           mapLabels={t.mapView}
+          evidence={t.evidence.reportStep}
         />
       </Section>
     </>

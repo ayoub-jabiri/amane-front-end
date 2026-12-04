@@ -57,13 +57,22 @@ Anonymous peer-support space at `/[locale]/community` (feed) and `/[locale]/comm
 - **Safety:** the banner reminds visitors not to share real names, numbers or addresses, links the emergency numbers 19 / 177 and shows the quick-exit button; Escape ×3 leaves the site on every community page.
 - **Moderation:** from the admin dashboard (`/admin/community`).
 
+## Digital evidence declaration
+
+Anonymous proof recorder at `/[locale]/evidence`: a woman uploads a **photo or video** (JPEG, PNG, WebP, MP4, MOV, 50 MB maximum), optionally with a category and a short neutral note, and gets a **tamper-proof receipt**: reference code (`EV-2026-XXXXXX`), SHA-256 digital fingerprint (copy buttons, `.txt` download), UTC time and advice on presenting it to the Police, Gendarmerie or Parquet. No account, nothing stored in the browser. It needs the backend (`POST /api/v1/public/evidences`); in static demo mode (`NEXT_PUBLIC_USE_API` off) the upload shows its "unavailable" state.
+
+- **Proxy:** `/api/backend/evidences` re-checks the multipart upload (size, type, fields), re-sends only `file`, `category` and `description` as `FormData` with the visitor IP (`X-Forwarded-For`) and `X-Amane-Proxy-Key`, and forces no `Content-Type` (the multipart boundary is written by `fetch`). Answers are `no-store`. The browser uses `XMLHttpRequest` for the upload progress bar. A 50 MB video needs the host's request limit to allow it: the backend needs PHP `upload_max_filesize` / `post_max_size` ≥ 51M / 55M and nginx `client_max_body_size` ≥ 55m (already set in the backend's Docker image), and the hosting platform in front of this app must accept bodies of that size.
+- **Privacy:** files are private on the backend (never on the map, the community or any public URL); only the receipt comes back. The page links the emergency numbers 19 / 177 and shows the quick-exit button (Escape ×3).
+- **Reports:** `/map/report` has an optional "reference code" field in its last step that links an earlier upload to the report; it stays invisible on the public map.
+- **Moderation:** admins preview the file in the dashboard (`/admin/evidences`) through `/api/admin/evidences/[id]/stream`, which needs the admin cookie and streams from the backend with the admin token; they can verify the stored file's SHA-256, mark it verified or rejected, or delete it.
+
 ## Admin dashboard
 
 Moderation portal for the team, at `/admin` (no locale prefix, `noindex`, **not linked from the public header or footer**). It needs the same `BACKEND_URL` / `BACKEND_PROXY_KEY` as the public site and a backend with the admin API (`/api/v1/admin/*`, see the backend's `API_DOCS.md`).
 
 - **Account:** the backend's seeded admin (`php artisan db:seed --class=AdminSeeder`; phone `ADMIN_PHONE`, password `ADMIN_PASSWORD`, defaults `+212600009999` / `Admin@Himaya2026!` for local use only: change the password in every real environment).
 - **Session:** `POST /api/admin/login` signs in on the backend and stores the Sanctum token in an `HttpOnly`, `SameSite=Lax` cookie (`Secure` in production); the browser never sees the token. `POST /api/admin/logout` revokes it and clears the cookie.
-- **Proxy:** `/api/admin/[...path]` forwards `GET/POST/PUT/PATCH/DELETE` to `/api/v1/admin/<path>` with `Authorization: Bearer <token>`, `X-Amane-Proxy-Key` and the visitor IP. Only `me`, `stats`, `incidents`, `flags`, `cells` and `centers` are reachable, and cross-origin writes are refused.
+- **Proxy:** `/api/admin/[...path]` forwards `GET/POST/PUT/PATCH/DELETE` to `/api/v1/admin/<path>` with `Authorization: Bearer <token>`, `X-Amane-Proxy-Key` and the visitor IP. Only `me`, `stats`, `incidents`, `flags`, `cells`, `centers`, `community` and `evidences` are reachable (the evidence file itself is served by the dedicated `/api/admin/evidences/[id]/stream` route, never by the JSON catch-all), and cross-origin writes are refused.
 - **Protection:** `src/proxy.ts` redirects visitors without the session cookie to `/admin/login`; the backend validates the token on every call (a 401 clears the cookie).
 - **Pages:** `/admin` (overview), `/admin/incidents` (reports moderation), `/admin/flags` (flagged map cells: hide / restore with a reason), `/admin/centers` (support directory CRUD). The UI is in French and Arabic (RTL), chosen with the switch in the sidebar and kept in `localStorage`.
 - **Local testing:** `next start` refuses an `http://` `BACKEND_URL`; use `next dev` or an https backend. In `next dev`, open the site as `http://localhost:3000` (not `127.0.0.1`, which Next blocks for dev resources).

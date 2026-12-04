@@ -15,6 +15,8 @@ export const backendEndpoints = {
   communityComments: (id: number | string) => `/public/community/posts/${encodeURIComponent(String(id))}/comments`,
   communityReactions: (id: number | string) => `/public/community/posts/${encodeURIComponent(String(id))}/reactions`,
   communityFlag: "/public/community/flag",
+  /** Anonymous digital evidence: multipart `file` (+ optional `category`, `description`) -> the receipt. */
+  publicEvidences: "/public/evidences",
   /** Lives at the backend root, outside `/api/v1`. */
   health: "/up",
 } as const;

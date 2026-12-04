@@ -92,6 +92,17 @@ describe("reports route", () => {
     expect(sentHeaders().get("X-Forwarded-For")).toBe("203.0.113.9");
   });
 
+  it("forwards an optional evidence receipt code, and rejects a malformed one before calling the backend", async () => {
+    fetchMock.mockResolvedValue(json(201, { data: { status: "pending" } }));
+    const res = await post({ ...report, evidence_reference: "EV-2026-K7M2QX" });
+    expect((await res.json()).data).toEqual({ status: "pending" });
+    expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toEqual({ ...report, evidence_reference: "EV-2026-K7M2QX" });
+
+    fetchMock.mockClear();
+    expect((await post({ ...report, evidence_reference: "not-a-code" })).status).toBe(422);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("passes 422, 429 and 503 on, and never retries", async () => {
     for (const [status, retryAfter] of [[422, undefined], [429, "3600"], [503, "30"]] as const) {
       fetchMock.mockReset();
