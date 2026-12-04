@@ -97,6 +97,14 @@ export const zgh: Messages = {
     navLabel: "ⵉⵣⴷⴰⵢⵏ ⵏ ⵜⴰⴳⴳⴰⵔⴰ ⵏ ⵜⴰⵙⵏⴰ",
     legalLabel: "ⵜⵓⴼⵔⴰ ⴷ ⵉⵙⴰⴳⵎⵏ",
   },
+  whatsapp: {
+    title: "ⴰⵎⴰⵏ ⴳ WhatsApp",
+    body: "ⵙⴽⴰⵏⵉ ⴰⴽⵓⴷ ⵙ ⵜⴽⴰⵎⵉⵔⴰ ⵏ ⵜⵉⵍⵉⴼⵓⵏ ⵏⵏⵎ ⴰⴷ ⵜⵎⵙⴰⵡⴰⵍⴷ ⴷ ⴰⵎⴰⵏ ⴳ WhatsApp.",
+    button: "ⵕⵥⵎ WhatsApp",
+    qrAlt: "ⴰⴽⵓⴷ QR ⵏ ⵓⵎⵙⴰⵡⴰⵍ ⴷ ⴰⵎⴰⵏ ⴳ WhatsApp",
+    privacy:
+      "ⴳ WhatsApp, ⴰⵎⴰⵏ ⵜⵥⵕⴰ ⵓⵟⵟⵓⵏ ⵏ ⵜⵉⵍⵉⴼⵓⵏ ⵏⵏⵎ. ⵎⴽ ⵜⵔⵉⴷ ⴰⵎⵙⴰⵡⴰⵍ ⴱⵍⴰ ⵉⵙⵎ, ⵙⵡⵓⵔⵉ ⵙ ⵓⵎⵙⴰⵡⴰⵍ ⵏ ⵓⵙⵉⵜ ⴰⴷ.",
+  },
   home: {
     titleLines: ["ⵙⵙⵏ ⵉⵣⵔⴼⴰⵏ ⵏⵏⵎ,", "ⴷⴷⵔ ⴳ ⵜⵏⴼⵍⵉⵜ."],
     titleHighlight: "ⵜⵏⴼⵍⵉⵜ",

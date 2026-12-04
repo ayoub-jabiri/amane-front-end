@@ -66,3 +66,6 @@ export const REPORT_RATE_LIMIT = 3;
 export const REPORT_RATE_WINDOW_MS = 10 * 60 * 1000;
 
 export const CONTENT_LAST_UPDATED = "2026-11-09";
+
+/** Amane's WhatsApp chatbot: the link encoded in public/images/whatsapp-qr.png. */
+export const WHATSAPP_URL = "https://wa.me/message/CLAHAU7QMDNMH1";

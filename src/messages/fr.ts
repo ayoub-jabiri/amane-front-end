@@ -100,6 +100,14 @@ export const fr: Messages = {
     navLabel: "Liens du pied de page",
     legalLabel: "Confidentialité et sources",
   },
+  whatsapp: {
+    title: "Amane sur WhatsApp",
+    body: "Scannez le code avec l'appareil photo de votre téléphone pour discuter avec Amane sur WhatsApp.",
+    button: "Ouvrir WhatsApp",
+    qrAlt: "Code QR de la discussion WhatsApp d'Amane",
+    privacy:
+      "Sur WhatsApp, Amane voit votre numéro de téléphone. Pour une discussion entièrement anonyme, utilisez le chat de ce site.",
+  },
   home: {
     titleLines: ["Connaissez vos droits,", "vivez en sécurité."],
     titleHighlight: "en sécurité",

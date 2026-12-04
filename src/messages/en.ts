@@ -97,6 +97,14 @@ export const en: Messages = {
     navLabel: "Footer links",
     legalLabel: "Privacy and sources",
   },
+  whatsapp: {
+    title: "Amane on WhatsApp",
+    body: "Scan the code with your phone's camera to chat with Amane on WhatsApp.",
+    button: "Open WhatsApp",
+    qrAlt: "QR code for Amane's WhatsApp chat",
+    privacy:
+      "On WhatsApp, Amane can see your phone number. For a fully anonymous chat, use the chat on this site.",
+  },
   home: {
     titleLines: ["Know your rights,", "live in safety."],
     titleHighlight: "safety",

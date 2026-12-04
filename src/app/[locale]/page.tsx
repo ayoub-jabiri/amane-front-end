@@ -51,7 +51,7 @@ export default async function HomePage() {
         tiles={homeEntryTiles}
         linkLabel={t.common.discoverMore}
       />
-      <ChatPreview t={t.home.chatCta} />
+      <ChatPreview t={t.home.chatCta} whatsappT={t.whatsapp} opensNewTab={t.common.opensNewTab} />
     </>
   );
 }

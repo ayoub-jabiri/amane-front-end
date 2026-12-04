@@ -22,7 +22,13 @@ export default async function ChatPage() {
       <Section className="pt-0 sm:pt-0">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-10">
           <ChatWindow helplines={helplines} t={t.chat} servicesT={t.services} />
-          <ChatSidebar helplines={helplines} t={t.chat} servicesT={t.services} />
+          <ChatSidebar
+            helplines={helplines}
+            t={t.chat}
+            servicesT={t.services}
+            whatsappT={t.whatsapp}
+            opensNewTab={t.common.opensNewTab}
+          />
         </div>
       </Section>
     </>

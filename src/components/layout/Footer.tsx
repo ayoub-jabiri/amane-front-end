@@ -5,6 +5,7 @@ import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { HighlightedTitle } from "@/components/ui/HighlightedTitle";
+import { WhatsAppCard } from "@/components/ui/WhatsAppCard";
 import { getMainNav } from "@/lib/api/navigation";
 import { CONTENT_LAST_UPDATED } from "@/lib/constants";
 import type { Messages } from "@/lib/i18n";
@@ -78,6 +79,7 @@ export function Footer({ locale, t }: { locale: Locale; t: Messages }) {
             </ul>
           </nav>
           <LanguageSwitcher label={t.common.language} placement="top" className="mx-auto mt-6" />
+          <WhatsAppCard t={t.whatsapp} opensNewTab={t.common.opensNewTab} tone="dark" className="mx-auto mt-8 max-w-xl" />
 
           <div className="mt-6 border-t border-white/15 pt-5 text-xs">
             <p>{t.footer.disclaimer}</p>
