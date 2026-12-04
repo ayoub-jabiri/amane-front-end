@@ -404,7 +404,7 @@ export const fr: Messages = {
       allPeriods: "Tous les moments",
     },
     view: { label: "Mode d'affichage", map: "Carte", list: "Liste" },
-    mapTitle: "Villes représentées — schéma approximatif",
+    mapTitle: "Villes représentées sur la carte du Maroc",
     live: {
       zoomNote:
         "Chaque cercle représente une zone approximative d'environ 150 m, et non un lieu précis. La recherche et le bouton « Ma position » déplacent seulement la carte ; rien n'est enregistré ni envoyé à Amane.",

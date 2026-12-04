@@ -232,12 +232,12 @@ export interface HarassmentCity {
     areas: HarassmentArea[];
 }
 
-/** City-level roll-up used by the schematic map (no tiles). */
+/** City-level roll-up used by the home page's map preview (one marker per city centre). */
 export interface HarassmentCityArea {
     cityId: string;
     name: string;
-    x: number;
-    y: number;
+    lat: number;
+    lng: number;
     /** Highest band among the city's published cells. */
     band: ReportBand;
     cellCount: number;

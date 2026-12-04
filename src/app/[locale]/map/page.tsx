@@ -56,10 +56,6 @@ export default async function HarassmentMapPage() {
           cityNames={cityNames}
           t={m}
           mapLabels={t.mapView}
-          quickExit={{
-            label: t.common.quickExit,
-            hint: t.common.quickExitHint,
-          }}
         />
       </Section>
       <Section className="pt-0 sm:pt-0" aria-labelledby="map-report-cta">

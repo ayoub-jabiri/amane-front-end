@@ -201,7 +201,7 @@ export function groupCellsByCity(
       (max, cell) => (reportBandIds.indexOf(cell.band) > reportBandIds.indexOf(max) ? cell.band : max),
       reportBandIds[0],
     );
-    return [{ cityId: city.id, name: city.name, x: city.x, y: city.y, band, cellCount: members.length }];
+    return [{ cityId: city.id, name: city.name, lat: city.lat, lng: city.lng, band, cellCount: members.length }];
   });
 }
 

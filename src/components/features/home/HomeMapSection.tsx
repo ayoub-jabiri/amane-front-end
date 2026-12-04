@@ -1,12 +1,11 @@
 import { Lock, Send } from "lucide-react";
 import { GuidanceLinks } from "@/components/features/harassment-map/GuidanceLinks";
-import { HarassmentMarkers } from "@/components/features/harassment-map/HarassmentMarkers";
 import { MapLegend } from "@/components/features/harassment-map/MapLegend";
+import { HomeMapPreview } from "@/components/features/home/HomeMapPreview";
 import { FadeIn } from "@/components/motion/FadeIn";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { HighlightedTitle } from "@/components/ui/HighlightedTitle";
-import { MoroccoMap } from "@/components/ui/MoroccoMap";
 import { Section } from "@/components/ui/Section";
 import type { Messages } from "@/lib/i18n";
 import { pad2 } from "@/lib/utils";
@@ -22,6 +21,7 @@ interface HomeMapSectionProps {
   links: GuidanceLink[];
   t: Messages["home"]["map"];
   mapT: Messages["harassmentMap"];
+  mapLabels: Messages["mapView"];
 }
 
 /** "What is happening across Morocco?" — city roll-up preview linking to the street-level map. */
@@ -31,6 +31,7 @@ export function HomeMapSection({
   links,
   t,
   mapT,
+  mapLabels,
 }: HomeMapSectionProps) {
   const stats = [
     { value: pad2(summary.citiesRepresented), label: t.regions },
@@ -89,9 +90,12 @@ export function HomeMapSection({
         </FadeIn>
 
         <FadeIn delay={0.1} className="space-y-4">
-          <MoroccoMap title={mapT.mapTitle} note={mapT.demoNotice}>
-            <HarassmentMarkers areas={areas} />
-          </MoroccoMap>
+          <HomeMapPreview
+            areas={areas}
+            label={mapT.mapTitle}
+            labels={mapLabels}
+            note={mapT.demoNotice}
+          />
           <MapLegend bands={summary.bands} t={mapT.legend} />
         </FadeIn>
       </div>

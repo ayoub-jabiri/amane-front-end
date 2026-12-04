@@ -10,7 +10,6 @@ import { AreaList } from "@/components/features/harassment-map/AreaList";
 import { InteractiveHarassmentMap } from "@/components/features/harassment-map/InteractiveHarassmentMap";
 import { MapLegend } from "@/components/features/harassment-map/MapLegend";
 import { setReportDraft } from "@/components/features/harassment-map/reportDraft";
-import { QuickExitButton } from "@/components/layout/QuickExitButton";
 import { easeOutSoft } from "@/components/motion/variants";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -69,7 +68,6 @@ interface HarassmentMapExplorerProps {
   cityNames: Record<string, string>;
   t: Messages["harassmentMap"];
   mapLabels: Messages["mapView"];
-  quickExit: { label: string; hint: string };
 }
 
 export function HarassmentMapExplorer({
@@ -80,7 +78,6 @@ export function HarassmentMapExplorer({
   cityNames,
   t,
   mapLabels,
-  quickExit,
 }: HarassmentMapExplorerProps) {
   const router = useRouter();
   const locale = useLocale();
@@ -592,11 +589,6 @@ export function HarassmentMapExplorer({
                 <List aria-hidden="true" size={18} />
                 <span className="max-sm:sr-only">{fsT.showList}</span>
               </button>
-              <QuickExitButton
-                label={quickExit.label}
-                hint={quickExit.hint}
-                className="px-4"
-              />
               <button
                 type="button"
                 onClick={exitFullscreen}

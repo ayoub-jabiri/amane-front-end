@@ -37,6 +37,7 @@ export default async function HomePage() {
         links={links}
         t={t.home.map}
         mapT={t.harassmentMap}
+        mapLabels={t.mapView}
       />
       <StatsRow
         stats={stats}

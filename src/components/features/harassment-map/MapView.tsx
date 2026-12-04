@@ -76,12 +76,13 @@ export type MapViewProps = Omit<
   | "attributionControl"
   | "locale"
   | "maxBounds"
-  | "minZoom"
   | "maxZoom"
   | "style"
 > & {
   /** Accessible name of the map region. */
   label: string;
+  /** Zoom and compass buttons; off for static previews. */
+  showNavigation?: boolean;
   labels: Messages["mapView"];
   className?: string;
   ref?: Ref<MapRef>;
@@ -99,6 +100,8 @@ export function MapView({
   className,
   ref,
   children,
+  showNavigation = true,
+  minZoom = MAP_MIN_ZOOM,
   initialViewState,
   onLoad,
   onError,
@@ -155,7 +158,7 @@ export function MapView({
         ref={setRef}
         mapStyle={MAP_STYLE_URL}
         initialViewState={retryView ?? initialViewState ?? MOROCCO_VIEW}
-        minZoom={MAP_MIN_ZOOM}
+        minZoom={minZoom}
         maxZoom={MAP_MAX_ZOOM}
         maxBounds={MOROCCO_MAX_BOUNDS}
         attributionControl={false}
@@ -182,10 +185,12 @@ export function MapView({
         {...props}
       >
         {/* Inline-end, matching where the full-screen button sits. */}
-        <NavigationControl
-          position={rtl ? "top-left" : "top-right"}
-          visualizePitch={false}
-        />
+        {showNavigation ? (
+          <NavigationControl
+            position={rtl ? "top-left" : "top-right"}
+            visualizePitch={false}
+          />
+        ) : null}
         <AttributionControl
           position={rtl ? "bottom-right" : "bottom-left"}
           customAttribution={MAP_ATTRIBUTION}

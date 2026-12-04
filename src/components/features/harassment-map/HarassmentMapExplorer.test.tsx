@@ -95,7 +95,6 @@ async function renderExplorer() {
       cityNames={{}}
       t={t}
       mapLabels={ar.mapView}
-      quickExit={{ label: ar.common.quickExit, hint: ar.common.quickExitHint }}
     />,
   );
   await screen.findByTestId("live-map");
@@ -128,12 +127,11 @@ describe("HarassmentMapExplorer full screen", { timeout: 20_000 }, () => {
     expect(toggleButton().getAttribute("aria-pressed")).toBe("true");
     expect(toggleButton().getAttribute("aria-label")).toBe(fsT.exit);
     expect(screen.getByText(fsT.opened)).toBeTruthy();
-    // Quick exit stays reachable above the overlay.
     expect(
-      within(dialog).getByRole("button", {
+      within(dialog).queryByRole("button", {
         name: new RegExp(ar.common.quickExit),
       }),
-    ).toBeTruthy();
+    ).toBeNull();
   });
 
   it("closes on Escape, restores scroll and returns focus to the toggle", async () => {
@@ -315,7 +313,6 @@ async function renderWithRequests() {
       cityNames={{}}
       t={t}
       mapLabels={ar.mapView}
-      quickExit={{ label: ar.common.quickExit, hint: ar.common.quickExitHint }}
     />,
   );
   await screen.findByTestId("live-map");

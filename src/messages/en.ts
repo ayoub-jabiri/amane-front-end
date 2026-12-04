@@ -389,7 +389,7 @@ export const en: Messages = {
       allPeriods: "All times",
     },
     view: { label: "Display mode", map: "Map", list: "List" },
-    mapTitle: "Cities represented — approximate sketch",
+    mapTitle: "Cities represented on the map of Morocco",
     live: {
       zoomNote:
         "Each circle represents an approximate area of about 150 m, not a specific place. Search and the “My location” button only move the map; neither is stored or sent to Amane.",
