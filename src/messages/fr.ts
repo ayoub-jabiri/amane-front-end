@@ -345,6 +345,20 @@ export const fr: Messages = {
       "Amane peut se tromper. Vérifiez les sources et demandez l'avis de spécialistes si nécessaire. Ce n'est ni un service d'urgence ni un conseil juridique.",
     languageNotice:
       "Les réponses d'Amane peuvent être moins précises dans cette langue. Pour les questions juridiques, écrivez de préférence en arabe, en darija ou en français.",
+    location: {
+      share: "Partager ma position pour trouver le centre le plus proche",
+      locating: "Recherche de votre position…",
+      stop: "Arrêter de partager ma position",
+      shared:
+        "Votre position approximative est envoyée avec vos messages pour qu'Amane propose le centre le plus proche. Elle n'est pas conservée.",
+      privacy: "Facultatif. Votre position sert uniquement à trouver le centre le plus proche et n'est pas conservée.",
+      errors: {
+        denied:
+          "L'accès à la position est bloqué. Vous pouvez l'autoriser dans les réglages du navigateur, ou simplement dire à Amane dans quelle ville ou commune vous êtes.",
+        unavailable:
+          "Votre position n'a pas pu être trouvée. Vous pouvez simplement dire à Amane dans quelle ville ou commune vous êtes.",
+      },
+    },
     emergencyTitle: "En danger immédiat ?",
     emergencyBody:
       "Mettez-vous en lieu sûr et demandez une aide urgente aux autorités compétentes. Amane ne peut pas vous envoyer de secours.",

@@ -331,6 +331,19 @@ export const en: Messages = {
       "Amane can make mistakes. Check the sources and seek specialist guidance when needed. This is not an emergency service or legal advice.",
     languageNotice:
       "Amane's answers may be less accurate in this language. For legal questions, it's best to write in Arabic, Darija or French.",
+    location: {
+      share: "Share my location to find the nearest center",
+      locating: "Finding your location…",
+      stop: "Stop sharing my location",
+      shared:
+        "Your approximate location is sent with your messages so Amane can suggest the nearest center. It is not stored.",
+      privacy: "Optional. Your location is only used to find the nearest center and is not stored.",
+      errors: {
+        denied:
+          "Location access is blocked. You can allow it in your browser settings, or simply tell Amane which city or commune you are in.",
+        unavailable: "Your location couldn't be found. You can simply tell Amane which city or commune you are in.",
+      },
+    },
     emergencyTitle: "In immediate danger?",
     emergencyBody:
       "Go to a safe place and seek urgent help from the relevant authorities. Amane cannot send help to you.",

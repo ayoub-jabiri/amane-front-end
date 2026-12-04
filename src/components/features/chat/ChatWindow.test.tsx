@@ -69,6 +69,141 @@ beforeAll(() => {
   Element.prototype.scrollTo = () => {};
 });
 
+describe("ChatWindow location sharing", () => {
+  const share = () => screen.getByRole("button", { name: t.location.share });
+
+  function stubGeolocation(getCurrentPosition: (success: PositionCallback, failure: PositionErrorCallback) => void) {
+    Object.defineProperty(navigator, "geolocation", { value: { getCurrentPosition }, configurable: true });
+  }
+
+  afterEach(() => {
+    Reflect.deleteProperty(navigator, "geolocation");
+  });
+
+  it("hides the switch where the browser has no geolocation", () => {
+    renderChat();
+    expect(screen.queryByRole("button", { name: t.location.share })).toBeNull();
+  });
+
+  it("never asks for the position unless the visitor opts in, and sends none by default", async () => {
+    const getCurrentPosition = vi.fn();
+    stubGeolocation(getCurrentPosition);
+    sendMessage.mockResolvedValue(reply("Answer."));
+    const user = renderChat();
+
+    await user.type(input(), "Hello{Enter}");
+
+    expect(getCurrentPosition).not.toHaveBeenCalled();
+    expect(sendMessage).toHaveBeenCalledWith("Hello", "en", expect.objectContaining({ location: null }));
+  });
+
+  it("sends the shared position with the next messages until the visitor stops sharing", async () => {
+    stubGeolocation((success) =>
+      success({ coords: { latitude: 32.88, longitude: -6.9 } } as GeolocationPosition),
+    );
+    sendMessage.mockResolvedValue(reply("Answer."));
+    const user = renderChat();
+
+    await user.click(share());
+    expect(screen.getByText(t.location.shared)).toBeTruthy();
+    await user.type(input(), "First{Enter}");
+    expect(sendMessage).toHaveBeenLastCalledWith(
+      "First",
+      "en",
+      expect.objectContaining({ location: { latitude: 32.88, longitude: -6.9 } }),
+    );
+
+    await screen.findByText("Answer.");
+    await user.click(screen.getByRole("button", { name: t.location.stop }));
+    await user.type(input(), "Second{Enter}");
+    expect(sendMessage).toHaveBeenLastCalledWith("Second", "en", expect.objectContaining({ location: null }));
+  });
+
+  it("explains a refused permission and keeps the chat usable", async () => {
+    stubGeolocation((_, failure) =>
+      failure({ code: 1, PERMISSION_DENIED: 1, message: "denied" } as GeolocationPositionError),
+    );
+    sendMessage.mockResolvedValue(reply("Answer."));
+    const user = renderChat();
+
+    await user.click(share());
+    expect((await screen.findByRole("alert")).textContent).toBe(t.location.errors.denied);
+
+    await user.type(input(), "Hello{Enter}");
+    expect(sendMessage).toHaveBeenCalledWith("Hello", "en", expect.objectContaining({ location: null }));
+  });
+});
+
+describe("ChatWindow conversation history", () => {
+  it("sends no history with the first message, then the last four turns, and starts over on 'New conversation'", async () => {
+    sendMessage
+      .mockResolvedValueOnce(reply("A1"))
+      .mockResolvedValueOnce(reply("A2"))
+      .mockResolvedValueOnce(reply("A3"))
+      .mockResolvedValueOnce(reply("A4"))
+      .mockResolvedValueOnce(reply("A5"));
+    const user = renderChat();
+    const history = (call: number) => sendMessage.mock.calls[call][2].history;
+
+    await user.type(input(), "m1{Enter}");
+    await screen.findByText("A1");
+    expect(history(0)).toEqual([]);
+
+    await user.type(input(), "m2{Enter}");
+    await screen.findByText("A2");
+    expect(history(1)).toEqual([
+      { role: "user", content: "m1" },
+      { role: "assistant", content: "A1" },
+    ]);
+
+    await user.type(input(), "m3{Enter}");
+    await screen.findByText("A3");
+    expect(history(2)).toEqual([
+      { role: "user", content: "m1" },
+      { role: "assistant", content: "A1" },
+      { role: "user", content: "m2" },
+      { role: "assistant", content: "A2" },
+    ]);
+
+    // Only the last four turns are sent.
+    await user.type(input(), "m4{Enter}");
+    await screen.findByText("A4");
+    expect(history(3)).toEqual([
+      { role: "user", content: "m2" },
+      { role: "assistant", content: "A2" },
+      { role: "user", content: "m3" },
+      { role: "assistant", content: "A3" },
+    ]);
+
+    await user.click(screen.getByRole("button", { name: t.newConversation }));
+    await user.type(input(), "fresh{Enter}");
+    await screen.findByText("A5");
+    expect(history(4)).toEqual([]);
+  });
+
+  it("keeps a failed message out of its own history when it is retried, and never sends error banners", async () => {
+    sendMessage
+      .mockResolvedValueOnce(reply("A1"))
+      .mockRejectedValueOnce(new ApiError("Server Error", 500))
+      .mockResolvedValueOnce(reply("A2"));
+    const user = renderChat();
+
+    await user.type(input(), "m1{Enter}");
+    await screen.findByText("A1");
+    await user.type(input(), "m2{Enter}");
+    await user.click(await screen.findByRole("button", { name: t.retry }));
+    await screen.findByText("A2");
+
+    const expected = [
+      { role: "user", content: "m1" },
+      { role: "assistant", content: "A1" },
+    ];
+    expect(sendMessage.mock.calls[1][2].history).toEqual(expected);
+    expect(sendMessage.mock.calls[2][0]).toBe("m2");
+    expect(sendMessage.mock.calls[2][2].history).toEqual(expected);
+  });
+});
+
 describe("ChatWindow", () => {
   it("opens with no messages and shows the empty state, starters and helpline", () => {
     renderChat();

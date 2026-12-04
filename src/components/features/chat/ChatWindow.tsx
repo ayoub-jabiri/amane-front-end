@@ -6,14 +6,18 @@ import { useEffect, useRef, useState } from "react";
 import { ChatBubble, TypingIndicator } from "@/components/features/chat/ChatBubble";
 import { ChatHelplines } from "@/components/features/chat/ChatHelplines";
 import { ChatInput } from "@/components/features/chat/ChatInput";
+import { ChatLocationToggle } from "@/components/features/chat/ChatLocationToggle";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { Button } from "@/components/ui/Button";
 import {
+  buildChatHistory,
   createUserMessage,
   describeChatError,
   sendMessage,
   validateChatMessage,
   type ChatErrorInfo,
+  type ChatHistoryItem,
+  type ChatLocation,
 } from "@/lib/api/chat";
 import { CHAT_LOW_ACCURACY_LOCALES, CHAT_MAX_LENGTH } from "@/lib/constants";
 import type { Messages } from "@/lib/i18n";
@@ -37,6 +41,8 @@ export function ChatWindow({ helplines, t, servicesT }: ChatWindowProps) {
   /** The last message that failed, resent by "Try again" without adding a second bubble. */
   const [failed, setFailed] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(0);
+  /** Opt-in position, kept in memory only and cleared with the conversation. */
+  const [location, setLocation] = useState<ChatLocation | null>(null);
   const logRef = useRef<HTMLOListElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const requestRef = useRef<AbortController | null>(null);
@@ -66,14 +72,14 @@ export function ChatWindow({ helplines, t, servicesT }: ChatWindowProps) {
     }
   }, [pending]);
 
-  async function request(content: string) {
+  async function request(content: string, history: ChatHistoryItem[]) {
     requestRef.current?.abort();
     const controller = new AbortController();
     requestRef.current = controller;
     setError(null);
     setPending(true);
     try {
-      const reply = await sendMessage(content, locale, { signal: controller.signal });
+      const reply = await sendMessage(content, locale, { signal: controller.signal, location, history });
       if (controller.signal.aborted) return;
       setMessages((current) => [...current, reply]);
       setFailed(null);
@@ -99,12 +105,15 @@ export function ChatWindow({ helplines, t, servicesT }: ChatWindowProps) {
       setError({ kind: "invalid" });
       return;
     }
+    // The history is the conversation before this message; the backend remembers nothing between calls.
+    const history = buildChatHistory(messages);
     setMessages((current) => [...current, createUserMessage(validation.message)]);
-    void request(validation.message);
+    void request(validation.message, history);
   }
 
   function handleRetry() {
-    if (failed && !blocked) void request(failed);
+    // The failed message is the last bubble: it is resent, so it is not part of its own history.
+    if (failed && !blocked) void request(failed, buildChatHistory(messages.slice(0, -1)));
   }
 
   function handleNewConversation() {
@@ -114,6 +123,7 @@ export function ChatWindow({ helplines, t, servicesT }: ChatWindowProps) {
     setError(null);
     setFailed(null);
     setPending(false);
+    setLocation(null);
     inputRef.current?.focus();
   }
 
@@ -249,6 +259,7 @@ export function ChatWindow({ helplines, t, servicesT }: ChatWindowProps) {
           onSend={handleSend}
           inputRef={inputRef}
         />
+        <ChatLocationToggle location={location} onChange={setLocation} t={t.location} />
         {CHAT_LOW_ACCURACY_LOCALES.includes(locale) ? (
           <p className="mt-3 flex items-start gap-2 rounded-2xl bg-surface px-4 py-3 text-xs leading-6 text-navy">
             <Info aria-hidden="true" size={16} strokeWidth={2} className="mt-1 shrink-0" />

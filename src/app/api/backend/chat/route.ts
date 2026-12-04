@@ -7,10 +7,25 @@ import { route } from "@/lib/server/handler";
 /** Above BACKEND_TIMEOUT_MS plus one cold-start retry; the backend call is what takes time. */
 export const maxDuration = 30;
 
-/** POST /api/backend/chat  { message }  ->  { answer } (anonymous: no token or cookie reaches the backend). */
+/**
+ * POST /api/backend/chat  { message, latitude?, longitude?, history? }  ->  { answer } (anonymous: no
+ * token or cookie reaches the backend). The position and the last turns are only forwarded, never
+ * stored or logged here.
+ */
 export const POST = route({
   source: "json",
   schema: chatRequestSchema,
-  run: async ({ message }, { ip }) =>
-    (await backendPublicPost(backendEndpoints.chat, { message }, ip, backendChatSchema)).data,
+  run: async ({ message, latitude, longitude, history }, { ip }) =>
+    (
+      await backendPublicPost(
+        backendEndpoints.chat,
+        {
+          message,
+          ...(latitude === undefined || longitude === undefined ? {} : { latitude, longitude }),
+          ...(history?.length ? { history } : {}),
+        },
+        ip,
+        backendChatSchema,
+      )
+    ).data,
 });

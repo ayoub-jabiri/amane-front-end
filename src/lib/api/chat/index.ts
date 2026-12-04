@@ -7,6 +7,7 @@ import {
   type ChatImpl,
   createId,
   noSpeechError,
+  roundLocation,
   type SendMessageOptions,
   transcribeLanguage,
   type TranscribeOptions,
@@ -19,8 +20,13 @@ export * from "./logic";
 
 /** Stateless `POST /chat` and multipart `POST /chat/transcribe` through the same-origin proxy. */
 const remote: ChatImpl = {
-  async answer(message, _locale, signal) {
-    const data = await apiRequest("/chat", { method: "POST", body: { message }, schema: chatAnswerSchema, signal });
+  async answer(message, _locale, signal, context) {
+    const body = {
+      message,
+      ...(context?.location ? roundLocation(context.location) : {}),
+      ...(context?.history?.length ? { history: context.history } : {}),
+    };
+    const data = await apiRequest("/chat", { method: "POST", body, schema: chatAnswerSchema, signal });
     return data.answer;
   },
   async transcribe(audio, { locale, signal }) {
@@ -38,17 +44,21 @@ const impl: ChatImpl = USE_API ? remote : mock;
 
 /**
  * Client-safe. Sends one message (anonymous: no token, no cookies) and returns the assistant's
- * reply. `locale` only picks the demo answer. Rejects with an `ApiError` (use `describeChatError`),
- * or with an `AbortError` when `signal` aborts.
+ * reply. `locale` only picks the demo answer; `location` is sent only if the visitor shared it, and
+ * `history` carries the last turns (the backend remembers nothing between calls).
+ * Rejects with an `ApiError` (use `describeChatError`), or with an `AbortError` when `signal` aborts.
  */
 export async function sendMessage(
   message: string,
   locale: Locale,
-  { signal }: SendMessageOptions = {},
+  { signal, location, history }: SendMessageOptions = {},
 ): Promise<ChatMessage> {
   const validation = validateChatMessage(message);
   if (!validation.ok) throw new ApiError(`Invalid chat message (${validation.reason})`, 422);
-  const content = await impl.answer(validation.message, locale, signal);
+  const content = await impl.answer(validation.message, locale, signal, {
+    location: location ?? undefined,
+    history,
+  });
   return { id: createId(), role: "assistant", content };
 }
 

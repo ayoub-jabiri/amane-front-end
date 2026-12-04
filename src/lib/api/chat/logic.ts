@@ -1,4 +1,5 @@
 import {
+  CHAT_HISTORY_MAX_TURNS,
   CHAT_MAX_COOLDOWN_S,
   CHAT_MAX_LENGTH,
   CHAT_RATE_LIMIT_COOLDOWN_S,
@@ -10,8 +11,11 @@ import { ApiError, toApiError } from "../errors";
 
 /** What the demo (./mock) and the real proxy calls (./index) both implement. */
 export interface ChatImpl {
-  /** `locale` only picks the demo answer; the model answers in the language the user writes in. */
-  answer(message: string, locale: Locale, signal?: AbortSignal): Promise<string>;
+  /**
+   * `locale` only picks the demo answer; the model answers in the language the user writes in.
+   * `context` is optional and sent only when it exists: a shared position and the last turns.
+   */
+  answer(message: string, locale: Locale, signal?: AbortSignal, context?: ChatContext): Promise<string>;
   /** Speech to text. Resolves with the trimmed transcript, `""` when no speech was recognised. */
   transcribe(audio: Blob, options: TranscribeOptions): Promise<string>;
 }
@@ -23,10 +27,49 @@ export interface TranscribeOptions {
   signal?: AbortSignal;
 }
 
+/** A position the visitor chose to share, to find the nearest support center. Never stored. */
+export interface ChatLocation {
+  latitude: number;
+  longitude: number;
+}
+
+/** About 100 m: precise enough to pick the nearest center, no more precise than needed. */
+export function roundLocation({ latitude, longitude }: ChatLocation): ChatLocation {
+  return { latitude: Math.round(latitude * 1000) / 1000, longitude: Math.round(longitude * 1000) / 1000 };
+}
+
+/** One earlier turn resent to the (stateless) backend so it remembers the situation and the city. */
+export interface ChatHistoryItem {
+  role: "user" | "assistant";
+  content: string;
+}
+
+/** What `sendMessage` adds to the message itself. */
+export interface ChatContext {
+  location?: ChatLocation;
+  history?: ChatHistoryItem[];
+}
+
+/**
+ * The last real turns of a conversation, oldest first, as the backend expects them: at most
+ * `CHAT_HISTORY_MAX_TURNS`, each within the backend's length limit, nothing empty. Pass the messages
+ * that come *before* the one being sent. Welcome text and error banners are not messages, so they
+ * never appear here.
+ */
+export function buildChatHistory(messages: readonly ChatMessage[]): ChatHistoryItem[] {
+  return messages
+    .map(({ role, content }) => ({ role, content: content.trim().slice(0, CHAT_MAX_LENGTH) }))
+    .filter((turn) => turn.content !== "")
+    .slice(-CHAT_HISTORY_MAX_TURNS);
+}
+
 export interface SendMessageOptions {
   /** Aborts the request (e.g. on unmount or "New conversation"); rejects with an `AbortError`. */
   signal?: AbortSignal;
-  // A future `history` option (last few turns) can be added here once the backend accepts it.
+  /** Shared position, only when the visitor opted in. */
+  location?: ChatLocation | null;
+  /** The turns before this message (see `buildChatHistory`); empty or omitted for a new conversation. */
+  history?: ChatHistoryItem[];
 }
 
 export type ChatValidation = { ok: true; message: string } | { ok: false; reason: "empty" | "tooLong" };

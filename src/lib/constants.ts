@@ -33,6 +33,8 @@ export const CHAT_COUNTER_THRESHOLD = 200;
 export const CHAT_RATE_LIMIT_COOLDOWN_S = 30;
 /** Upper bound for any `Retry-After` cooldown shown to the user. */
 export const CHAT_MAX_COOLDOWN_S = 120;
+/** The backend keeps no conversation: the client resends the last turns with each message. */
+export const CHAT_HISTORY_MAX_TURNS = 4;
 /**
  * The assistant answers in the language it is written to, but less reliably in these: the chat
  * shows `chat.languageNotice` suggesting Arabic, Darija or French for legal questions.

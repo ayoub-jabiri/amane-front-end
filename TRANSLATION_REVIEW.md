@@ -41,6 +41,7 @@ Never change phone numbers, legal references, URLs or institution names while re
 - Map wording: approximate/exact location, "about 150 m", consent text.
 - City names (ⵕⵕⴱⴰⵟ, ⴰⵏⴼⴰ, ⵡⵊⴷⴰ, ⵍⵄⵢⵓⵏ…), month names, `readingTime` word order.
 - `chat.languageNotice`, shown only in Amazigh, says answers may be less accurate and suggests Arabic, Darija or French for legal questions.
+- `chat.location` (opt-in "share my location to find the nearest center" switch, privacy line, errors). The Tifinagh text reuses the wording of `services.locate` and `mapReport`; "nearest center" is rendered as "nearest service" and the verb forms need checking.
 - Typography: Noto Sans Tifinagh exists in regular weight only, so bold text is synthesized; check headings look acceptable.
 
 ### Glossary in use
