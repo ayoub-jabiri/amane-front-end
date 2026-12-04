@@ -34,39 +34,29 @@ export const regions: Translatable<Region>[] = [
 ];
 
 /**
- * The five provinces of the region, used as the "city" filter. `x`/`y` place them on the schematic map
- * (components/ui/MoroccoMap), which orients and never locates.
+ * The five provinces of the region, used as the "city" filter. Their outlines on the services map come
+ * from src/data/province-map.json (`npm run map:provinces`), keyed by the same ids.
  */
 export const mapCities: Translatable<MapCity>[] = [
   {
     id: "beni-mellal",
     name: { ar: "بني ملال", ary: "بني ملال", zgh: "ⴰⵢⵜ ⵎⵍⵍⴰⵍ", en: "Beni Mellal", fr: "Béni Mellal" },
-    x: 69,
-    y: 46,
   },
   {
     id: "fkih-ben-salah",
     name: { ar: "الفقيه بن صالح", ary: "الفقيه بن صالح", zgh: "ⵍⴼⵇⵉⵀ ⴱⵏ ⵚⴰⵍⵃ", en: "Fkih Ben Salah", fr: "Fkih Ben Salah" },
-    x: 62,
-    y: 48,
   },
   {
     id: "khouribga",
     name: { ar: "خريبكة", ary: "خريبكة", zgh: "ⵅⵔⵉⴱⴽⴰ", en: "Khouribga", fr: "Khouribga" },
-    x: 61,
-    y: 40,
   },
   {
     id: "khenifra",
     name: { ar: "خنيفرة", ary: "خنيفرة", zgh: "ⵅⵏⵉⴼⵔⴰ", en: "Khenifra", fr: "Khénifra" },
-    x: 75,
-    y: 41,
   },
   {
     id: "azilal",
     name: { ar: "أزيلال", ary: "أزيلال", zgh: "ⴰⵣⵉⵍⴰⵍ", en: "Azilal", fr: "Azilal" },
-    x: 71,
-    y: 53,
   },
 ];
 

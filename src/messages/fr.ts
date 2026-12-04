@@ -267,7 +267,7 @@ export const fr: Messages = {
     viewLabel: "Mode d'affichage",
     mapTitle: "Carte des villes — à titre indicatif",
     mapNote:
-      "Schéma approximatif de l'emplacement des villes ; ce n'est pas une carte des adresses des services ni un outil de localisation.",
+      "Les provinces de la région Béni Mellal-Khénifra, à titre indicatif ; ce n'est pas une carte des adresses des services ni un outil de localisation.",
     call: "Appeler",
     sourcePrefix: "Source :",
     sourceTypes: {

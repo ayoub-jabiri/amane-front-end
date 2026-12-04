@@ -10,6 +10,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "map:assets": "node scripts/build-map-assets.mjs",
+    "map:provinces": "node scripts/build-province-map.mjs",
     "directory:sync": "node scripts/sync-support-directory.mjs"
   },
   "dependencies": {

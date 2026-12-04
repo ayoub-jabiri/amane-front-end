@@ -253,7 +253,7 @@ export const en: Messages = {
     viewLabel: "Display mode",
     mapTitle: "Map of cities — for general guidance",
     mapNote:
-      "An approximate sketch of city locations, not a map of service addresses and not a way to locate you.",
+      "The provinces of the Béni Mellal-Khénifra region, for general guidance: not a map of service addresses and not a way to locate you.",
     call: "Call",
     sourcePrefix: "Source:",
     sourceTypes: {

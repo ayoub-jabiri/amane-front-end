@@ -112,9 +112,6 @@ export interface Region {
 export interface MapCity {
     id: string;
     name: string;
-    /** Position inside the schematic map, in % of width/height. */
-    x: number;
-    y: number;
 }
 
 export interface Stat {
@@ -230,9 +227,6 @@ export interface HarassmentArea {
 export interface HarassmentCity {
     id: string;
     name: string;
-    /** Schematic position in % of the map box — not a geographic coordinate. */
-    x: number;
-    y: number;
     lat: number;
     lng: number;
     areas: HarassmentArea[];

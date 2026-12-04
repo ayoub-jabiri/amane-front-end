@@ -136,7 +136,7 @@ export const harassmentPeriods: Translatable<HarassmentPeriod>[] = [
   },
 ];
 
-/** Cities and broad public areas. `x`/`y` place the city on the schematic map (components/ui/MoroccoMap). */
+/** Cities and broad public areas. */
 export const harassmentCities: Translatable<HarassmentCity>[] = [
   {
     id: "casablanca",
@@ -147,8 +147,6 @@ export const harassmentCities: Translatable<HarassmentCity>[] = [
       en: "Casablanca",
       fr: "Casablanca",
     },
-    x: 41,
-    y: 47,
     lat: 33.5731,
     lng: -7.5898,
     areas: [
@@ -223,8 +221,6 @@ export const harassmentCities: Translatable<HarassmentCity>[] = [
       en: "Rabat",
       fr: "Rabat",
     },
-    x: 60,
-    y: 31,
     lat: 34.0209,
     lng: -6.8416,
     areas: [
@@ -287,8 +283,6 @@ export const harassmentCities: Translatable<HarassmentCity>[] = [
       en: "Marrakesh",
       fr: "Marrakech",
     },
-    x: 36,
-    y: 60,
     lat: 31.6295,
     lng: -7.9811,
     areas: [
@@ -333,8 +327,6 @@ export const harassmentCities: Translatable<HarassmentCity>[] = [
   {
     id: "fes",
     name: { ar: "فاس", ary: "فاس", zgh: "ⴼⴰⵙ", en: "Fez", fr: "Fès" },
-    x: 75,
-    y: 27,
     lat: 34.0331,
     lng: -5.0003,
     areas: [
@@ -385,8 +377,6 @@ export const harassmentCities: Translatable<HarassmentCity>[] = [
       en: "Tangier",
       fr: "Tanger",
     },
-    x: 74,
-    y: 13,
     lat: 35.7595,
     lng: -5.834,
     areas: [
@@ -437,8 +427,6 @@ export const harassmentCities: Translatable<HarassmentCity>[] = [
       en: "Agadir",
       fr: "Agadir",
     },
-    x: 31,
-    y: 70,
     lat: 30.4278,
     lng: -9.5981,
     areas: [
@@ -489,8 +477,6 @@ export const harassmentCities: Translatable<HarassmentCity>[] = [
       en: "Beni Mellal",
       fr: "Béni Mellal",
     },
-    x: 63,
-    y: 44,
     lat: 32.3373,
     lng: -6.3498,
     areas: [
@@ -529,8 +515,6 @@ export const harassmentCities: Translatable<HarassmentCity>[] = [
       en: "Meknes",
       fr: "Meknès",
     },
-    x: 70,
-    y: 29,
     lat: 33.8935,
     lng: -5.5473,
     areas: [
@@ -563,8 +547,6 @@ export const harassmentCities: Translatable<HarassmentCity>[] = [
   {
     id: "oujda",
     name: { ar: "وجدة", ary: "وجدة", zgh: "ⵡⵊⴷⴰ", en: "Oujda", fr: "Oujda" },
-    x: 88,
-    y: 25,
     lat: 34.6814,
     lng: -1.9086,
     areas: [
@@ -603,8 +585,6 @@ export const harassmentCities: Translatable<HarassmentCity>[] = [
       en: "Tetouan",
       fr: "Tétouan",
     },
-    x: 77,
-    y: 15,
     lat: 35.5785,
     lng: -5.3684,
     areas: [
@@ -631,8 +611,6 @@ export const harassmentCities: Translatable<HarassmentCity>[] = [
       en: "Laayoune",
       fr: "Laâyoune",
     },
-    x: 17,
-    y: 88,
     lat: 27.1536,
     lng: -13.2033,
     areas: [
