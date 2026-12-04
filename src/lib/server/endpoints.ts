@@ -7,8 +7,8 @@ export const backendEndpoints = {
   publicReports: "/public/harassment/reports",
   /** `cellId` must already be validated (geohash-7). */
   publicFlag: (cellId: string) => `/public/harassment/cells/${encodeURIComponent(cellId)}/flag`,
-  /** Still needs a login token on the backend, so it is not called for now (see services/remote.ts). */
-  nearestCenters: "/centers/nearest",
+  /** Official support directory (read-only, anonymous): optional province, city, category, q, latitude, longitude. */
+  publicCenters: "/public/centers",
   /** Lives at the backend root, outside `/api/v1`. */
   health: "/up",
 } as const;

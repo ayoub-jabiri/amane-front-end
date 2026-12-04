@@ -42,6 +42,9 @@ const OFFICIAL_NAMES = new Set([
   "Kolna Maak — UNFM",
   "Union Nationale des Femmes du Maroc (UNFM)",
   "Association Démocratique des Femmes du Maroc (ADFM)",
+  "Entraide Nationale",
+  "Conseil régional des droits de l'homme (CRDH)",
+  "Projet Aïcha — cartographie des services de prise en charge, région Béni Mellal-Khénifra",
 ]);
 
 /** Text long enough to be a phrase (not a number, name or keyboard key) that must be translated. */
@@ -81,7 +84,7 @@ describe("locale helpers", () => {
   });
 
   it("leaves external, protocol-relative and anchor links alone", () => {
-    for (const href of ["https://adala.justice.gov.ma", "//cdn.example", "tel:8350", "#main"]) {
+    for (const href of ["https://adala.justice.gov.ma", "//cdn.example", "tel:19", "#main"]) {
       expect(localizeHref(href, "fr")).toBe(href);
     }
   });

@@ -9,7 +9,8 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "map:assets": "node scripts/build-map-assets.mjs"
+    "map:assets": "node scripts/build-map-assets.mjs",
+    "directory:sync": "node scripts/sync-support-directory.mjs"
   },
   "dependencies": {
     "@turf/bbox": "^7.4.0",

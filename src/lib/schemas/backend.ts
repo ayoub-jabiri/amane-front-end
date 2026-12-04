@@ -28,20 +28,29 @@ export const backendPublicCellSchema = z.object({
   periods: z.array(periodIdSchema),
 });
 
-/** `GET /centers/nearest`: `{ data: SupportCenter[] }`. Centers are checked one by one. */
-export const backendCentersSchema = z.object({ data: z.array(z.unknown()) });
+/** `GET /public/centers`: `{ data: DirectoryEntry[] }`. Entries are checked one by one. */
+export const backendDirectorySchema = z.object({ data: z.array(z.unknown()) });
 
-export const backendSupportCenterSchema = z.object({
-  id: numeric,
+const nullableText = z
+  .string()
+  .nullish()
+  .transform((value) => value ?? null);
+const nullableNumeric = numeric.nullish().transform((value) => value ?? null);
+
+/** One entry of the official support directory (Projet Aïcha, Béni Mellal-Khénifra). */
+export const backendDirectoryEntrySchema = z.object({
+  id: z.string(),
+  category: z.string(),
   name: z.string(),
-  type: z.string(),
-  phone: z
-    .string()
-    .nullish()
-    .transform((phone) => phone ?? ""),
-  latitude: numeric,
-  longitude: numeric,
+  province: nullableText,
+  city: nullableText,
+  address: nullableText,
+  phones: z.array(z.string()).default([]),
+  email: nullableText,
+  website: nullableText,
+  latitude: nullableNumeric,
+  longitude: nullableNumeric,
 });
 
 export type PublicCell = z.infer<typeof backendPublicCellSchema>;
-export type SupportCenter = z.infer<typeof backendSupportCenterSchema>;
+export type DirectoryEntry = z.infer<typeof backendDirectoryEntrySchema>;

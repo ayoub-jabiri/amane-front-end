@@ -1,262 +1,283 @@
-import type { MapCity, Region, ServiceType, SupportService } from "@/types";
 import type { Localized, Translatable } from "@/lib/i18n";
+import type { LegalSource, MapCity, Region, ServiceType } from "@/types";
 
-// PLACEHOLDER – to be verified. Contacts are taken from the design sketch and the
-// public sources it cites, but the Amane team has NOT confirmed them yet.
-// Keep `verified: false` until each entry is checked against its source.
+/*
+ * Vocabulary of the support directory. The listings themselves (names, phones, emails, addresses) are
+ * never written here: they come from the official Béni Mellal-Khénifra directory (Projet Aïcha), served by
+ * the backend's `GET /public/centers` and mirrored in `src/data/support-directory.json` (see
+ * `npm run directory:sync`). Only labels, descriptions and the region/province lists live in this file.
+ */
+
+/** Every listing cites the same official source. */
+export const directorySource: Translatable<LegalSource> = {
+  label: {
+    ar: "مشروع عائشة — خريطة خدمات التكفل، جهة بني ملال-خنيفرة",
+    ary: "مشروع عائشة — خريطة ديال خدمات التكفل فجهة بني ملال-خنيفرة",
+    zgh: "Projet Aïcha — cartographie des services de prise en charge, région Béni Mellal-Khénifra",
+    en: "Projet Aïcha — mapping of support services, Béni Mellal-Khénifra region",
+    fr: "Projet Aïcha — cartographie des services de prise en charge, région Béni Mellal-Khénifra",
+  },
+  reference: "Projet Aïcha",
+};
 
 export const regions: Translatable<Region>[] = [
   {
-    id: "rabat-sale-kenitra",
+    id: "beni-mellal-khenifra",
     name: {
-      ar: "الرباط - سلا - القنيطرة",
-      ary: "الرباط - سلا - القنيطرة",
-      zgh: "ⵕⵕⴱⴰⵟ - ⵙⵍⴰ - ⵇⵏⵉⵟⵔⴰ",
-      en: "Rabat-Salé-Kénitra",
-      fr: "Rabat-Salé-Kénitra",
-    },
-  },
-  {
-    id: "casablanca-settat",
-    name: {
-      ar: "الدار البيضاء - سطات",
-      ary: "الدار البيضاء - سطات",
-      zgh: "ⴰⵏⴼⴰ - ⵙⵟⵟⴰⵜ",
-      en: "Casablanca-Settat",
-      fr: "Casablanca-Settat",
+      ar: "بني ملال - خنيفرة",
+      ary: "بني ملال - خنيفرة",
+      zgh: "ⴰⵢⵜ ⵎⵍⵍⴰⵍ - ⵅⵏⵉⴼⵔⴰ",
+      en: "Béni Mellal-Khénifra",
+      fr: "Béni Mellal-Khénifra",
     },
   },
 ];
 
+/**
+ * The five provinces of the region, used as the "city" filter. `x`/`y` place them on the schematic map
+ * (components/ui/MoroccoMap), which orients and never locates.
+ */
 export const mapCities: Translatable<MapCity>[] = [
   {
-    id: "rabat",
-    name: { ar: "الرباط", ary: "الرباط", zgh: "ⵕⵕⴱⴰⵟ", en: "Rabat", fr: "Rabat" },
-    x: 66,
-    y: 33,
+    id: "beni-mellal",
+    name: { ar: "بني ملال", ary: "بني ملال", zgh: "ⴰⵢⵜ ⵎⵍⵍⴰⵍ", en: "Beni Mellal", fr: "Béni Mellal" },
+    x: 69,
+    y: 46,
   },
   {
-    id: "casablanca",
-    name: {
-      ar: "الدار البيضاء",
-      ary: "الدار البيضاء",
-      zgh: "ⴰⵏⴼⴰ",
-      en: "Casablanca",
-      fr: "Casablanca",
-    },
-    x: 31,
-    y: 56,
+    id: "fkih-ben-salah",
+    name: { ar: "الفقيه بن صالح", ary: "الفقيه بن صالح", zgh: "ⵍⴼⵇⵉⵀ ⴱⵏ ⵚⴰⵍⵃ", en: "Fkih Ben Salah", fr: "Fkih Ben Salah" },
+    x: 62,
+    y: 48,
+  },
+  {
+    id: "khouribga",
+    name: { ar: "خريبكة", ary: "خريبكة", zgh: "ⵅⵔⵉⴱⴽⴰ", en: "Khouribga", fr: "Khouribga" },
+    x: 61,
+    y: 40,
+  },
+  {
+    id: "khenifra",
+    name: { ar: "خنيفرة", ary: "خنيفرة", zgh: "ⵅⵏⵉⴼⵔⴰ", en: "Khenifra", fr: "Khénifra" },
+    x: 75,
+    y: 41,
+  },
+  {
+    id: "azilal",
+    name: { ar: "أزيلال", ary: "أزيلال", zgh: "ⴰⵣⵉⵍⴰⵍ", en: "Azilal", fr: "Azilal" },
+    x: 71,
+    y: 53,
   },
 ];
 
-export const services: Translatable<SupportService>[] = [
-  {
-    id: "svc-unfm",
-    name: {
-      ar: "كلنا معكِ — UNFM",
-      ary: "كلنا معكِ — UNFM",
-      zgh: "Kolna Maak — UNFM",
-      en: "Kolna Maak — UNFM",
-      fr: "Kolna Maak — UNFM",
+/** Province name as written in the directory -> id of `mapCities`. */
+export const provinceIds: Record<string, string> = {
+  "Béni Mellal": "beni-mellal",
+  "Fkih Ben Salah": "fkih-ben-salah",
+  Khouribga: "khouribga",
+  Khénifra: "khenifra",
+  Azilal: "azilal",
+};
+
+export const directoryRegionId = "beni-mellal-khenifra";
+
+/** What the directory calls a category, and how the web app presents it. */
+export interface DirectoryCategoryInfo {
+  type: ServiceType;
+  label: Localized;
+  description: Localized;
+}
+
+export const directoryCategories: Record<string, DirectoryCategoryInfo> = {
+  court: {
+    type: "prosecutor",
+    label: {
+      ar: "النيابة العامة (خلية التكفل)",
+      ary: "النيابة العامة (خلية ديال التكفل)",
+      zgh: "ⵜⴰⵏⴰⵢⴱⵜ ⵜⴰⵎⴰⵜⴰⵢⵜ — ⵜⵉⵡⵏⴰ ⵏ ⵓⵎⵓⵏ",
+      en: "Prosecutor's office (support cell)",
+      fr: "Parquet (cellule de prise en charge)",
     },
+    description: {
+      ar: "خلية للتكفل بالنساء ضحايا العنف لدى النيابة العامة، وإمكانية تقديم شكاية أمام النيابة العامة.",
+      ary: "خلية ديال التكفل بالنساء ضحايا العنف عند النيابة العامة، وتقدري تدير الشكاية عند النيابة العامة.",
+      zgh: "ⵜⵉⵡⵏⴰ ⵏ ⵓⵎⵓⵏ ⵏ ⵜⵎⵖⴰⵔⵉⵏ ⴳ ⵜⴰⵏⴰⵢⴱⵜ ⵜⴰⵎⴰⵜⴰⵢⵜ: ⴰⵡⵉ ⵜⴰⵛⴽⴰⵢⵜ.",
+      en: "Support cell for women victims of violence at the prosecutor's office, where a complaint can be filed with the public prosecutor.",
+      fr: "Cellule de prise en charge des femmes victimes de violence au Parquet : dépôt de plainte auprès du ministère public.",
+    },
+  },
+  hospital: {
+    type: "hospital",
+    label: {
+      ar: "مستشفى (خلية التكفل)",
+      ary: "سبيطار (خلية التكفل)",
+      zgh: "ⴰⵙⴳⵏⴼⵓ — ⵜⵉⵡⵏⴰ ⵏ ⵓⵎⵓⵏ",
+      en: "Hospital (support cell)",
+      fr: "Hôpital (cellule de prise en charge)",
+    },
+    description: {
+      ar: "خلية للتكفل داخل المستشفى: فحوصات وشواهد طبية قانونية مجانية للنساء ضحايا العنف.",
+      ary: "خلية ديال التكفل فالسبيطار: فحوصات وشهادات طبية قانونية بلا فلوس للنساء ضحايا العنف.",
+      zgh: "ⵜⵉⵡⵏⴰ ⵏ ⵓⵎⵓⵏ ⴳ ⵓⵙⴳⵏⴼⵓ: examens et certificats médico-légaux gratuits.",
+      en: "Support cell inside the hospital: free medical examinations and medico-legal certificates for women victims of violence.",
+      fr: "Cellule de prise en charge à l'hôpital : examens et certificats médico-légaux gratuits pour les femmes victimes de violence.",
+    },
+  },
+  police: {
+    type: "police",
+    label: {
+      ar: "الأمن الوطني — الشرطة القضائية",
+      ary: "الأمن الوطني — البوليس القضائي",
+      zgh: "ⴱⵓⵍⵉⵙ",
+      en: "National Security — judicial police",
+      fr: "Sûreté nationale — police judiciaire",
+    },
+    description: {
+      ar: "الشرطة القضائية بالمجال الحضري: تقديم الشكاية والبحث. رقم النجدة الوطني: 19.",
+      ary: "البوليس القضائي فالمدينة: كتقدري تدير الشكاية وكيديرو البحث. نمرة النجدة الوطنية: 19.",
+      zgh: "ⴱⵓⵍⵉⵙ ⵏ ⵜⵎⴷⵉⵏⵜ: ⴰⵡⵉ ⵜⴰⵛⴽⴰⵢⵜ (police judiciaire, zone urbaine). 19.",
+      en: "Judicial police in urban areas: filing a complaint and investigation. National emergency number: 19.",
+      fr: "Police judiciaire en zone urbaine : dépôt de plainte et enquête. Numéro d'urgence national : 19.",
+    },
+  },
+  gendarmerie: {
+    type: "gendarmerie",
+    label: {
+      ar: "الدرك الملكي (المجال القروي)",
+      ary: "الدرك الملكي (البادية)",
+      zgh: "ⵜⴰⵊⴰⵏⴷⴰⵔⵎⵉⵜ ⵜⴰⴳⵍⴷⴰⵏⵜ",
+      en: "Royal Gendarmerie (rural areas)",
+      fr: "Gendarmerie Royale (zone rurale)",
+    },
+    description: {
+      ar: "الدرك الملكي بالمجال القروي والمراكز الترابية: تقديم الشكاية والبحث. رقم النجدة الوطني: 177.",
+      ary: "الدرك الملكي فالبادية والمراكز الترابية: كتقدري تدير الشكاية وكيديرو البحث. نمرة النجدة الوطنية: 177.",
+      zgh: "ⵜⴰⵊⴰⵏⴷⴰⵔⵎⵉⵜ ⵜⴰⴳⵍⴷⴰⵏⵜ: ⴰⵡⵉ ⵜⴰⵛⴽⴰⵢⵜ (zone rurale, centres territoriaux). 177.",
+      en: "Gendarmerie in rural areas and territorial centres: filing a complaint and investigation. National emergency number: 177.",
+      fr: "Dépôt de plainte et enquête en zone rurale et centres territoriaux. Numéro d'urgence national : 177.",
+    },
+  },
+  entraide_nationale: {
+    type: "entraide_nationale",
+    label: {
+      ar: "التعاون الوطني",
+      ary: "التعاون الوطني",
+      zgh: "Entraide Nationale",
+      en: "Entraide Nationale",
+      fr: "Entraide Nationale",
+    },
+    description: {
+      ar: "مركز أو فضاء متعدد الوظائف: استقبال وإيواء استعجالي وتكوين.",
+      ary: "مركز ولا فضاء متعدد الوظائف: استقبال، مبيت استعجالي وتكوين.",
+      zgh: "Entraide Nationale: ⴰⵙⵏⵓⴱⴳ, hébergement d'urgence, formation.",
+      en: "Multifunctional centre or space: reception, emergency accommodation and training.",
+      fr: "Centre ou espace multifonctionnel : accueil, hébergement d'urgence et formation.",
+    },
+  },
+  youth_listening_center: {
     type: "listening_center",
-    serviceLabel: {
-      ar: "استماع وتوجيه",
-      ary: "الاستماع والتوجيه",
+    label: {
+      ar: "استماع وتوجيه (قطاع الشباب)",
+      ary: "الاستماع والتوجيه (قطاع الشباب)",
       zgh: "ⴰⵙⴼⵍⴷ ⴷ ⵓⵙⵏⵎⴰⵍ",
-      en: "Listening & guidance",
-      fr: "Écoute et orientation",
+      en: "Listening & guidance (Youth sector)",
+      fr: "Écoute et orientation (secteur Jeunesse)",
     },
-    scope: "national",
-    region: "",
-    city: "",
     description: {
-      ar: "خدمة للاستماع والمساعدة والتوجيه للنساء والفتيات في وضعية صعبة.",
-      ary: "خدمة كتسمع، كتعاون وكتوجّه النساء والبنات اللي فوضعية صعيبة.",
-      zgh: "ⵜⴰⵏⴰⴼⵓⵜ ⵏ ⵓⵙⴼⵍⴷ, ⵜⵡⵉⵙⵉ ⴷ ⵓⵙⵏⵎⴰⵍ ⵉ ⵜⵎⵖⴰⵔⵉⵏ ⴷ ⵜⵔⴱⴰⵜⵉⵏ ⵍⵍⵉ ⵉⵍⵍⴰⵏ ⴳ ⵓⴷⴷⴰⴷ ⵉⵛⵇⵇⴰⵏ.",
-      en: "A service offering listening, help and guidance to women and girls in difficult situations.",
-      fr: "Un service d'écoute, d'aide et d'orientation pour les femmes et les filles en situation difficile.",
+      ar: "خلية للإنصات تابعة لمديرية قطاع الشباب: الإنصات والوساطة الأسرية.",
+      ary: "خلية ديال الاستماع تابعة لمديرية قطاع الشباب: الاستماع والوساطة العائلية.",
+      zgh: "ⴰⵙⴼⵍⴷ ⴷ ⵓⵙⵏⵎⴰⵍ (secteur Jeunesse), médiation familiale.",
+      en: "Listening cell of the Youth sector directorate: listening and family mediation.",
+      fr: "Cellule d'écoute de la Direction du secteur Jeunesse : écoute et médiation familiale.",
     },
-    action: { kind: "call", phone: "8350" },
-    sourceType: "official_source",
-    source: {
-      label: {
-        ar: "الاتحاد الوطني لنساء المغرب",
-        ary: "الاتحاد الوطني لنساء المغرب",
-        zgh: "Union Nationale des Femmes du Maroc (UNFM)",
-        en: "National Union of Moroccan Women (UNFM)",
-        fr: "Union Nationale des Femmes du Maroc (UNFM)",
-      },
-      reference: "km.unfm.ma",
-      url: "https://km.unfm.ma",
-    },
-    verified: false,
   },
-  {
-    id: "svc-adfm-rabat",
-    name: {
-      ar: "الجمعية الديمقراطية لنساء المغرب",
-      ary: "الجمعية الديمقراطية لنساء المغرب",
-      zgh: "Association Démocratique des Femmes du Maroc (ADFM)",
-      en: "Association Démocratique des Femmes du Maroc (ADFM)",
-      fr: "Association Démocratique des Femmes du Maroc (ADFM)",
+  human_rights: {
+    type: "human_rights",
+    label: {
+      ar: "المجلس الجهوي لحقوق الإنسان",
+      ary: "المجلس الجهوي ديال حقوق الإنسان",
+      zgh: "Conseil régional des droits de l'homme (CRDH)",
+      en: "Regional Human Rights Council (CRDH)",
+      fr: "Conseil régional des droits de l'homme (CRDH)",
     },
+    description: {
+      ar: "المجلس الجهوي لحقوق الإنسان: التظلم والتوجيه في مجال حقوق الإنسان.",
+      ary: "المجلس الجهوي لحقوق الإنسان: التظلم والتوجيه فمجال حقوق الإنسان.",
+      zgh: "CRDH: ⴰⵙⵏⵎⴰⵍ ⴷ ⵓⵙⵏⵓⴱⴳ (recours en matière de droits humains).",
+      en: "Regional Human Rights Council: recourse and guidance on human rights matters.",
+      fr: "Recours et orientation en matière de droits humains.",
+    },
+  },
+  association: {
     type: "ngo",
-    serviceLabel: {
+    label: {
       ar: "جمعية",
       ary: "جمعية",
       zgh: "ⵜⴰⵎⵓⵙⵙⵓⵏⵜ",
       en: "Association",
       fr: "Association",
     },
-    scope: "local",
-    region: "rabat-sale-kenitra",
-    city: "rabat",
     description: {
-      ar: "بيانات اتصال الجمعية للاستفسار عن الدعم والخدمات المتاحة والمواعيد.",
-      ary: "معلومات الاتصال بالجمعية باش تسولي على الدعم والخدمات اللي كاينة والمواعيد.",
-      zgh: "ⵉⵙⴼⴽⴰ ⵏ ⵓⵎⵢⴰⵡⴰⴹ ⴷ ⵜⵎⵓⵙⵙⵓⵏⵜ, ⴰⴷ ⵜⵙⵇⵙⴰⴷ ⵅⴼ ⵜⵡⵉⵙⵉ, ⵜⵉⵏⴰⴼⵓⵜⵉⵏ ⵍⵍⵉ ⵉⵍⵍⴰⵏⵉⵏ ⴷ ⵉⵣⵎⵣⴰⵏ ⵏ ⵓⵙⵏⵓⴱⴳ.",
-      en: "The association's contact details, to ask about support, available services and appointments.",
-      fr: "Coordonnées de l'association pour vous renseigner sur le soutien, les services disponibles et les rendez-vous.",
+      ar: "جمعية من المجتمع المدني: الإنصات والمواكبة والتوجيه القانوني.",
+      ary: "جمعية ديال المجتمع المدني: الاستماع والمواكبة والتوجيه القانوني.",
+      zgh: "ⵜⴰⵎⵓⵙⵙⵓⵏⵜ: ⴰⵙⴼⵍⴷ, ⴰⵎⵓⵏ ⴷ ⵓⵙⵏⵎⴰⵍ ⴰⵣⵔⴼⴰⵏ.",
+      en: "Civil society association: listening, accompaniment and legal guidance.",
+      fr: "Association de la société civile : écoute, accompagnement et orientation juridique.",
     },
-    action: { kind: "call", phone: "0537 70 60 81" },
-    sourceType: "institutional",
-    source: {
-      label: {
-        ar: "قاعدة بيانات المجتمع المدني للأمم المتحدة",
-        ary: "قاعدة البيانات ديال المجتمع المدني فالأمم المتحدة",
-        zgh: "ⵜⴰⵙⵉⵍⴰ ⵏ ⵢⵉⵙⴼⴽⴰ ⵏ ⵜⵎⵓⵙⵙⵓⵏⵉⵏ — Nations Unies",
-        en: "United Nations civil society database",
-        fr: "Base de données de la société civile des Nations Unies",
-      },
-      reference: "esango.un.org",
-      url: "https://esango.un.org",
-    },
-    verified: false,
   },
-  {
-    id: "svc-adfm-casablanca",
-    name: {
-      ar: "الجمعية الديمقراطية لنساء المغرب",
-      ary: "الجمعية الديمقراطية لنساء المغرب",
-      zgh: "Association Démocratique des Femmes du Maroc (ADFM)",
-      en: "Association Démocratique des Femmes du Maroc (ADFM)",
-      fr: "Association Démocratique des Femmes du Maroc (ADFM)",
+  online_portal: {
+    type: "online_portal",
+    label: {
+      ar: "بوابة إلكترونية",
+      ary: "بوابة إلكترونية",
+      zgh: "ⵜⴰⵡⵡⵓⵔⵜ ⵏ Internet",
+      en: "Online portal",
+      fr: "Portail en ligne",
     },
-    type: "ngo",
-    serviceLabel: {
-      ar: "جمعية",
-      ary: "جمعية",
-      zgh: "ⵜⴰⵎⵓⵙⵙⵓⵏⵜ",
-      en: "Association",
-      fr: "Association",
-    },
-    scope: "local",
-    region: "casablanca-settat",
-    city: "casablanca",
     description: {
-      ar: "استفسري مباشرةً عن إمكانية الاستقبال ونوع المواكبة المتاح حالياً.",
-      ary: "سولي نيشان واش يقدرو يستقبلوك ونوع المواكبة اللي كاينة دابا.",
-      zgh: "ⵙⵇⵙⴰ ⵜⵏ ⵙ ⵜⵙⵔⵉⴷⵜ ⵎⴰ ⵙ ⵣⵎⵔⵏ ⴰⴷ ⴽⵎ ⵙⵏⵓⴱⴳⵏ ⴷ ⵎⴰⵏ ⴰⵏⴰⵡ ⵏ ⵓⵎⵓⵏ ⵉⵍⵍⴰⵏ ⵖⵉⵍⴰⴷ.",
-      en: "Ask them directly whether they can see you and what kind of support is currently available.",
-      fr: "Renseignez-vous directement sur les possibilités d'accueil et le type d'accompagnement actuellement disponible.",
+      ar: "البوابة الوطنية للشكايات: تقديم شكاية أو تبليغ عبر الإنترنت.",
+      ary: "البوابة الوطنية ديال الشكايات: دير الشكاية ولا التبليغ عبر الأنترنيت.",
+      zgh: "ⵜⴰⵡⵡⵓⵔⵜ ⵏ ⵜⵛⴽⴰⵢⵉⵏ: ⴰⵡⵉ ⵜⴰⵛⴽⴰⵢⵜ ⵙ Internet.",
+      en: "National complaints portal: file a complaint or a report online.",
+      fr: "Portail national des plaintes : dépôt de plainte ou signalement en ligne.",
     },
-    action: { kind: "call", phone: "0661 47 48 39" },
-    sourceType: "institutional",
-    source: {
-      label: {
-        ar: "دليل الدعم في المغرب",
-        ary: "دليل الدعم فالمغرب",
-        zgh: "ⴰⵎⵏⵉⵔ ⵏ ⵜⵡⵉⵙⵉ ⴳ ⵍⵎⵖⵔⵉⴱ",
-        en: "Guide to support in Morocco",
-        fr: "Guide du soutien au Maroc",
-      },
-      reference: "GOV.UK",
-      url: "https://www.gov.uk",
-    },
-    verified: false,
   },
-  {
-    id: "svc-court-units",
-    name: {
-      ar: "خلايا التكفل بالنساء",
-      ary: "خلايا التكفل بالنساء",
-      zgh: "ⵜⵉⵡⵏⴰ ⵏ ⵓⵎⵓⵏ ⵏ ⵜⵎⵖⴰⵔⵉⵏ",
-      en: "Women's support units",
-      fr: "Cellules de prise en charge des femmes",
-    },
-    type: "women_unit",
-    serviceLabel: {
-      ar: "استقبال وتوجيه",
-      ary: "الاستقبال والتوجيه",
-      zgh: "ⴰⵙⵏⵓⴱⴳ ⴷ ⵓⵙⵏⵎⴰⵍ",
-      en: "Reception & guidance",
-      fr: "Accueil et orientation",
-    },
-    scope: "national",
-    locationLabel: {
-      ar: "المحاكم المختصة",
-      ary: "المحاكم اللي مختصة",
-      zgh: "ⵉⵙⵓⴳⵓⵔⵏ ⵍⵍⵉ ⵉⵍⴰⵇⵏ",
-      en: "Competent courts",
-      fr: "Tribunaux compétents",
-    },
-    region: "",
-    city: "",
-    description: {
-      ar: "خلايا مخصصة للتكفل وفق القانون 103.13. تحققي من بيانات المحكمة المختصة بمكانكِ.",
-      ary: "خلايا مخصّصة للتكفل على حساب القانون 103.13. تأكّدي من المعلومات ديال المحكمة اللي تابعة ليها البلاصة ديالك.",
-      zgh: "ⵜⵉⵡⵏⴰ ⵏ ⵓⵎⵓⵏ ⵏ ⵜⵎⵖⴰⵔⵉⵏ ⵙ ⵓⵣⵔⴼ 103.13. ⵙⵇⵙⴰ ⵅⴼ ⵉⵙⴼⴽⴰ ⵏ ⵓⵙⵓⴳⵓⵔ ⵏ ⵓⴷⵖⴰⵔ ⵏⵏⵎ.",
-      en: "Units dedicated to supporting women under Law 103.13. Check the details of the court that covers your area.",
-      fr: "Cellules dédiées à la prise en charge selon la loi 103.13. Vérifiez les coordonnées du tribunal compétent pour votre lieu de résidence.",
-    },
-    action: {
-      kind: "link",
-      url: "https://adala.justice.gov.ma",
-      label: {
-        ar: "عرض جهة الاستقبال",
-        ary: "شوفي فين كيستقبلو",
-        zgh: "ⵥⵕ ⴰⴷⵖⴰⵔ ⵏ ⵓⵙⵏⵓⴱⴳ",
-        en: "View reception point",
-        fr: "Voir le lieu d'accueil",
-      },
-    },
-    sourceType: "in_law",
-    source: {
-      label: {
-        ar: "بوابة عدالة · القانون 103.13",
-        ary: "بوابة عدالة · قانون 103.13",
-        zgh: "ⵜⴰⵡⵡⵓⵔⵜ Adala · ⴰⵣⵔⴼ 103.13",
-        en: "Adala portal · Law 103.13",
-        fr: "Portail Adala · Loi 103.13",
-      },
-      reference: "adala.justice.gov.ma",
-      url: "https://adala.justice.gov.ma",
-    },
-    verified: false,
-  },
-];
+};
 
+/** Display names of the national entries (no province): the emergency numbers and the complaints portal. */
+export const nationalNames: Record<string, Localized> = {
+  police: {
+    ar: "الشرطة — رقم النجدة الوطني",
+    ary: "البوليس — نمرة النجدة الوطنية",
+    zgh: "ⴱⵓⵍⵉⵙ (19)",
+    en: "Police — national emergency number",
+    fr: "Police secours — numéro d'urgence national",
+  },
+  gendarmerie: {
+    ar: "الدرك الملكي — رقم النجدة الوطني",
+    ary: "الدرك الملكي — نمرة النجدة الوطنية",
+    zgh: "ⵜⴰⵊⴰⵏⴷⴰⵔⵎⵉⵜ ⵜⴰⴳⵍⴷⴰⵏⵜ (177)",
+    en: "Royal Gendarmerie — national emergency number",
+    fr: "Gendarmerie Royale — numéro d'urgence national",
+  },
+  online_portal: {
+    ar: "شكاية.ما — البوابة الوطنية للشكايات (Chikaya.ma)",
+    ary: "شكاية.ما — البوابة الوطنية ديال الشكايات (Chikaya.ma)",
+    zgh: "Chikaya.ma — ⵜⴰⵡⵡⵓⵔⵜ ⵏ ⵜⵛⴽⴰⵢⵉⵏ",
+    en: "Chikaya.ma — national complaints portal",
+    fr: "Chikaya.ma — portail national des plaintes",
+  },
+};
+
+/** Short labels for the service-type filter. */
 export const serviceTypeLabels: Partial<Record<ServiceType, Localized>> = {
-  listening_center: {
-    ar: "استماع وتوجيه",
-    ary: "الاستماع والتوجيه",
-    zgh: "ⴰⵙⴼⵍⴷ ⴷ ⵓⵙⵏⵎⴰⵍ",
-    en: "Listening & guidance",
-    fr: "Écoute et orientation",
-  },
-  ngo: {
-    ar: "جمعية",
-    ary: "جمعية",
-    zgh: "ⵜⴰⵎⵓⵙⵙⵓⵏⵜ",
-    en: "Association",
-    fr: "Association",
-  },
-  women_unit: {
-    ar: "خلايا التكفل",
-    ary: "خلايا التكفل",
-    zgh: "ⵜⵉⵡⵏⴰ ⵏ ⵓⵎⵓⵏ",
-    en: "Support units",
-    fr: "Cellules de prise en charge",
-  },
+  prosecutor: directoryCategories.court.label,
+  hospital: directoryCategories.hospital.label,
+  police: directoryCategories.police.label,
+  gendarmerie: directoryCategories.gendarmerie.label,
+  entraide_nationale: directoryCategories.entraide_nationale.label,
+  listening_center: directoryCategories.youth_listening_center.label,
+  human_rights: directoryCategories.human_rights.label,
+  ngo: directoryCategories.association.label,
+  online_portal: directoryCategories.online_portal.label,
 };

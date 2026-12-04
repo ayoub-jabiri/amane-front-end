@@ -212,7 +212,7 @@ export const en: Messages = {
     eyebrow: "Support pathway",
     titleLines: ["Your next step,", "at the pace that suits you."],
     titleHighlight: "Your next step",
-    lead: "Five possible doors to help. This is a guide to your options, not a mandatory order or a one-size-fits-all recipe.",
+    lead: "The official support pathway in six steps. This is a guide to your options, not a mandatory order or a one-size-fits-all recipe.",
     safetyTitle: "Your safety comes before any procedure.",
     safetyBody:
       "If you are in immediate danger, go to a safe place and seek urgent help from the relevant authorities. Don't delay asking for help to gather documents.",

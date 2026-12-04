@@ -1,9 +1,7 @@
-import type { BackendServices } from "@/lib/server/mappers";
-import type { extraServices as remoteExtraServices } from "./remote";
+import type { directoryServices as remoteDirectoryServices } from "./remote";
+import { directoryEntriesToServices } from "@/lib/server/mappers";
+import { snapshotEntries } from "./snapshot";
 
-/** Demo mode: only the curated static listings. */
-export const extraServices: typeof remoteExtraServices = async (): Promise<BackendServices> => ({
-  services: [],
-  regions: [],
-  cities: [],
-});
+/** Demo mode (no backend): the bundled snapshot of the same official directory, never invented data. */
+export const directoryServices: typeof remoteDirectoryServices = async (locale) =>
+  directoryEntriesToServices(snapshotEntries(), locale);

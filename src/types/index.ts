@@ -65,7 +65,10 @@ export type ServiceType =
     | "prosecutor"
     | "women_unit"
     | "ngo"
-    | "hospital";
+    | "hospital"
+    | "entraide_nationale"
+    | "human_rights"
+    | "online_portal";
 
 /** How the listing was sourced (shown as a badge). This is not an Amane verification. */
 export type ServiceSourceType = "official_source" | "institutional" | "in_law";
@@ -88,6 +91,9 @@ export interface SupportService {
     city: string;
     description: string;
     action: ServiceAction;
+    /** Every phone number of the listing (the first one is `action`'s). */
+    phones?: string[];
+    email?: string;
     address?: string;
     latitude?: number;
     longitude?: number;

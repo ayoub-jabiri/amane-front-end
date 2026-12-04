@@ -1,19 +1,20 @@
 import "server-only";
-import type { BackendServices } from "@/lib/server/mappers";
-import type { Locale } from "@/types";
+import { fetchDirectoryEntries } from "@/lib/server/centers";
+import { directoryEntriesToServices } from "@/lib/server/mappers";
+import type { Locale, SupportService } from "@/types";
+import { snapshotEntries } from "./snapshot";
 
 /**
- * The Himaya support centers, as (not yet verified) services plus the regions/cities they need in
- * the filters. None for now: only the static listings are served.
- *
- * TODO: `GET /centers/nearest` still requires a login token and the proxy is anonymous. Once the
- * backend makes it public, return
- * `centersToServices(await fetchSupportCenters(), locale, knownCities)` here (see
- * src/lib/server/centers.ts and `centersToServices` in src/lib/server/mappers.ts), where
- * `knownCities` maps each static service's city to its region, inside a try/catch that returns
- * no extras when the backend is down.
+ * The official support directory from the backend (`GET /public/centers`) as services. If the backend
+ * is down or answers nothing, the bundled snapshot of the same directory is used, so the page, the
+ * chat helplines and the sources never end up empty.
  */
-export async function extraServices(locale: Locale): Promise<BackendServices> {
-  void locale;
-  return { services: [], regions: [], cities: [] };
+export async function directoryServices(locale: Locale): Promise<SupportService[]> {
+  try {
+    const entries = await fetchDirectoryEntries();
+    if (entries.length > 0) return directoryEntriesToServices(entries, locale);
+  } catch (error) {
+    console.warn("[services] support directory unavailable, using the bundled snapshot:", error);
+  }
+  return directoryEntriesToServices(snapshotEntries(), locale);
 }

@@ -224,7 +224,7 @@ export const fr: Messages = {
     eyebrow: "Parcours de soutien",
     titleLines: ["Votre prochaine étape,", "à votre rythme."],
     titleHighlight: "prochaine étape",
-    lead: "Cinq portes d'aide possibles. Ceci est un guide des options, et non un ordre obligatoire ni une recette unique pour toutes.",
+    lead: "Le parcours officiel de prise en charge en six étapes. Ceci est un guide des options, et non un ordre obligatoire ni une recette unique pour toutes.",
     safetyTitle: "Votre sécurité passe avant toute démarche.",
     safetyBody:
       "Si le danger est immédiat, rendez-vous dans un lieu sûr et demandez une aide urgente aux autorités compétentes. Ne retardez pas votre demande d'aide pour rassembler des documents.",

@@ -26,18 +26,18 @@ vi.mock("@/lib/api/chat", async (importOriginal) => ({
 const t = en.chat;
 
 const helpline: SupportService = {
-  id: "svc-unfm",
-  name: "Kolna Maak — UNFM",
-  type: "listening_center",
-  serviceLabel: "Listening & guidance",
+  id: "dir-national-police",
+  name: "Police — national emergency number",
+  type: "police",
+  serviceLabel: "National Security",
   scope: "national",
   region: "",
   city: "",
   description: "",
-  action: { kind: "call", phone: "8350" },
+  action: { kind: "call", phone: "19" },
   sourceType: "official_source",
-  source: { label: "UNFM", reference: "km.unfm.ma" },
-  verified: false,
+  source: { label: "Projet Aïcha", reference: "Projet Aïcha" },
+  verified: true,
 };
 
 function reply(content: string): ChatMessage {
@@ -210,7 +210,7 @@ describe("ChatWindow", () => {
     expect(bubbles()).toHaveLength(0);
     expect(screen.getByText(t.emptyTitle)).toBeTruthy();
     for (const starter of t.starters) expect(screen.getByRole("button", { name: starter })).toBeTruthy();
-    expect(screen.getByRole("link", { name: /Kolna Maak — UNFM: 8350/ }).getAttribute("href")).toBe("tel:8350");
+    expect(screen.getByRole("link", { name: /Police — national emergency number: 19/ }).getAttribute("href")).toBe("tel:19");
     expect(screen.queryByRole("button", { name: t.newConversation })).toBeNull();
   });
 

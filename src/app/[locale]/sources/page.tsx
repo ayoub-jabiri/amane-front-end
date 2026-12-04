@@ -3,7 +3,7 @@ import { Card } from "@/components/ui/Card";
 import { ExternalTextLink } from "@/components/ui/ExternalTextLink";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Section } from "@/components/ui/Section";
-import { getRightTopics } from "@/lib/api/rights";
+import { getInternationalFramework, getRightTopics } from "@/lib/api/rights";
 import { getServices } from "@/lib/api/services";
 import { getViolenceTypes } from "@/lib/api/violence";
 import { getLocale, getMessages, getPageMetadata } from "@/lib/i18n-server";
@@ -15,14 +15,15 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function SourcesPage() {
   const locale = await getLocale();
-  const [t, violence, rights, services] = await Promise.all([
+  const [t, violence, rights, international, services] = await Promise.all([
     getMessages(locale),
     getViolenceTypes(locale),
     getRightTopics(locale),
+    getInternationalFramework(locale),
     getServices(locale),
   ]);
 
-  const all: LegalSource[] = [...violence, ...rights, ...services].map((item) => item.source);
+  const all: LegalSource[] = [...violence, ...rights, ...international, ...services].map((item) => item.source);
   const unique = Array.from(new Map(all.map((s) => [s.url ?? s.label, s])).values());
 
   return (

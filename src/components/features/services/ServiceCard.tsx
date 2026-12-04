@@ -1,4 +1,4 @@
-import { BadgeCheck, ExternalLink, MapPin, Phone } from "lucide-react";
+import { BadgeCheck, ExternalLink, Mail, MapPin, Phone } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import type { Messages } from "@/lib/i18n";
@@ -41,19 +41,24 @@ export function ServiceCard({ service, location, t, common, compact, className }
         <MapPin aria-hidden="true" size={15} strokeWidth={2} />
         {location}
       </p>
+      {service.address ? <p className="mt-1 text-sm">{service.address}</p> : null}
       {compact ? null : <p className="mt-3 flex-1 text-[0.9375rem] leading-7">{service.description}</p>}
 
-      <div className="mt-5">
+      <div className="mt-5 flex flex-wrap items-center gap-2">
         {action.kind === "call" ? (
-          <Button
-            href={telHref(action.phone)}
-            size="sm"
-            leftIcon={<Phone aria-hidden="true" size={16} strokeWidth={2} />}
-            aria-label={`${t.call} ${service.name}: ${action.phone}`}
-          >
-            <span dir="ltr">{action.phone}</span>
-          </Button>
-        ) : (
+          (service.phones?.length ? service.phones : [action.phone]).map((phone, index) => (
+            <Button
+              key={phone}
+              href={telHref(phone)}
+              size="sm"
+              variant={index === 0 ? undefined : "outline"}
+              leftIcon={<Phone aria-hidden="true" size={16} strokeWidth={2} />}
+              aria-label={`${t.call} ${service.name}: ${phone}`}
+            >
+              <span dir="ltr">{phone}</span>
+            </Button>
+          ))
+        ) : action.url.startsWith("mailto:") ? null : (
           <Button
             href={action.url}
             external
@@ -66,6 +71,14 @@ export function ServiceCard({ service, location, t, common, compact, className }
           </Button>
         )}
       </div>
+      {service.email ? (
+        <p className="mt-3 flex items-center gap-1.5 text-sm">
+          <Mail aria-hidden="true" size={15} strokeWidth={2} />
+          <a href={`mailto:${service.email}`} dir="ltr" className="break-all font-bold text-navy underline underline-offset-4">
+            {service.email}
+          </a>
+        </p>
+      ) : null}
 
       <p className="mt-4 border-t border-border pt-3 text-xs leading-6">
         {t.sourcePrefix} {service.source.label}
