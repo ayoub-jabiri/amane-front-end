@@ -63,6 +63,7 @@ export const zgh: Messages = {
     menuOpen: "ⵕⵥⵎ ⵜⴰⵍⴳⴰⵎⵜ",
     menuClose: "ⵔⴳⵍ ⵜⴰⵍⴳⴰⵎⵜ",
     mainNav: "ⴰⵙⵓⴷⵓ ⴰⴳⵊⴷⴰⵏ",
+    explore: "ⵙⵙⴽⵛⵎ",
     language: "ⵜⵓⵜⵍⴰⵢⵜ",
     source: "ⴰⵙⴰⴳⵎ",
     lastReviewed: "ⴰⵙⵙⵉⴷⵜ ⴰⵏⴳⴳⴰⵔⵓ",

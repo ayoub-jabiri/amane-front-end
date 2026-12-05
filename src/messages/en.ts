@@ -63,6 +63,7 @@ export const en: Messages = {
     menuOpen: "Open menu",
     menuClose: "Close menu",
     mainNav: "Main navigation",
+    explore: "Explore",
     language: "Language",
     source: "Source",
     lastReviewed: "Last reviewed",

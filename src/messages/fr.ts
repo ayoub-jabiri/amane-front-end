@@ -65,6 +65,7 @@ export const fr: Messages = {
     menuOpen: "Ouvrir le menu",
     menuClose: "Fermer le menu",
     mainNav: "Navigation principale",
+    explore: "Explorer",
     language: "Langue",
     source: "Source",
     lastReviewed: "Dernière révision",

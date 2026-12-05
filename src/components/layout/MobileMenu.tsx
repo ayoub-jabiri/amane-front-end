@@ -2,17 +2,17 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { Menu, X } from "lucide-react";
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useDirection } from "@/components/i18n/LocaleProvider";
 import { Link, usePathname } from "@/components/i18n/navigation";
 import { easeOutSoft } from "@/components/motion/variants";
-import { isActivePath } from "@/components/layout/Navbar";
+import { isActivePath, isNavGroup } from "@/components/layout/Navbar";
 import { cn } from "@/lib/utils";
-import type { NavItem } from "@/types";
+import type { NavEntry, NavItem } from "@/types";
 
 interface MobileMenuProps {
-    items: NavItem[];
+    items: NavEntry[];
     label: string;
     openLabel: string;
     closeLabel: string;
@@ -34,6 +34,24 @@ export function MobileMenu({
     const [open, setOpen] = useState(false);
     const triggerRef = useRef<HTMLButtonElement>(null);
     const panelRef = useRef<HTMLDivElement>(null);
+    const headingId = useId();
+
+    function renderLink(item: NavItem) {
+        const active = isActivePath(pathname, item.href);
+        return (
+            <Link
+                href={item.href}
+                onClick={() => setOpen(false)}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                    "flex min-h-12 items-center rounded-2xl px-4 text-base transition-colors",
+                    active ? "bg-peach font-bold text-navy" : "text-navy hover:bg-surface"
+                )}
+            >
+                {item.label}
+            </Link>
+        );
+    }
 
     function openMenu() {
         setOpen(true);
@@ -123,43 +141,48 @@ export function MobileMenu({
                                     />
                                 </button>
                             </div>
-                            <nav aria-label={label} className="mt-4 flex-1">
+                            <nav aria-label={label} className="mt-4 flex-1 overflow-y-auto">
                                 <ul className="flex flex-col gap-1">
-                                    {items.map((item, index) => {
-                                        const active = isActivePath(
-                                            pathname,
-                                            item.href
-                                        );
+                                    {items.map((entry, index) => {
+                                        const transition = {
+                                            delay: 0.08 + index * 0.04,
+                                            duration: 0.3,
+                                            ease: easeOutSoft,
+                                        };
+                                        if (isNavGroup(entry)) {
+                                            return (
+                                                <motion.li
+                                                    key={entry.label}
+                                                    initial={{ opacity: 0, y: 8 }}
+                                                    animate={{ opacity: 1, y: 0 }}
+                                                    transition={transition}
+                                                    className="py-1"
+                                                >
+                                                    <p
+                                                        id={`${headingId}-${index}`}
+                                                        className="px-4 pb-1 pt-2 text-xs font-bold text-muted"
+                                                    >
+                                                        {entry.label}
+                                                    </p>
+                                                    <ul
+                                                        aria-labelledby={`${headingId}-${index}`}
+                                                        className="flex flex-col gap-1 border-s-2 border-peach ms-4 ps-2"
+                                                    >
+                                                        {entry.items.map((item) => (
+                                                            <li key={item.href}>{renderLink(item)}</li>
+                                                        ))}
+                                                    </ul>
+                                                </motion.li>
+                                            );
+                                        }
                                         return (
                                             <motion.li
-                                                key={item.href}
+                                                key={entry.href}
                                                 initial={{ opacity: 0, y: 8 }}
                                                 animate={{ opacity: 1, y: 0 }}
-                                                transition={{
-                                                    delay: 0.08 + index * 0.04,
-                                                    duration: 0.3,
-                                                    ease: easeOutSoft,
-                                                }}
+                                                transition={transition}
                                             >
-                                                <Link
-                                                    href={item.href}
-                                                    onClick={() =>
-                                                        setOpen(false)
-                                                    }
-                                                    aria-current={
-                                                        active
-                                                            ? "page"
-                                                            : undefined
-                                                    }
-                                                    className={cn(
-                                                        "flex min-h-12 items-center rounded-2xl px-4 text-base transition-colors",
-                                                        active
-                                                            ? "bg-peach font-bold text-navy"
-                                                            : "text-navy hover:bg-surface"
-                                                    )}
-                                                >
-                                                    {item.label}
-                                                </Link>
+                                                {renderLink(entry)}
                                             </motion.li>
                                         );
                                     })}

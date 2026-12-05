@@ -133,6 +133,14 @@ export interface NavItem {
     label: string;
 }
 
+/** A labelled set of links shown as one dropdown in the header. */
+export interface NavGroup {
+    label: string;
+    items: NavItem[];
+}
+
+export type NavEntry = NavItem | NavGroup;
+
 export interface ApiResponse<T> {
     success: boolean;
     message: string;

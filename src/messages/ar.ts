@@ -60,6 +60,7 @@ export const ar = {
     menuOpen: "فتح القائمة",
     menuClose: "إغلاق القائمة",
     mainNav: "التنقل الرئيسي",
+    explore: "استكشفي",
     language: "اللغة",
     source: "المصدر",
     lastReviewed: "آخر مراجعة",

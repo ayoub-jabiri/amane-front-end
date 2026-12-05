@@ -61,6 +61,7 @@ export const ary: Messages = {
     menuOpen: "حلّي القائمة",
     menuClose: "سدّي القائمة",
     mainNav: "التنقل اللولاني",
+    explore: "استكشفي",
     language: "اللغة",
     source: "المصدر",
     lastReviewed: "آخر مراجعة",
