@@ -11,7 +11,7 @@ import { CONTENT_LAST_UPDATED } from "@/lib/constants";
 import type { Messages } from "@/lib/i18n";
 import { formatDate } from "@/lib/utils";
 import type { Locale } from "@/types";
-import riadImage from "../../../public/images/women-talking-riad.jpg";
+import heroImage from "../../../public/images/hero-women-courtyard.jpg";
 
 const linkClass = "inline-flex min-h-10 items-center hover:text-white hover:underline";
 
@@ -30,8 +30,8 @@ export function Footer({ locale, t }: { locale: Locale; t: Messages }) {
           >
             <div className="relative overflow-hidden rounded-[1.25rem]">
               <Image
-                src={riadImage}
-                alt={cta.imageAlt}
+                src={heroImage}
+                alt={t.home.heroImageAlt}
                 placeholder="blur"
                 sizes="(min-width: 1152px) 1088px, calc(100vw - 2.5rem)"
                 className="aspect-[16/9] w-full object-cover sm:aspect-[3/1]"

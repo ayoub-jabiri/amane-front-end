@@ -290,8 +290,6 @@ export const fr: Messages = {
       titleLines: ["Faites dès aujourd'hui votre premier pas vers la sécurité"],
       titleHighlight: "sécurité",
       lead: "Des connaissances plus claires, des options plus proches, et une décision qui vous appartient.",
-      imageAlt:
-        "Des femmes discutant calmement dans le patio d'un riad marocain",
       button: "Demandez à Amane",
     },
     about:

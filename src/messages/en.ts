@@ -288,7 +288,6 @@ export const en: Messages = {
       titleLines: ["Take your first step towards safety today"],
       titleHighlight: "safety",
       lead: "Clearer knowledge, closer options, and the decision stays yours.",
-      imageAlt: "Women talking calmly in the courtyard of a Moroccan riad",
       button: "Ask Amane",
     },
     about:
